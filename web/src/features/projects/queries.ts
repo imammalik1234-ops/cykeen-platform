@@ -34,7 +34,15 @@ export function useProject(id: number) {
         k[0] === 'tenant' &&
         k[1] === workspace?.id &&
         ((k[2] === 'project' && k[3] === id && k.length > 4) ||
-          ['tasks', 'task', 'comments', 'activity', 'analytics'].includes(String(k[2])))
+          [
+            'tasks',
+            'task',
+            'comments',
+            'activity',
+            'analytics',
+            'notifications',
+            'mention-candidates',
+          ].includes(String(k[2])))
       );
     };
     void client.cancelQueries({ predicate }).then(async () => {

@@ -29,6 +29,8 @@ export type WorkspaceInvitation = {
 };
 export type CreatedWorkspaceInvitation = WorkspaceInvitation & { invitation_token: string };
 export type Analytics = components['schemas']['Analytics'];
+export type Notification = components['schemas']['PublicNotification'];
+export type Mention = components['schemas']['PublicMention'];
 export type Comment = components['schemas']['PublicComment'];
 export type Activity = components['schemas']['PublicActivity'];
 export type TaskFilters = NonNullable<paths['/api/tasks']['get']['parameters']['query']>;
@@ -280,6 +282,51 @@ export function createApi(fetcher: typeof fetch = (...args) => fetch(...args)) {
       request<Category>('/api/categories', 'POST', body, undefined, true, true),
     team: (signal?: AbortSignal) =>
       request<PublicUser[]>('/api/team', 'GET', undefined, signal, true, true),
+    notifications: (
+      options: { unread?: boolean; before?: number; limit?: number } = {},
+      signal?: AbortSignal,
+    ) => {
+      const query = new URLSearchParams();
+      for (const [key, value] of Object.entries(options))
+        if (value !== undefined) query.set(key, String(value));
+      return request<Notification[]>(
+        `/api/notifications?${query}`,
+        'GET',
+        undefined,
+        signal,
+        true,
+        true,
+      );
+    },
+    notificationCount: (signal?: AbortSignal) =>
+      request<components['schemas']['NotificationCount']>(
+        '/api/notifications/unread-count',
+        'GET',
+        undefined,
+        signal,
+        true,
+        true,
+      ),
+    readNotification: (id: number) =>
+      request<void>(`/api/notifications/${id}/read`, 'PATCH', {}, undefined, true, true),
+    readAllNotifications: (throughId?: number) =>
+      request<components['schemas']['NotificationReadResult']>(
+        `/api/notifications/read-all${throughId ? `?through_id=${throughId}` : ''}`,
+        'PATCH',
+        {},
+        undefined,
+        true,
+        true,
+      ),
+    mentionCandidates: (id: number, q = '', offset = 0, signal?: AbortSignal) =>
+      request<PublicUser[]>(
+        `/api/tasks/${id}/mention-candidates?${new URLSearchParams({ q, offset: String(offset), limit: '25' })}`,
+        'GET',
+        undefined,
+        signal,
+        true,
+        true,
+      ),
     tasks: (filters: TaskFilters = {}, signal?: AbortSignal) => {
       const query = new URLSearchParams();
       for (const [key, value] of Object.entries(filters))
@@ -314,8 +361,24 @@ export function createApi(fetcher: typeof fetch = (...args) => fetch(...args)) {
         true,
         true,
       ),
-    addComment: (id: number, body: string) =>
-      request<Comment>(`/api/tasks/${id}/comments`, 'POST', { body }, undefined, true, true),
+    comment: (id: number, commentId: number, signal?: AbortSignal) =>
+      request<Comment>(
+        `/api/tasks/${id}/comments/${commentId}`,
+        'GET',
+        undefined,
+        signal,
+        true,
+        true,
+      ),
+    addComment: (id: number, body: string, mentionedUserIds: number[] = []) =>
+      request<Comment>(
+        `/api/tasks/${id}/comments`,
+        'POST',
+        { body, ...(mentionedUserIds.length ? { mentioned_user_ids: mentionedUserIds } : {}) },
+        undefined,
+        true,
+        true,
+      ),
   };
 }
 

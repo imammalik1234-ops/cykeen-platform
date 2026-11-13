@@ -28,7 +28,7 @@ def main():
         # Fixtures exist only in this newly created temporary database. Real
         # Argon2 verification, cookies, CSRF, and authorization remain enabled.
         seed_demo(engine)
-        initialize(engine, target_version=9)
+        initialize(engine, target_version=10)
         with Session(engine) as session, session.begin():
             admin = None
             fixtures = []

@@ -66,6 +66,7 @@ def engine(tmp_path, request):
 
 @pytest.fixture
 def app(engine):
+    initialize(engine, target_version=10)
     return create_app(Settings(environment="test", app_origin="http://testserver"), engine)
 
 

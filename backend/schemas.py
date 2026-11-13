@@ -2,7 +2,7 @@
 
 import re
 from datetime import date, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
@@ -77,10 +77,19 @@ class StatusInput(InputModel):
 
 
 class CommentInput(InputModel):
+    mentioned_user_ids: list[Annotated[int, Field(gt=0)]] = Field(
+        default_factory=list, max_length=20
+    )
     body: str = Field(min_length=1, max_length=2000)
 
 
+class PublicMention(BaseModel):
+    user_id: int
+    email: str
+
+
 class PublicComment(BaseModel):
+    mentions: list[PublicMention] = Field(default_factory=list)
     id: int
     task_id: int
     author_id: int
@@ -313,3 +322,28 @@ class PublicProjectEvent(BaseModel):
     metadata_payload: dict[str, dict[str, str]] | None = None
     archive_timestamp: datetime | None
     created_at: datetime
+
+
+class PublicNotification(BaseModel):
+    id: int
+    recipient_id: int
+    actor_id: int | None
+    actor_email: str | None
+    workspace_id: int
+    project_id: int | None
+    task_id: int | None
+    comment_id: int | None
+    kind: Literal[
+        "task_assigned", "task_comment", "task_mentioned", "project_added", "project_role_changed"
+    ]
+    content: str
+    created_at: datetime
+    read_at: datetime | None
+
+
+class NotificationCount(BaseModel):
+    count: int
+
+
+class NotificationReadResult(BaseModel):
+    updated: int

@@ -50,11 +50,21 @@ describe('cookie API contract', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json([]));
     const client = createApi(fetcher);
     client.setWorkspace(42);
-    await client.tasks({ q: 'scope & 100%', assignee_id: 'unassigned', overdue: true });
+    await client.tasks({
+      q: 'scope & 100%',
+      assignee_id: 'unassigned',
+      overdue: true,
+      due_from: '2028-02-28',
+      due_to: '2028-02-29',
+      workspace_only: true,
+    });
     const url = String(fetcher.mock.calls[0][0]);
     const query = new URLSearchParams(url.split('?')[1]);
     expect(query.get('q')).toBe('scope & 100%');
     expect(query.get('assignee_id')).toBe('unassigned');
+    expect(query.get('due_from')).toBe('2028-02-28');
+    expect(query.get('due_to')).toBe('2028-02-29');
+    expect(query.get('workspace_only')).toBe('true');
     expect(fetcher.mock.calls[0][1]?.headers).not.toHaveProperty('X-CSRF-Token');
     expect(fetcher.mock.calls[0][1]?.headers).toHaveProperty('X-Workspace-ID', '42');
   });

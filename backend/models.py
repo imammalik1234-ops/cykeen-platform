@@ -428,3 +428,43 @@ class TaskActivity(Base):
     kind: Mapped[str] = mapped_column(String(20))
     detail: Mapped[str] = mapped_column(String(250))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class CommentMention(Base):
+    __tablename__ = "comment_mentions"
+    comment_id: Mapped[int] = mapped_column(
+        ForeignKey("task_comments.id", ondelete="CASCADE"), primary_key=True
+    )
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), primary_key=True
+    )
+    email: Mapped[str] = mapped_column(String(254))
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    __table_args__ = (
+        UniqueConstraint("recipient_id", "event_key", name="uq_notification_recipient_event"),
+        CheckConstraint(
+            "kind IN ('task_assigned', 'task_comment', 'task_mentioned', "
+            "'project_added', 'project_role_changed')",
+            name="ck_notification_kind",
+        ),
+        CheckConstraint("length(content) BETWEEN 1 AND 600", name="ck_notification_content"),
+        Index("ix_notifications_recipient_workspace_created", "recipient_id", "workspace_id", "id"),
+        Index("ix_notifications_unread", "recipient_id", "workspace_id", "read_at", "id"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    recipient_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    project_id: Mapped[int | None] = mapped_column(ForeignKey("projects.id", ondelete="RESTRICT"))
+    task_id: Mapped[int | None] = mapped_column(ForeignKey("tasks.id", ondelete="SET NULL"))
+    comment_id: Mapped[int | None] = mapped_column(
+        ForeignKey("task_comments.id", ondelete="SET NULL")
+    )
+    kind: Mapped[str] = mapped_column(String(30))
+    content: Mapped[str] = mapped_column(String(600))
+    event_key: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

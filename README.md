@@ -6,8 +6,9 @@ project membership and permissions, task planning, discussion and retained histo
 The original internship exercises and vanilla JavaScript client remain included.
 Learning milestones are not claims of attendance or submission.
 
-Project management is implemented through Phase 4E. This is a locally verified
-development application; production deployment and readiness are not verified.
+Project management, calendar planning and in-app collaboration are implemented through Phase 6A.
+This is a locally verified development application; production deployment and
+readiness are not verified.
 
 ## Features
 
@@ -15,13 +16,22 @@ development application; production deployment and readiness are not verified.
 - Workspaces, invitations, membership roles and workspace ownership administration.
 - Workspace-visible or restricted projects with explicit owners, managers and members.
 - Project discovery, creation, metadata settings, archive/restore and activity history.
-- Task list/board, priorities, deadlines, filters, eligible assignment and comments.
+- Unified task list, board and month/week calendar with shared filters and date scheduling.
+- Priorities, deadlines, eligible assignment, comments and separate unscheduled planning.
 - Explicit task movement/detachment with transactional history and lifetime retention:
   tasks ever linked to projects cannot be permanently deleted, even after detachment.
 - Responsive React controls based on workspace authority and backend project roles.
+- Persistent notification centre for assignments, comments, mentions and project membership,
+  with unread counts, read controls and authorized links to projects/tasks/comments.
+- Task-scoped @mention suggestions with keyboard selection and backend membership validation.
 
 Project search/status filtering applies to loaded results. Overview statistics
 cover the latest loaded task page, up to 100 tasks. See [Phase 4E](docs/phase-4e-frontend.md).
+
+See [Phase 5A calendar planning](docs/phase-5a-calendar.md) for navigation, scheduling,
+date rules, verification and limitations.
+See [Phase 6A notifications](docs/phase-6a-notifications.md) for delivery, mentions,
+access rules, API usage and isolated verification.
 
 ## Architecture
 
@@ -34,7 +44,7 @@ React / Vite :5173 -- development proxy --> FastAPI :8000 --> PostgreSQL
 The browser uses relative `/api/*` requests, HttpOnly cookies and an in-memory
 CSRF token. FastAPI enforces workspace/project access. React uses React Router,
 TanStack Query, generated OpenAPI types and Radix components. SQLAlchemy provides
-transactional persistence; migrations through **009** preserve historical schema
+transactional persistence; migrations through **010** preserve historical schema
 contracts and database retention/event guards. Production same-origin routing is
 not configured by the development proxy.
 
@@ -164,11 +174,12 @@ explicitly. Browser tests use installed Chrome and temporary SQLite storage,
 with real authentication, CSRF and authorization. A production build is not
 deployment. Windows sandbox browser teardown limits are documented in [Phase 4E](docs/phase-4e-frontend.md).
 
-Completed verification: **59 React tests, 58 legacy JavaScript tests, 267 backend
-checks on disposable PostgreSQL and 9 real Chrome scenarios passed**. The default
-backend run passed 253 with 14 PostgreSQL-only skips, all passed in the separate
-PostgreSQL run. These are recorded Phase 4E results, not claims that GitHub CI has
-already passed. See the [verification record](docs/verification.md).
+Phase 5A verification: **73 React tests, 58 legacy JavaScript tests, 287 backend
+checks on disposable PostgreSQL and 11 real Chrome scenarios passed**. The default
+backend run passed 273 with 14 PostgreSQL-only skips; all passed in the separate
+PostgreSQL run. These are local results, not claims that GitHub CI has run. See the
+[calendar verification report](docs/phase-5a-calendar.md) and the retained
+[Phase 4E verification record](docs/verification.md).
 
 ## Documentation and delivery scope
 

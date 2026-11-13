@@ -15,6 +15,7 @@ from backend.auth import router as auth_router
 from backend.config import Settings
 from backend.database import make_engine
 from backend.logging_config import configure_logging
+from backend.notifications import router as notification_router
 from backend.project_api import router as project_router
 from backend.tasks import router
 from backend.workspace_api import router as workspace_router
@@ -96,6 +97,7 @@ def create_app(settings=None, engine=None):
 
     app.include_router(auth_router)
     app.include_router(router)
+    app.include_router(notification_router)
     app.include_router(workspace_router)
     app.include_router(project_router)
     app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")

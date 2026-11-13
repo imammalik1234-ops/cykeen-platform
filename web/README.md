@@ -1,8 +1,11 @@
 # CYKEEN web
 
 React frontend alongside the unchanged vanilla application in `../frontend`.
-Includes real authentication, a live task dashboard, task list and board, editing,
+Includes real authentication, a live task dashboard, task list, board and calendar, editing,
 administrator assignment, comments, and activity through the existing FastAPI APIs.
+Phase 6A adds a notification bell/centre, unread filters and read controls, safe
+resource links, and validated task-comment @mentions. See
+[notification behavior and verification](../docs/phase-6a-notifications.md).
 The visual system uses blue, coral, deep navy, and clean neutral surfaces.
 Authenticated users discover their memberships and select a workspace before
 opening tenant views; users without a membership receive a clear provisioning state.
@@ -142,7 +145,7 @@ PostgreSQL/Jest/Playwright configurations remain separate.
 | `src/features/auth`          | Session context/provider, login and registration forms         |
 | `src/features/workspaces`    | Membership discovery, selected workspace and scoped cache keys |
 | `src/features/dashboard`     | Live server metrics, SVG charts, deadlines and scoped activity |
-| `src/features/tasks`         | Typed task list/board, filters, editor, comments and activity  |
+| `src/features/tasks`         | Shared list/board/calendar, filters, editor and discussion     |
 | `src/components/layout`      | Brand, loading screen, responsive sidebar/header/account menu  |
 | `src/components/ui`          | Locally owned shadcn-style Button/Input with Radix primitives  |
 | `src/lib/api`                | Cookie/CSRF transport and generated-contract aliases           |
@@ -187,3 +190,30 @@ On restricted Windows environments, run React tests with
 `npm.cmd test -- --configLoader runner`. The default bundled configuration loader
 may encounter directory-access restrictions. `npm.cmd run test:e2e` runs the real
 Chrome flows against a freshly created test database, never the normal database.
+
+## Calendar planning (Phase 5A)
+
+Open `/calendar` or use the List / Board / Calendar controls on task and project
+pages. Month and week views support previous/next periods, Today and date entry.
+On small screens days become a vertical agenda. Arrow keys move between days;
+Home/End move to the Monday/Sunday of the current week. Task titles open the
+existing editor; a day's plus button starts a new task with that due date.
+
+Search, status, priority, category, assignee, project and inclusive due-date bounds
+stay in the URL across all three views. Project pages retain their project scope.
+The workspace project filter includes all accessible work and workspace-only work.
+The unscheduled section uses the other filters and intentionally ignores due-date
+bounds, as its explanatory text states. It loads additional tasks on request.
+Scheduled tasks load all API pages in the visible period, including adjacent month
+days, instead of silently stopping at 100.
+
+Dates remain `YYYY-MM-DD` calendar days. Today/overdue use UTC, matching FastAPI.
+Scheduling persists through the existing PUT editor and invalidates shared task,
+project, dashboard and activity caches after success. Failed saves keep the editor
+open and leave cards at their saved dates. Archived projects remain read only;
+restricted-project revocation clears calendar caches through existing authorization
+refreshes. Movement/detachment still use the dedicated association operation.
+
+See [implementation and verification](../docs/phase-5a-calendar.md). No new schema,
+calendar store, recurrence, drag-and-drop scheduling or external calendar sync is
+introduced by this phase.

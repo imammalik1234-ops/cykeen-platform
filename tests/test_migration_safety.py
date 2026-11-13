@@ -59,7 +59,7 @@ def test_fresh_explicit_checkpoint_and_idempotence(synthetic, version):
     )
 
 
-@pytest.mark.parametrize("target", [None, True, 0, -1, 10, "5", 5.5])
+@pytest.mark.parametrize("target", [None, True, 0, -1, 11, "5", 5.5])
 def test_invalid_target_rejected_before_connect(monkeypatch, synthetic, target):
     engine, _ = synthetic
 
@@ -171,7 +171,7 @@ def test_range_stops_at_five_then_separately_applies_six(synthetic):
     [
         ("DELETE FROM schema_migrations WHERE version=2", "contiguous"),
         ("DELETE FROM schema_migrations WHERE version=1", "contiguous"),
-        ("INSERT INTO schema_migrations(version) VALUES(10)", "future"),
+        ("INSERT INTO schema_migrations(version) VALUES(11)", "future"),
         ("DELETE FROM schema_migrations WHERE version=6", "schema"),
         ("ALTER TABLE tasks ADD COLUMN unexpected INTEGER", "column set"),
         ("DROP INDEX ix_workspace_memberships_user_id", "index"),
@@ -261,7 +261,7 @@ def test_cli_requires_target_before_settings_or_engine(action):
         manage.main([action])
     assert error.value.code == 2
     with pytest.raises(SystemExit) as error:
-        manage.main([action, "--target-version", "10"])
+        manage.main([action, "--target-version", "11"])
     assert error.value.code == 2
 
 

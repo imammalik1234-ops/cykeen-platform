@@ -25,6 +25,13 @@ CREATE TABLE categories (
 	CONSTRAINT uq_category_workspace_name UNIQUE (workspace_id, name)
 );
 
+CREATE TABLE comment_mentions (
+	comment_id INTEGER NOT NULL, 
+	user_id INTEGER NOT NULL, 
+	email VARCHAR(254) NOT NULL, 
+	PRIMARY KEY (comment_id, user_id)
+);
+
 CREATE TABLE membership_events (
 	id SERIAL NOT NULL, 
 	workspace_id INTEGER NOT NULL, 
@@ -36,6 +43,25 @@ CREATE TABLE membership_events (
 	created_at TIMESTAMP WITH TIME ZONE NOT NULL, 
 	PRIMARY KEY (id), 
 	CONSTRAINT ck_membership_event_kind CHECK (kind IN ('added', 'removed', 'role_changed', 'owner_transferred'))
+);
+
+CREATE TABLE notifications (
+	id SERIAL NOT NULL, 
+	recipient_id INTEGER NOT NULL, 
+	actor_id INTEGER, 
+	workspace_id INTEGER NOT NULL, 
+	project_id INTEGER, 
+	task_id INTEGER, 
+	comment_id INTEGER, 
+	kind VARCHAR(30) NOT NULL, 
+	content VARCHAR(600) NOT NULL, 
+	event_key VARCHAR(100) NOT NULL, 
+	created_at TIMESTAMP WITH TIME ZONE NOT NULL, 
+	read_at TIMESTAMP WITH TIME ZONE, 
+	PRIMARY KEY (id), 
+	CONSTRAINT ck_notification_content CHECK (length(content) BETWEEN 1 AND 600), 
+	CONSTRAINT ck_notification_kind CHECK (kind IN ('task_assigned', 'task_comment', 'task_mentioned', 'project_added', 'project_role_changed')), 
+	CONSTRAINT uq_notification_recipient_event UNIQUE (recipient_id, event_key)
 );
 
 CREATE TABLE project_events (
@@ -237,11 +263,31 @@ ALTER TABLE categories ADD FOREIGN KEY(workspace_id) REFERENCES workspaces (id) 
 
 CREATE UNIQUE INDEX uq_legacy_category_name ON categories (name) WHERE workspace_id IS NULL;
 
+ALTER TABLE comment_mentions ADD FOREIGN KEY(comment_id) REFERENCES task_comments (id) ON DELETE CASCADE;
+
+ALTER TABLE comment_mentions ADD FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE RESTRICT;
+
 ALTER TABLE membership_events ADD FOREIGN KEY(actor_id) REFERENCES users (id) ON DELETE RESTRICT;
 
 ALTER TABLE membership_events ADD FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE RESTRICT;
 
 ALTER TABLE membership_events ADD FOREIGN KEY(workspace_id) REFERENCES workspaces (id) ON DELETE RESTRICT;
+
+ALTER TABLE notifications ADD FOREIGN KEY(actor_id) REFERENCES users (id) ON DELETE SET NULL;
+
+ALTER TABLE notifications ADD FOREIGN KEY(comment_id) REFERENCES task_comments (id) ON DELETE SET NULL;
+
+ALTER TABLE notifications ADD FOREIGN KEY(project_id) REFERENCES projects (id) ON DELETE RESTRICT;
+
+ALTER TABLE notifications ADD FOREIGN KEY(recipient_id) REFERENCES users (id) ON DELETE CASCADE;
+
+ALTER TABLE notifications ADD FOREIGN KEY(task_id) REFERENCES tasks (id) ON DELETE SET NULL;
+
+ALTER TABLE notifications ADD FOREIGN KEY(workspace_id) REFERENCES workspaces (id) ON DELETE CASCADE;
+
+CREATE INDEX ix_notifications_recipient_workspace_created ON notifications (recipient_id, workspace_id, id);
+
+CREATE INDEX ix_notifications_unread ON notifications (recipient_id, workspace_id, read_at, id);
 
 ALTER TABLE project_events ADD FOREIGN KEY(actor_id) REFERENCES users (id) ON DELETE RESTRICT;
 

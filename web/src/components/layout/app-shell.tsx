@@ -4,6 +4,8 @@ import { Dialog } from 'radix-ui';
 import {
   ArrowUpRight,
   CircleCheck,
+  CalendarDays,
+  Bell,
   Columns3,
   FolderKanban,
   LayoutDashboard,
@@ -15,6 +17,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { NotificationBell } from '@/features/notifications/notification-centre';
 import { Brand } from './brand';
 import { AccountMenu } from './account-menu';
 import { Button } from '@/components/ui/button';
@@ -27,6 +30,8 @@ const links = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
   { to: '/tasks', label: 'My tasks', icon: ListTodo },
   { to: '/board', label: 'Board', icon: Columns3 },
+  { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+  { to: '/notifications', label: 'Notifications', icon: Bell },
   { to: '/projects', label: 'Projects', icon: FolderKanban },
 ];
 
@@ -130,9 +135,13 @@ export function AppShell() {
     ? 'Projects'
     : location.pathname === '/board'
       ? 'Board'
-      : location.pathname === '/tasks'
-        ? 'My tasks'
-        : 'Overview';
+      : location.pathname === '/calendar'
+        ? 'Calendar'
+        : location.pathname === '/notifications'
+          ? 'Notifications'
+          : location.pathname === '/tasks'
+            ? 'My tasks'
+            : 'Overview';
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const q = String(new FormData(event.currentTarget).get('q') || '').trim();
@@ -216,6 +225,7 @@ export function AppShell() {
                 <Search />
               </Link>
             </Button>
+            <NotificationBell />
             <AccountMenu />
           </div>
         </header>

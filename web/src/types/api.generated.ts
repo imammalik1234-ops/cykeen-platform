@@ -209,6 +209,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tasks/{task_id}/comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Comment */
+        get: operations["get_comment_api_tasks__task_id__comments__comment_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tasks/{task_id}/activity": {
         parameters: {
             query?: never;
@@ -253,6 +270,91 @@ export interface paths {
         };
         /** List Users */
         get: operations["list_users_api_admin_users_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Notifications */
+        get: operations["list_notifications_api_notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unread Count */
+        get: operations["unread_count_api_notifications_unread_count_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Read All */
+        patch: operations["read_all_api_notifications_read_all_patch"];
+        trace?: never;
+    };
+    "/api/notifications/{notification_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Read Notification */
+        patch: operations["read_notification_api_notifications__notification_id__read_patch"];
+        trace?: never;
+    };
+    "/api/tasks/{task_id}/mention-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mention Candidates */
+        get: operations["mention_candidates_api_tasks__task_id__mention_candidates_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -573,6 +675,8 @@ export interface components {
         };
         /** CommentInput */
         CommentInput: {
+            /** Mentioned User Ids */
+            mentioned_user_ids?: number[];
             /** Body */
             body: string;
         };
@@ -651,6 +755,16 @@ export interface components {
         MembershipRemovalInput: {
             /** Transfer Owned Tasks To */
             transfer_owned_tasks_to?: number | null;
+        };
+        /** NotificationCount */
+        NotificationCount: {
+            /** Count */
+            count: number;
+        };
+        /** NotificationReadResult */
+        NotificationReadResult: {
+            /** Updated */
+            updated: number;
         };
         /** OwnershipTransferInput */
         OwnershipTransferInput: {
@@ -732,6 +846,8 @@ export interface components {
         };
         /** PublicComment */
         PublicComment: {
+            /** Mentions */
+            mentions?: components["schemas"]["PublicMention"][];
             /** Id */
             id: number;
             /** Task Id */
@@ -799,6 +915,46 @@ export interface components {
              * Format: date-time
              */
             joined_at: string;
+        };
+        /** PublicMention */
+        PublicMention: {
+            /** User Id */
+            user_id: number;
+            /** Email */
+            email: string;
+        };
+        /** PublicNotification */
+        PublicNotification: {
+            /** Id */
+            id: number;
+            /** Recipient Id */
+            recipient_id: number;
+            /** Actor Id */
+            actor_id: number | null;
+            /** Actor Email */
+            actor_email: string | null;
+            /** Workspace Id */
+            workspace_id: number;
+            /** Project Id */
+            project_id: number | null;
+            /** Task Id */
+            task_id: number | null;
+            /** Comment Id */
+            comment_id: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "task_assigned" | "task_comment" | "task_mentioned" | "project_added" | "project_role_changed";
+            /** Content */
+            content: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Read At */
+            read_at: string | null;
         };
         /** PublicProject */
         PublicProject: {
@@ -1256,6 +1412,10 @@ export interface operations {
                 assignee_id?: string | null;
                 overdue?: boolean;
                 uncategorized?: boolean;
+                due_from?: string | null;
+                due_to?: string | null;
+                undated?: boolean;
+                workspace_only?: boolean;
             };
             header?: never;
             path?: never;
@@ -1555,6 +1715,38 @@ export interface operations {
             };
         };
     };
+    get_comment_api_tasks__task_id__comments__comment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: number;
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicComment"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     activity_api_tasks__task_id__activity_get: {
         parameters: {
             query?: {
@@ -1658,6 +1850,154 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicUser"][];
+                };
+            };
+        };
+    };
+    list_notifications_api_notifications_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                before?: number | null;
+                unread?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicNotification"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unread_count_api_notifications_unread_count_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationCount"];
+                };
+            };
+        };
+    };
+    read_all_api_notifications_read_all_patch: {
+        parameters: {
+            query?: {
+                through_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationReadResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_notification_api_notifications__notification_id__read_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mention_candidates_api_tasks__task_id__mention_candidates_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicUser"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

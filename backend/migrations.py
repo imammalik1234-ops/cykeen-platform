@@ -37,6 +37,8 @@ SQLITE_TABLE_ORDER = (
     "sessions",
     "task_comments",
     "task_activity",
+    "comment_mentions",
+    "notifications",
 )
 
 
@@ -103,6 +105,9 @@ def upgrade_schema(
                             foundation_backfill,
                             verified_pre_project=plan.current_version < 6,
                         )
+                    elif version == 10:
+                        for name in ("comment_mentions", "notifications"):
+                            checkpoint_metadata(10).tables[name].create(connection)
                     elif version == 9:
                         from backend.task_association import apply_activity_extension
 

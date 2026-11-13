@@ -1,6 +1,7 @@
 """Task CRUD and category routes with owner/admin authorization."""
 
 import logging
+from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import and_, delete, func, or_, select
@@ -9,6 +10,7 @@ from sqlalchemy.orm import Session
 from backend.database import get_db
 from backend.models import (
     Category,
+    CommentMention,
     Project,
     ProjectMembership,
     Task,
@@ -19,6 +21,7 @@ from backend.models import (
     WorkspaceMembership,
     utcnow,
 )
+from backend.notifications import add_comment_mentions_and_notifications, notify_assignment
 from backend.projects import project_access_filter, project_context, require_active
 from backend.schemas import (
     Analytics,
@@ -169,15 +172,15 @@ def record_activity(db, task, user, context: WorkspaceContext, kind, detail):
     detail = detail if len(detail) <= 250 else detail[:249] + "…"
     if task.workspace_id != context.workspace_id or user.id != context.user.id:
         raise HTTPException(403, "Workspace membership required")
-    db.add(
-        TaskActivity(
-            workspace_id=task.workspace_id,
-            task_id=task.id,
-            actor_id=user.id,
-            kind=kind,
-            detail=detail,
-        )
+    event = TaskActivity(
+        workspace_id=task.workspace_id,
+        task_id=task.id,
+        actor_id=user.id,
+        kind=kind,
+        detail=detail,
     )
+    db.add(event)
+    return event
 
 
 def change_task_project(db, task_id, destination_id, context: WorkspaceContext):
@@ -257,11 +260,23 @@ class TaskFilters:
         assignee_id: str | None = Query(None, max_length=10, pattern=r"^(unassigned|[1-9]\d*)$"),
         overdue: bool = False,
         uncategorized: bool = False,
+        due_from: date | None = None,
+        due_to: date | None = None,
+        undated: bool = False,
+        workspace_only: bool = False,
     ):
+        if due_from and due_to and due_from > due_to:
+            raise HTTPException(422, "Due-date start must be on or before the end")
+        if undated and (due_from or due_to):
+            raise HTTPException(422, "Undated tasks cannot have a due-date range")
+        if workspace_only and project_id is not None:
+            raise HTTPException(422, "Choose a project or workspace-only tasks, not both")
         self.q, self.status, self.priority = q.strip(), status, priority
         self.category_id, self.assignee_id, self.overdue = category_id, assignee_id, overdue
         self.project_id = project_id
         self.uncategorized = uncategorized
+        self.due_from, self.due_to = due_from, due_to
+        self.undated, self.workspace_only = undated, workspace_only
 
     def apply(self, query):
         if self.q:
@@ -284,6 +299,14 @@ class TaskFilters:
             query = query.where(Task.due_date < utcnow().date(), Task.status != "done")
         if self.uncategorized:
             query = query.where(Task.category_id.is_(None))
+        if self.due_from:
+            query = query.where(Task.due_date >= self.due_from)
+        if self.due_to:
+            query = query.where(Task.due_date <= self.due_to)
+        if self.undated:
+            query = query.where(Task.due_date.is_(None))
+        if self.workspace_only:
+            query = query.where(Task.project_id.is_(None))
         return query
 
 
@@ -334,7 +357,7 @@ def create_task(
     db.flush()
     record_activity(db, task, user, context, "created", "Task created")
     if task.assignee_id:
-        record_activity(
+        assignment_event = record_activity(
             db,
             task,
             user,
@@ -342,6 +365,7 @@ def create_task(
             "assigned",
             f"Assigned to {db.get(User, task.assignee_id).email}",
         )
+        notify_assignment(db, task, user.id, assignment_event)
     db.commit()
     db.refresh(task)
     logger.info("task_created")
@@ -368,13 +392,18 @@ def update_task(
         record_activity(
             db, task, user, context, "status_changed", f"{task.status} -> {data.status}"
         )
+    assignment_event = None
     if "assignee_id" in data.model_fields_set and task.assignee_id != data.assignee_id:
         target = db.get(User, data.assignee_id).email if data.assignee_id else "Unassigned"
-        record_activity(db, task, user, context, "assigned", f"Assignment changed: {target}")
+        assignment_event = record_activity(
+            db, task, user, context, "assigned", f"Assignment changed: {target}"
+        )
         task.assignee_id = data.assignee_id
     for field, value in data.model_dump(exclude={"assignee_id", "project_id"}).items():
         setattr(task, field, value)
     task.updated_at = utcnow()
+    if assignment_event is not None:
+        notify_assignment(db, task, user.id, assignment_event)
     db.commit()
     db.refresh(task)
     logger.info("task_updated")
@@ -504,8 +533,23 @@ def comments(
         .offset(offset)
         .limit(limit)
     ).all()
+    mention_rows = (
+        db.scalars(
+            select(CommentMention).where(
+                CommentMention.comment_id.in_([comment.id for comment, _ in rows])
+            )
+        ).all()
+        if rows
+        else []
+    )
+    mentions = {}
+    for mention in mention_rows:
+        mentions.setdefault(mention.comment_id, []).append(
+            {"user_id": mention.user_id, "email": mention.email}
+        )
     return [
         PublicComment(
+            mentions=mentions.get(comment.id, []),
             id=comment.id,
             task_id=task_id,
             author_id=comment.author_id,
@@ -515,6 +559,40 @@ def comments(
         )
         for comment, email in reversed(rows)
     ]
+
+
+@router.get("/tasks/{task_id}/comments/{comment_id}", response_model=PublicComment)
+def get_comment(
+    task_id: int,
+    comment_id: int,
+    db: Session = Depends(get_db),
+    context: WorkspaceContext = Depends(workspace_context),
+):
+    authorized_task(db, task_id, context)
+    row = db.execute(
+        select(TaskComment, User.email)
+        .join(User, User.id == TaskComment.author_id)
+        .where(
+            TaskComment.id == comment_id,
+            TaskComment.task_id == task_id,
+            TaskComment.workspace_id == context.workspace_id,
+        )
+    ).first()
+    if row is None:
+        raise HTTPException(404, "Comment not found")
+    comment, email = row
+    mentions = db.scalars(
+        select(CommentMention).where(CommentMention.comment_id == comment_id)
+    ).all()
+    return PublicComment(
+        id=comment.id,
+        task_id=task_id,
+        author_id=comment.author_id,
+        author_email=email,
+        body=comment.body,
+        created_at=comment.created_at,
+        mentions=[{"user_id": m.user_id, "email": m.email} for m in mentions],
+    )
 
 
 @router.post("/tasks/{task_id}/comments", response_model=PublicComment, status_code=201)
@@ -533,9 +611,13 @@ def add_comment(
         workspace_id=task.workspace_id, task_id=task.id, author_id=user.id, body=data.body
     )
     db.add(comment)
+    mentions = add_comment_mentions_and_notifications(
+        db, task, comment, context, data.mentioned_user_ids
+    )
     db.commit()
     db.refresh(comment)
     return PublicComment(
+        mentions=mentions,
         id=comment.id,
         task_id=task_id,
         author_id=user.id,

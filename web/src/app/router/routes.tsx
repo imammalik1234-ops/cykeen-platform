@@ -52,6 +52,19 @@ export const routes: RouteObject[] = [
             }),
           },
           {
+            path: '/notifications',
+            lazy: async () => ({
+              Component: (await import('@/features/notifications/notification-centre'))
+                .NotificationCentre,
+            }),
+          },
+          {
+            path: '/calendar',
+            lazy: async () => ({
+              Component: (await import('@/features/tasks/tasks-page')).CalendarPage,
+            }),
+          },
+          {
             path: '/board',
             lazy: async () => ({
               Component: (await import('@/features/tasks/tasks-page')).BoardPage,

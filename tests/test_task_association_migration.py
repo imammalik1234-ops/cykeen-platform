@@ -12,6 +12,7 @@ from backend.database import initialize
 from backend.migration_safety import plan_migrations
 
 
+@pytest.mark.parametrize("project_environment", [8], indirect=True)
 def test_populated_v8_upgrade_preserves_retained_history(project_environment):
     client, engine, _, _, _ = project_environment
     pid = create_project_as(project_environment)["id"]

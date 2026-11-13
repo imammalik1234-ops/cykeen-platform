@@ -139,15 +139,15 @@ def create_project(
 
 
 def record_event(db: Session, context: ProjectContext, kind: str, **values):
-    db.add(
-        ProjectEvent(
-            workspace_id=context.workspace.workspace_id,
-            project_id=context.project.id,
-            actor_id=context.workspace.user.id,
-            kind=kind,
-            **values,
-        )
+    event = ProjectEvent(
+        workspace_id=context.workspace.workspace_id,
+        project_id=context.project.id,
+        actor_id=context.workspace.user.id,
+        kind=kind,
+        **values,
     )
+    db.add(event)
+    return event
 
 
 def ensure_restricted_eligibility(db: Session, context: ProjectContext, *, excluded_user_id=None):
@@ -293,7 +293,10 @@ def add_project_member(db: Session, context: ProjectContext, user_id: int, role:
         role=role,
     )
     db.add(member)
-    record_event(db, context, "member_added", subject_user_id=user_id, new_value=role)
+    event = record_event(db, context, "member_added", subject_user_id=user_id, new_value=role)
+    from backend.notifications import notify_project_member
+
+    notify_project_member(db, context, event, user_id, role, added=True)
     return member
 
 
@@ -311,9 +314,12 @@ def change_project_member_role(db: Session, context: ProjectContext, user_id: in
         raise HTTPException(409, "Project member already has that role")
     old = member.role
     member.role = role
-    record_event(
+    event = record_event(
         db, context, "member_role_changed", subject_user_id=user_id, old_value=old, new_value=role
     )
+    from backend.notifications import notify_project_member
+
+    notify_project_member(db, context, event, user_id, role)
     return member
 
 

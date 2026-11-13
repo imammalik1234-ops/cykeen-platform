@@ -16,6 +16,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { priorities, statuses } from './task-meta';
+import { parseDay } from './calendar-dates';
 import { TaskDiscussion } from './task-discussion';
 import { useWorkspace } from '@/features/workspaces/workspace-context';
 import { projectPermissions, useProject, useProjectMembers } from '@/features/projects/queries';
@@ -23,6 +24,7 @@ import { TaskProjectMove } from '@/features/projects/task-project-move';
 import { ErrorState, PageSkeleton } from '@/components/ui/feedback';
 
 type EditorProps = {
+  initialDueDate?: string;
   task?: Task;
   project?: Project;
   categories: Category[];
@@ -57,20 +59,19 @@ const schema = z.object({
   priority: z.enum(['low', 'medium', 'high', 'critical']),
   category_id: z.string(),
   assignee_id: z.string(),
-  due_date: z
-    .string()
-    .refine(
-      (value) =>
-        !value ||
-        (/^\d{4}-\d{2}-\d{2}$/.test(value) &&
-          !Number.isNaN(Date.parse(value)) &&
-          new Date(value).toISOString().slice(0, 10) === value),
-      'Choose a valid date.',
-    ),
+  due_date: z.string().refine((value) => !value || !!parseDay(value), 'Choose a valid date.'),
 });
 type Values = z.infer<typeof schema>;
 
-function TaskEditorForm({ task, project, categories, team, onSaved, onCancel }: EditorProps) {
+function TaskEditorForm({
+  task,
+  project,
+  categories,
+  team,
+  onSaved,
+  onCancel,
+  initialDueDate,
+}: EditorProps) {
   const { session } = useAuth();
   const { workspace } = useWorkspace();
   const isAdmin = !!workspace && (workspace.is_owner || workspace.role === 'admin');
@@ -94,7 +95,7 @@ function TaskEditorForm({ task, project, categories, team, onSaved, onCancel }: 
       description: task?.description || '',
       status: task?.status || 'todo',
       priority: task?.priority || 'medium',
-      due_date: task?.due_date || '',
+      due_date: task?.due_date || initialDueDate || '',
       category_id: task?.category_id ? String(task.category_id) : '',
       assignee_id: task?.assignee_id ? String(task.assignee_id) : '',
     },

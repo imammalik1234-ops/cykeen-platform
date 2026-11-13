@@ -23,7 +23,7 @@ from backend.tasks import change_task_project, validate_assignment
 
 @pytest.fixture(autouse=True)
 def association_schema(project_environment):
-    initialize(project_environment[1], target_version=9)
+    initialize(project_environment[1], target_version=10)
 
 
 def test_move_attach_detach_retains_identity_history_and_deletion_guard(project_environment):

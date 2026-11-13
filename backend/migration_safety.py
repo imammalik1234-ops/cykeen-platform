@@ -20,13 +20,17 @@ from backend.models import Base
 from backend.schema_v6 import Base as FrozenV6
 from backend.schema_v7 import Base as FrozenV7
 from backend.schema_v8 import Base as FrozenV8
+from backend.schema_v9 import Base as FrozenV9
 
-LATEST_VERSION = 9
+LATEST_VERSION = 10
 ORM_CONTRACT = "b39f62a4e0cf396cbbd0df86cf12650cbc94569b6014cc59ae92af2b24649052"
 ORM_V7_CONTRACT = "b5e8cbe6b225dc11fe85b928a52894fdffb0b39b1a488cdfca07a192f7c04923"
 ORM_V8_CONTRACT = "023344d9b92608c00ad20d5b5fa764b90e4717238f8e3bc162737231125172d1"
+ORM_V10_CONTRACT = "c2a627a4511b8bd4ad30a83bfe59a906a51f95a23b54a459964d19e080beb4a8"
 ORM_V9_CONTRACT = "bfde043fbef6a75976d02c85773a848a5a03050231d129327e57ee25dfe12947"
 TABLE_VERSION = {
+    "notifications": 10,
+    "comment_mentions": 10,
     "users": 1,
     "categories": 1,
     "tasks": 1,
@@ -68,7 +72,7 @@ class MigrationSafetyError(ValueError):
 def validate_target(target_version):
     if type(target_version) is not int or not 1 <= target_version <= LATEST_VERSION:
         raise MigrationSafetyError(
-            "an explicit target_version integer from 1 through 9 is required"
+            "an explicit target_version integer from 1 through 10 is required"
         )
 
 
@@ -85,6 +89,8 @@ def checkpoint_metadata(version):
         if version == 7
         else FrozenV8
         if version == 8
+        else FrozenV9
+        if version == 9
         else Base
     )
     ddl = "\n".join(
@@ -104,6 +110,8 @@ def checkpoint_metadata(version):
         else ORM_V8_CONTRACT
         if version == 8
         else ORM_V9_CONTRACT
+        if version == 9
+        else ORM_V10_CONTRACT
     )
     if sha256(ddl.encode()).hexdigest() != expected_digest:
         raise MigrationSafetyError("ORM schema contract changed; historical DDL requires review")

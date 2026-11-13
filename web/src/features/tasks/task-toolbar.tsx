@@ -1,11 +1,21 @@
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Columns3, List, Search, SlidersHorizontal, X } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarDays,
+  Columns3,
+  List,
+  Search,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
 import type { Category, PublicUser, TaskFilters } from '@/lib/api/client';
 import { priorities, statuses } from './task-meta';
+import { taskViewUrl, type TaskView } from './task-filters';
+import { ProjectFilter } from './project-filter';
 
 export function TaskToolbar({
-  board,
+  view,
   params,
   filters,
   categories,
@@ -15,7 +25,7 @@ export function TaskToolbar({
   clear,
   projectPath,
 }: {
-  board: boolean;
+  view: TaskView;
   params: URLSearchParams;
   filters: TaskFilters;
   categories: Category[];
@@ -33,17 +43,21 @@ export function TaskToolbar({
     <>
       <div className="work-toolbar">
         <div className="view-tabs">
-          <Link
-            to={projectPath ? `${projectPath}?${params}` : `/tasks?${params}`}
-            aria-current={!board ? 'page' : undefined}
-          >
-            <List size={16} /> List
-          </Link>
-          {!projectPath && (
-            <Link to={`/board?${params}`} aria-current={board ? 'page' : undefined}>
-              <Columns3 size={16} /> Board
+          {(
+            [
+              { value: 'list', label: 'List', icon: List },
+              { value: 'board', label: 'Board', icon: Columns3 },
+              { value: 'calendar', label: 'Calendar', icon: CalendarDays },
+            ] as const
+          ).map(({ value, label, icon: Icon }) => (
+            <Link
+              key={value}
+              to={taskViewUrl(value, params, projectPath)}
+              aria-current={view === value ? 'page' : undefined}
+            >
+              <Icon size={16} /> {label}
             </Link>
-          )}
+          ))}
         </div>
         <form role="search" onSubmit={search} className="task-search">
           <Search size={16} />
@@ -114,6 +128,34 @@ export function TaskToolbar({
             </option>
           ))}
         </select>
+        {!projectPath && (
+          <ProjectFilter
+            value={params.get('project') || ''}
+            update={(value) => update('project', value)}
+          />
+        )}
+        <label className="due-filter">
+          Due from
+          <input
+            aria-label="Due from"
+            type="date"
+            min="0001-01-01"
+            max="9999-12-31"
+            value={params.get('from') || ''}
+            onChange={(event) => update('from', event.target.value)}
+          />
+        </label>
+        <label className="due-filter">
+          Due to
+          <input
+            aria-label="Due to"
+            type="date"
+            min="0001-01-01"
+            max="9999-12-31"
+            value={params.get('to') || ''}
+            onChange={(event) => update('to', event.target.value)}
+          />
+        </label>
         <label className="overdue-toggle">
           <input
             type="checkbox"

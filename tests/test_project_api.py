@@ -34,8 +34,8 @@ CSRF = "a" * 64
 
 
 @pytest.fixture
-def project_environment(foundation_engine):
-    initialize(foundation_engine, target_version=8)
+def project_environment(foundation_engine, request):
+    initialize(foundation_engine, target_version=getattr(request, "param", 10))
     with Session(foundation_engine) as db, db.begin():
         users = {}
         for label in ("owner", "admin", "manager", "member", "viewer", "outsider"):

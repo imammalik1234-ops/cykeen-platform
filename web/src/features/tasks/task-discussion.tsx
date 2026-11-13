@@ -1,7 +1,9 @@
-import { useState, type FormEvent } from 'react';
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
+import { MentionComposer } from './mention-composer';
 import { MessageSquare, MoveUpRight, Send } from 'lucide-react';
-import { api } from '@/lib/api/client';
+import { api, type PublicUser, type Comment } from '@/lib/api/client';
 import { useWorkspace } from '@/features/workspaces/workspace-context';
 import { workspaceQueryKey } from '@/features/workspaces/workspace-query-key';
 import { Button } from '@/components/ui/button';
@@ -11,6 +13,14 @@ export function TaskDiscussion({ id, readOnly = false }: { id: number; readOnly?
   const { workspace } = useWorkspace();
   const [tab, setTab] = useState<'comments' | 'activity'>('comments');
   const [body, setBody] = useState('');
+  const [mentions, setMentions] = useState<PublicUser[]>([]);
+  const [params] = useSearchParams();
+  const commentId = Number(params.get('comment'));
+  const referenced = useQuery({
+    queryKey: workspaceQueryKey(workspace, 'comments', id, 'reference', commentId),
+    queryFn: ({ signal }) => api.comment(id, commentId, signal),
+    enabled: Number.isSafeInteger(commentId) && commentId > 0,
+  });
   const client = useQueryClient();
   const comments = useInfiniteQuery({
     queryKey: workspaceQueryKey(workspace, 'comments', id),
@@ -25,9 +35,17 @@ export function TaskDiscussion({ id, readOnly = false }: { id: number; readOnly?
     getNextPageParam: (last, pages) => (last.length === 100 ? pages.length * 100 : undefined),
   });
   const post = useMutation({
-    mutationFn: () => api.addComment(id, body.trim()),
+    mutationFn: () =>
+      mentions.length
+        ? api.addComment(
+            id,
+            body.trim(),
+            mentions.map((u) => u.id),
+          )
+        : api.addComment(id, body.trim()),
     onSuccess: async () => {
       setBody('');
+      setMentions([]);
       await client.invalidateQueries({ queryKey: workspaceQueryKey(workspace, 'comments', id) });
     },
   });
@@ -98,13 +116,11 @@ export function TaskDiscussion({ id, readOnly = false }: { id: number; readOnly?
                     .reverse()
                     .flat()
                     .map((comment) => (
-                      <li key={comment.id}>
-                        <header>
-                          <strong>{comment.author_email}</strong>
-                          <time>{new Date(comment.created_at).toLocaleString()}</time>
-                        </header>
-                        <p>{comment.body}</p>
-                      </li>
+                      <CommentItem
+                        comment={comment}
+                        key={comment.id}
+                        highlighted={comment.id === commentId}
+                      />
                     ))}
                 </ol>
               ) : (
@@ -114,17 +130,23 @@ export function TaskDiscussion({ id, readOnly = false }: { id: number; readOnly?
               )}
             </>
           )}
+          {referenced.isError && <ErrorState error={referenced.error} />}
+          {referenced.data &&
+            !referenced.isError &&
+            !comments.data?.pages.flat().some((c) => c.id === commentId) && (
+              <ol className="comment-list">
+                <CommentItem comment={referenced.data} highlighted />
+              </ol>
+            )}
           {!readOnly && (
             <form onSubmit={submit} className="comment-form">
-              <label htmlFor="comment">Add a comment</label>
-              <textarea
-                id="comment"
-                value={body}
-                onChange={(event) => setBody(event.target.value)}
-                maxLength={2000}
-                rows={3}
-                placeholder="Add a thought, a question, a little clarity…"
-                required
+              <MentionComposer
+                taskId={id}
+                body={body}
+                setBody={setBody}
+                selected={mentions}
+                setSelected={setMentions}
+                disabled={post.isPending}
               />
               <div>
                 <span>Plain text · {body.length}/2000</span>
@@ -187,5 +209,42 @@ export function TaskDiscussion({ id, readOnly = false }: { id: number; readOnly?
         </div>
       )}
     </section>
+  );
+}
+
+function CommentItem({
+  comment,
+  highlighted = false,
+}: {
+  comment: Comment;
+  highlighted?: boolean;
+}) {
+  useEffect(() => {
+    if (highlighted)
+      document.getElementById(`comment-${comment.id}`)?.scrollIntoView?.({ block: 'center' });
+  }, [highlighted, comment.id]);
+  const labels = (comment.mentions || []).map((m) => `@${m.email}`);
+  const pattern = labels.length
+    ? new RegExp(
+        `(${labels.map((label) => label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`,
+        'g',
+      )
+    : null;
+  return (
+    <li id={`comment-${comment.id}`} className={highlighted ? 'comment-highlight' : ''}>
+      <header>
+        <strong>{comment.author_email}</strong>
+        <time>{new Date(comment.created_at).toLocaleString()}</time>
+      </header>
+      <p>
+        {pattern
+          ? comment.body
+              .split(pattern)
+              .map((text, index) =>
+                labels.includes(text) ? <mark key={index}>{text}</mark> : text,
+              )
+          : comment.body}
+      </p>
+    </li>
   );
 }

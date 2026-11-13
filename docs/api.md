@@ -1,5 +1,32 @@
 # API contracts and requests
 
+## Notifications and mentions (Phase 6A)
+
+These endpoints use the selected workspace and current user. Read mutations require
+the existing CSRF token. Inaccessible resources are excluded from lists and counts.
+
+| Method | Endpoint | Result |
+|---|---|---|
+| GET | `/api/notifications?limit=25&before=123&unread=true` | Newest-first array; optional exclusive ID cursor; limit 1–100 |
+| GET | `/api/notifications/unread-count` | `{ "count": 3 }` for currently accessible notifications |
+| PATCH | `/api/notifications/{id}/read` | 204; ownership/access enforced; repeated reads are safe |
+| PATCH | `/api/notifications/read-all?through_id=123` | `{ "updated": 3 }`; optional inclusive snapshot ID |
+| GET | `/api/tasks/{id}/mention-candidates?q=name&limit=25&offset=0` | Eligible users only, ordered by email/ID |
+| GET | `/api/tasks/{id}/comments/{comment_id}` | Authorized individual comment, including persisted mentions |
+
+Comment POST accepts `mentioned_user_ids` (up to 20 positive IDs) alongside `body`.
+Each referenced user must currently be eligible to read the task and have a matching
+`@email` token in the body. Invalid access returns 400, missing token returns 422;
+neither persists a comment or notifications. Responses include
+`mentions: [{ "user_id": 2, "email": "member@example.test" }]`.
+
+Notification objects include recipient/actor IDs, actor email, workspace/project/
+task/comment IDs, `kind`, plain-text `content`, `created_at` and nullable `read_at`.
+Assignment, comment, mention, project-addition and project-role-change delivery
+excludes the actor and deduplicates by recipient/event. Revoked access hides old
+previews/counts and returns 404 for individual read attempts. See
+[Phase 6A](phase-6a-notifications.md) for transaction and retention details.
+
 The same FastAPI server hosts HTML and JSON. Interactive OpenAPI: `/docs`; schema: `/openapi.json`. Registration/login require JSON and an exact `Origin` matching `APP_ORIGIN`. Every authenticated mutation additionally requires `X-CSRF-Token` from login or `/api/auth/me`. Browsers attach the HttpOnly cookie automatically; JavaScript stores only the CSRF token in memory. Curl needs a cookie jar. `/docs` can explore models, but its built-in mutations do not automatically supply CSRF; use the UI or examples below.
 
 ## Current workspace boundary
@@ -102,3 +129,23 @@ curl -X POST -b .cookies.txt -H "Origin: $BASE" -H "X-CSRF-Token: $CSRF" "$BASE/
 ```
 
 Executable acceptance tests: `tests/test_api.py` isolates CRUD using an explicit dependency override. `tests/test_auth.py` exercises real registration, login, cookies, CSRF and owner/admin boundaries; it does not use an authentication override. `tests/test_postgres.py` separately verifies PostgreSQL behavior when configured.
+
+## Calendar read filters (Phase 5A)
+
+GET `/api/tasks` adds optional `due_from` and `due_to` (inclusive ISO dates),
+`undated=true` (null due dates only) and `workspace_only=true` (null project only).
+These intersect all existing filters and task visibility. The API returns 422 for
+invalid dates, reversed bounds, undated plus either bound, or workspace-only plus
+`project_id`. Existing callers retain the same unfiltered response and pagination.
+Archived-project tasks remain readable when authorized. Selecting a project never
+grants access to it.
+
+The calendar uses these optional filters on the existing endpoint and traverses
+100-row pages for its visible scheduled period. This is the smallest backend
+correction needed to avoid incomplete client-side date filtering of a single page.
+It changes neither storage nor mutation permissions. Scheduling uses the existing
+PUT `/api/tasks/{id}` contract: send the current editable metadata with the new
+`due_date`, omit `project_id` and preserve unchanged assignment. Association changes
+still require PATCH `/api/tasks/{id}/project`. Date-only scheduling preserves existing
+comments/activity; the existing PUT records status/assignment changes, not a separate
+due-date activity event. No migration or new event kind is added.
