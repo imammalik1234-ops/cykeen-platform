@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CYKEEN — a focused space for your work.">
+  <title>CYKEEN · Task Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/planning.css">
+  <script src="/logger.js" defer></script>
+  <script src="/api.js" defer></script>
+  <script src="/render.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="sidebar" aria-label="Workspace">
+    <a class="brand" href="/" aria-label="CYKEEN Task Studio home"><span class="brand-icon">C</span><span>CYKEEN<span class="brand-sub">TASK STUDIO</span></span></a>
+    <p class="nav-label">YOUR WORKSPACE</p>
+    <nav aria-label="Main navigation">
+      <button id="nav-dashboard" class="nav-link active" type="button">◫ <span>Overview</span></button>
+      <button id="nav-tasks" class="nav-link" type="button">☷ <span>My tasks</span></button>
+      <button id="nav-board" class="nav-link" type="button">▦ <span>Task board</span></button>
+      <button id="nav-team" class="nav-link" type="button" hidden>♧ <span>Team</span></button>
+    </nav>
+    <div class="sidebar-note"><span class="live-dot"></span> Make room for focused work.<p>One task. One step forward.</p></div>
+    <div class="profile"><span class="avatar" aria-hidden="true">A</span><div><span id="identity">Your workspace</span><small id="role-label">Sign in to get started</small></div></div>
+    <button id="logout" class="text-button" type="button" hidden>Sign out ↗</button>
+  </aside>
+  <main id="main" tabindex="-1">
+    <header class="topbar"><span>Workspace <span class="crumb">/ Overview</span></span><span class="project-tag">CYKEEN</span></header>
+    <div id="notice" role="status" aria-live="polite" class="notice" hidden></div>
+    <section id="auth-view" class="auth-layout" aria-labelledby="auth-title">
+      <div class="intro"><span class="eyebrow">LESS NOISE. MORE PROGRESS.</span><h1>A little structure.<br>A clearer day.</h1><p>Your tasks, priorities, and progress.<br>All in one considered workspace.</p><div class="intro-art" aria-hidden="true"><span class="art-line"></span><span class="art-check">✓</span><span class="art-block"></span><span class="art-dot"></span></div><small>Built for the work that matters.</small></div>
+      <div class="auth-card"><span class="eyebrow">YOUR NEXT STEP STARTS HERE</span><h2 id="auth-title">Welcome back.</h2><p id="auth-description">Sign in to pick up where you left off.</p>
+        <form id="auth-form">
+          <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="username" maxlength="254" required placeholder="you@example.com">
+          <label for="password">Password <small>12–128 characters</small></label><input id="password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required>
+          <button class="primary full" id="auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch"><span id="auth-prompt">New to Task Studio?</span> <button id="auth-toggle" class="text-button" type="button">Create an account</button></p>
+      </div>
+    </section>
+    <section id="workspace-view" hidden aria-labelledby="page-title">
+      <div class="page-heading"><div><span class="eyebrow">PLAN TOGETHER. MOVE WORK FORWARD.</span><h1 id="page-title">Your work, in focus<span class="accent">.</span></h1><p>A clear view of priorities, people, and progress.</p></div><button id="new-task" class="primary" type="button"><span aria-hidden="true">＋</span> New task</button></div>
+      <p id="demo-banner" class="demo-banner" hidden>DEMONSTRATION DATA · Seeded examples are not actual internship records.</p>
+      <div id="summary" class="stats" aria-label="Summary of all tasks you can access">
+        <article><span>Total tasks</span><strong id="total-count">0</strong><small>All work you can access</small></article>
+        <article><span>In progress <i class="status-dot progress"></i></span><strong id="progress-count">0</strong><small>Keep the momentum going</small></article>
+        <article><span>Completed <i class="status-dot done"></i></span><strong id="done-count">0</strong><small>Every finish is a step forward</small></article>
+        <article><span>Overdue <i class="status-dot overdue-dot"></i></span><strong id="overdue-count">0</strong><small>Due before today (UTC)</small></article>
+        <article><span>Completion rate</span><strong id="completion-rate">0%</strong><small>Completed / total tasks</small></article>
+      </div>
+      <section id="analytics-panel" class="analytics-panel" aria-labelledby="chart-title"><div><span class="eyebrow">WORKFLOW SNAPSHOT</span><h2 id="chart-title">A balanced view of progress</h2><p>Live totals across all authorized tasks, independent of filters.</p></div><div id="status-chart" class="status-chart"></div></section>
+      <section id="tasks-panel" class="task-panel" aria-labelledby="tasks-title">
+        <div class="panel-heading"><div><h2 id="tasks-title">Your tasks <span id="task-count" class="count-badge">0</span></h2><p id="scope-label">Your work and tasks assigned to you.</p></div><div class="view-switch" role="group" aria-label="Task view"><button id="view-list" class="secondary selected" type="button" aria-pressed="true">List</button><button id="view-board" class="secondary" type="button" aria-pressed="false">Board</button></div></div>
+        <div class="filters planning-filters">
+          <label class="search-label" for="search">Search tasks<input id="search" type="search" placeholder="Title or description…" maxlength="200"></label>
+          <label for="status-filter">Status<select id="status-filter"><option value="all">All statuses</option><option value="todo">To Do</option><option value="in_progress">In Progress</option><option value="review">Review</option><option value="done">Completed</option></select></label>
+          <label for="priority-filter">Priority<select id="priority-filter"><option value="all">All priorities</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
+          <label for="category-filter">Category<select id="category-filter"><option value="all">All categories</option><option value="uncategorized">Uncategorized</option></select></label>
+          <label for="assignee-filter">Assignee<select id="assignee-filter"><option value="all">All assignees</option><option value="unassigned">Unassigned</option></select></label>
+          <label class="check-filter"><input id="overdue-filter" type="checkbox">Overdue only</label>
+          <button id="apply-filters" class="secondary" type="button">Apply filters</button><button id="refresh" class="text-button" type="button">↻ Refresh</button>
+        </div>
+        <p class="results-note">Search previews this page; press Enter or Apply filters to search all authorized tasks. Board columns show the current page (up to 100 tasks).</p>
+        <p id="task-state" class="empty-state" role="status" aria-live="polite"></p>
+        <ul id="task-list" class="task-list" aria-label="Tasks"></ul>
+        <div id="task-board" class="task-board" hidden aria-label="Kanban board"></div>
+        <div class="pagination"><button id="previous-page" class="secondary" type="button">← Previous</button><span id="page-number">Page 1</span><button id="next-page" class="secondary" type="button">Next →</button></div>
+      </section>
+      <section id="team-panel" class="task-panel" hidden aria-labelledby="team-title"><div class="panel-heading"><div><h2 id="team-title">Your team</h2><p>Assign registered team members from the task editor. New members register through Create an account.</p></div></div><ul id="team-list" class="team-list"></ul></section>
+      <footer>A little more organized. A little more possible.<span>CYKEEN / TASK STUDIO</span></footer>
+    </section>
+  </main>
+  <dialog id="task-dialog" aria-labelledby="editor-title">
+    <form id="task-form"><div class="dialog-heading"><h2 id="editor-title">New task</h2><button id="close-editor" type="button" class="icon-button" aria-label="Close task editor">×</button></div>
+      <label for="task-title">Title</label><input id="task-title" name="title" required maxlength="200">
+      <label for="task-description">Description <small>Optional</small></label><textarea id="task-description" name="description" maxlength="4000" rows="4"></textarea>
+      <div class="form-row"><div><label for="task-status">Status</label><select id="task-status"><option value="todo">To Do</option><option value="in_progress">In Progress</option><option value="review">Review</option><option value="done">Completed</option></select></div><div><label for="task-category">Category</label><select id="task-category"><option value="">Uncategorized</option></select></div></div>
+      <div class="form-row"><div><label for="task-priority">Priority</label><select id="task-priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select></div><div><label for="task-due-date">Due date <small>UTC calendar day</small></label><input id="task-due-date" type="date" min="0001-01-01" max="9999-12-31"></div></div>
+      <div id="assignment-field" hidden><label for="task-assignee">Assign to</label><select id="task-assignee"><option value="">Unassigned</option></select></div>
+      <p id="editor-error" role="alert" class="form-error"></p><div class="dialog-actions"><button id="cancel-editor" class="secondary" type="button">Cancel</button><button id="save-task" class="primary" type="submit">Save task</button></div>
+    </form>
+    <section id="task-discussion" class="task-discussion" hidden aria-label="Comments and activity">
+      <h3>Discussion</h3><p id="discussion-state" role="status"></p><ul id="comment-list" class="discussion-list"></ul>
+      <form id="comment-form"><label for="comment-body">Add a comment</label><textarea id="comment-body" maxlength="2000" rows="2" required></textarea><button id="post-comment" class="secondary" type="submit">Post comment</button></form>
+      <h3>Activity history</h3><ul id="activity-list" class="discussion-list"></ul>
+    </section>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Representative fixture: invalid Python, intentionally not importable.
+def greet(name)
+    return f"Hello {name}"

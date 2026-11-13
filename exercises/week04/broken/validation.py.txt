@@ -1,0 +1,3 @@
+# Representative fixture: accepts negative task estimates.
+def parse_estimate(value):
+    return int(value)

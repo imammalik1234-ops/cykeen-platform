@@ -1,0 +1,93 @@
+/* Team planning extends the existing visual system without a UI framework. */
+.stats { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.stats article { padding: 20px; }
+.stats strong { font-size: 32px; }
+.stats small { line-height: 1.6; display: block; }
+.overdue-dot { background: #b45c48; }
+.analytics-panel { display: grid; grid-template-columns: 1fr 1.2fr; gap: 30px; padding: 26px; margin-bottom: 26px; background: #edf2e8; border: 1px solid #dfe7d7; border-radius: 10px; }
+.analytics-panel h2 { margin-top: 12px; }
+.analytics-panel p { font-size: 11px; }
+.status-chart { display: grid; gap: 12px; }
+.chart-row { display: grid; grid-template-columns: 95px minmax(0, 1fr) 28px; align-items: center; gap: 12px; font-size: 11px; }
+.chart-row strong { text-align: right; font-size: 12px; font-weight: 500; }
+meter { width: 100%; height: 12px; }
+meter::-webkit-meter-bar { background: #dfe5d9; border: none; border-radius: 5px; }
+meter::-webkit-meter-optimum-value { background: #99a98a; }
+.chart-row.in_progress meter::-webkit-meter-optimum-value { background: #cba357; }
+.chart-row.review meter::-webkit-meter-optimum-value { background: #9483af; }
+.chart-row.done meter::-webkit-meter-optimum-value { background: #4f8060; }
+.demo-banner { padding: 10px 14px; border: 1px dashed #cbbf91; background: #faf6e9; color: #766437; font-size: 10px; letter-spacing: .5px; border-radius: 6px; margin-bottom: 24px; }
+.demo-tag { font-size: 9px; color: #89713a; border: 1px dashed #d9ccaa; padding: 2px 4px; border-radius: 3px; }
+.view-switch { display: flex; gap: 6px; }
+.view-switch .secondary { padding: 9px 14px; }
+.view-switch .selected { background: #eaf0e7; border-color: #bacdb5; color: #245b43; }
+.planning-filters { display: flex; justify-content: flex-start; flex-wrap: wrap; align-items: end; gap: 12px; }
+.planning-filters label { display: block; min-width: 100px; flex: 1; font-size: 10px; }
+.planning-filters .search-label { flex: 2; min-width: 170px; }
+.planning-filters select, .planning-filters input { width: 100%; margin-top: 7px; padding: 9px; font-size: 11px; }
+.planning-filters .check-filter { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; padding-bottom: 9px; }
+.check-filter input { width: auto; margin: 0; }
+.results-note { margin: 0; padding: 12px 26px; border-bottom: 1px solid #eef0ea; font-size: 10px; background: #fff; }
+.priority { display: inline-block; border-radius: 4px; padding: 4px 7px; text-transform: capitalize; font-size: 10px; font-weight: 600; background: #eef0eb; color: #5f6a5b; }
+.priority.medium { background: #eaf0f6; color: #526b82; }
+.priority.high { background: #fff1da; color: #8e682c; }
+.priority.critical { background: #fbe9e4; color: #a14333; }
+.badge.review { background: #f0eaf7; color: #7a5b9b; }
+.due { color: #63735e; }
+.due.overdue { color: #a34937; font-weight: 600; }
+.task-actions { flex-wrap: wrap; align-items: center; justify-content: flex-end; max-width: 230px; }
+.quick-status { width: 125px; padding: 7px; margin: 0; font-size: 10px; background: #fafbf8; }
+.task-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 20px; background: #f8faf6; }
+.board-column { background: #edf1e9; border-radius: 8px; padding: 10px; border-top: 3px solid #a5b49a; min-width: 0; }
+.board-column.in_progress { border-color: #cda75e; }
+.board-column.review { border-color: #a08bb7; }
+.board-column.done { border-color: #6b9678; }
+.board-column > h3 { margin: 5px 0 16px; padding: 0 3px; font-size: 12px; font-weight: 600; }
+.board-column > ul { padding: 0; list-style: none; min-height: 85px; }
+.board-column .task-item { display: block; background: white; border: 1px solid #e0e7da; border-radius: 7px; padding: 14px; margin-bottom: 12px; }
+.board-column .task-icon { display: none; }
+.board-column .task-body h3 { line-height: 1.6; }
+.board-column .task-body > p { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.board-column .task-meta { gap: 7px; }
+.board-column .task-meta > span { overflow-wrap: anywhere; }
+.board-column .task-actions { max-width: none; justify-content: flex-start; margin: 14px 0 0; gap: 6px; flex-direction: row; }
+.board-column .quick-status { flex: 1 0 100%; width: 100%; }
+.team-list { list-style: none; padding: 0 26px; margin: 0; }
+.team-list li { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; border-top: 1px solid #edf0e8; }
+.team-list strong { font-size: 12px; font-weight: 500; overflow-wrap: anywhere; }
+dialog { width: min(660px, calc(100% - 32px)); max-height: 90vh; overflow-y: auto; }
+.form-row { margin-top: 14px; }
+#assignment-field { margin-top: 20px; }
+.task-discussion { border-top: 1px solid #e3e8dd; margin-top: 28px; padding-top: 15px; }
+.task-discussion h3 { font-size: 14px; margin: 22px 0 12px; }
+.discussion-list { margin: 0; padding: 0; list-style: none; }
+.discussion-list li { padding: 13px 0; border-bottom: 1px solid #edf0e9; }
+.discussion-list strong { font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+.discussion-list p { margin: 6px 0; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.discussion-list small { color: #8a9485; font-size: 10px; }
+#comment-form { margin-top: 20px; }
+@media (max-width: 1200px) {
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .task-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .task-actions { flex-direction: row; }
+}
+@media (max-width: 800px) {
+  .analytics-panel { grid-template-columns: 1fr; gap: 16px; }
+  .planning-filters .search-label { margin-top: 0; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sidebar nav { width: 100%; }
+}
+@media (max-width: 550px) {
+  .sidebar { flex-wrap: wrap; gap: 12px; }
+  .sidebar nav { width: auto; order: 3; flex: 1 0 100%; justify-content: space-between; }
+  .sidebar .nav-link { width: auto; font-size: 20px; }
+  .sidebar .nav-link span { display: inline; font-size: 10px; margin-left: 5px; }
+  .sidebar .nav-link { gap: 0; padding: 6px; }
+  .stats { grid-template-columns: 1fr; }
+  .task-board { grid-template-columns: 1fr; padding: 14px; }
+  .planning-filters { padding: 16px; }
+  .planning-filters label { min-width: 120px; }
+  .task-actions { max-width: none; margin-left: 33px; }
+  .panel-heading { display: flex; flex-wrap: wrap; }
+  .chart-row { grid-template-columns: 85px minmax(0, 1fr) 22px; }
+}

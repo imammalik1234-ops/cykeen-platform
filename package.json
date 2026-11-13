@@ -1,0 +1,39 @@
+{
+  "name": "cykeen-task-studio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "hello": "node exercises/week01/hello.js",
+    "lint": "eslint frontend exercises tests/js tests/browser playwright.config.cjs",
+    "test": "jest --runInBand",
+    "coverage": "jest --runInBand --coverage"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.64.1",
+    "eslint": "^9.39.0",
+    "globals": "^16.5.0",
+    "jest": "^30.2.0",
+    "jest-environment-jsdom": "^30.2.0"
+  },
+  "jest": {
+    "testMatch": [
+      "**/tests/js/**/*.test.js"
+    ],
+    "testEnvironment": "jsdom",
+    "collectCoverageFrom": [
+      "exercises/week02/text.js",
+      "frontend/*.js"
+    ],
+    "coverageReporters": [
+      "text",
+      "html",
+      "json-summary"
+    ],
+    "coverageThreshold": {
+      "./exercises/week02/text.js": {
+        "statements": 70
+      }
+    }
+  }
+}

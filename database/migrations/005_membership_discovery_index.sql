@@ -1,0 +1,1 @@
+CREATE INDEX ix_workspace_memberships_user_id ON workspace_memberships(user_id);

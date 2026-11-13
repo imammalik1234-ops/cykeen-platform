@@ -1,0 +1,6 @@
+# Preserve the original SQLAlchemy-generated DDL, including its trailing spaces.
+# These are immutable migration history or a deterministic compiler export.
+# All other files retain Git's default whitespace checks.
+database/migrations/001_baseline.sql whitespace=-blank-at-eol
+database/migrations/007_project_foundation.sql whitespace=-blank-at-eol
+database/schema.sql whitespace=-blank-at-eol

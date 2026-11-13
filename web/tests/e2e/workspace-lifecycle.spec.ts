@@ -1,0 +1,87 @@
+import { test, expect } from '@playwright/test';
+
+const password = 'Isolated-browser-password-123';
+test.setTimeout(90_000);
+
+test('workspace onboarding, invitations, member roles, ownership transfer, and leave', async ({
+  page,
+  browser,
+}) => {
+  const email = `workspace-owner-${Date.now()}@example.test`;
+  await page.goto('/register');
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Account created');
+  await page.getByRole('link', { name: /Continue to sign in/ }).click();
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Create your workspace' })).toBeVisible();
+  await page.getByLabel('Workspace name').fill('Browser Collaboration Space');
+  await page.getByRole('button', { name: 'Create workspace' }).click();
+  await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Workspace settings' }).click();
+  await expect(page.getByRole('heading', { name: 'Workspace settings' })).toBeVisible();
+
+  await page.getByLabel('Invitee email').fill('member@cykeen.example.test');
+  await page.getByRole('button', { name: 'Create invitation' }).click();
+  const link = await page
+    .getByLabel('Copy this link now; the token is shown only once.')
+    .inputValue();
+  expect(link).toContain('/invitations/accept#token=');
+  const rawToken = new URLSearchParams(new URL(link).hash.slice(1)).get('token');
+  expect(rawToken).toBeTruthy();
+
+  const inviteeContext = await browser.newContext({ baseURL: 'http://127.0.0.1:5174' });
+  try {
+    const invitee = await inviteeContext.newPage();
+    const requestUrls: string[] = [];
+    let submittedToken = '';
+    invitee.on('request', (request) => {
+      requestUrls.push(request.url());
+      if (request.url().endsWith('/api/invitations/accept')) {
+        submittedToken = JSON.parse(request.postData() || '{}').token;
+      }
+    });
+    await invitee.goto(link);
+    await invitee.getByLabel('Email address').fill('member@cykeen.example.test');
+    await invitee.getByLabel('Password', { exact: true }).fill(password);
+    await invitee.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(invitee.getByLabel('Invitation token')).toHaveValue(/.+/);
+    await expect.poll(() => invitee.url()).not.toContain('token=');
+    expect(requestUrls.every((url) => !url.includes(rawToken!))).toBe(true);
+    await invitee.getByRole('button', { name: 'Join workspace' }).click();
+    expect(submittedToken).toBe(rawToken);
+    await expect(invitee.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+    expect(invitee.url()).not.toContain(rawToken!);
+    await expect(invitee.getByRole('combobox', { name: 'Workspace' })).toHaveValue(/\d+/);
+
+    await page.reload();
+    await page.getByRole('link', { name: 'Workspace settings' }).click();
+    const role = page.getByRole('combobox', { name: 'Role for member@cykeen.example.test' });
+    await expect(role).toHaveValue('member');
+    await role.selectOption('admin');
+    await expect(role).toHaveValue('admin');
+    await role.selectOption('member');
+    await expect(role).toHaveValue('member');
+    await page
+      .getByLabel('Transfer ownership to')
+      .selectOption({ label: 'member@cykeen.example.test' });
+    page.once('dialog', (dialog) => void dialog.accept());
+    await page.getByRole('button', { name: 'Transfer ownership', exact: true }).click();
+    await expect(page.locator('.space-identity small')).toContainText('Workspace member');
+
+    await invitee.goto('/settings/workspace');
+    await expect(invitee.getByRole('heading', { name: 'Leave this workspace' })).toBeVisible();
+    await invitee.getByLabel('Transfer ownership to').selectOption({ label: email });
+    invitee.once('dialog', (dialog) => void dialog.accept());
+    await invitee.getByRole('button', { name: 'Transfer ownership', exact: true }).click();
+    await expect(invitee.getByRole('button', { name: 'Leave workspace' })).toBeVisible();
+    invitee.once('dialog', (dialog) => void dialog.accept());
+    await invitee.getByRole('button', { name: 'Leave workspace' }).click();
+    await expect(invitee.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  } finally {
+    await inviteeContext.close();
+  }
+});
