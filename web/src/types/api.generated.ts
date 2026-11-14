@@ -68,6 +68,162 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status */
+        get: operations["status_api_ai_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Usage */
+        get: operations["usage_api_ai_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/projects/{project_id}/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plans */
+        get: operations["list_plans_api_ai_projects__project_id__plans_get"];
+        put?: never;
+        /** Generate Plan */
+        post: operations["generate_plan_api_ai_projects__project_id__plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/plans/{proposal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plan */
+        get: operations["get_plan_api_ai_plans__proposal_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/plans/{proposal_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve */
+        post: operations["approve_api_ai_plans__proposal_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/projects/{project_id}/intelligence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Intelligence */
+        post: operations["intelligence_api_ai_projects__project_id__intelligence_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Conversations */
+        get: operations["list_conversations_api_ai_conversations_get"];
+        put?: never;
+        /** Create Conversation */
+        post: operations["create_conversation_api_ai_conversations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/conversations/{conversation_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages */
+        get: operations["messages_api_ai_conversations__conversation_id__messages_get"];
+        put?: never;
+        /** Send Message */
+        post: operations["send_message_api_ai_conversations__conversation_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Conversation */
+        delete: operations["delete_conversation_api_ai_conversations__conversation_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/workspaces": {
         parameters: {
             query?: never;
@@ -235,6 +391,23 @@ export interface paths {
         };
         /** Activity */
         get: operations["activity_api_tasks__task_id__activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tasks/{task_id}/activity/{activity_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Activity */
+        get: operations["get_activity_api_tasks__task_id__activity__activity_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -645,6 +818,51 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AIStatus */
+        AIStatus: {
+            /** Available */
+            available: boolean;
+            /** Message */
+            message: string;
+        };
+        /** AIUsageSummary */
+        AIUsageSummary: {
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            /** Requests */
+            requests: number;
+            /** Succeeded */
+            succeeded: number;
+            /** Failed */
+            failed: number;
+            /** Discarded */
+            discarded: number;
+            /** In Progress */
+            in_progress: number;
+            /** Known Input Tokens */
+            known_input_tokens: number;
+            /** Known Output Tokens */
+            known_output_tokens: number;
+            /** Requests With Unknown Usage */
+            requests_with_unknown_usage: number;
+            /** Requests Per Minute */
+            requests_per_minute: number;
+            /** Requests Remaining */
+            requests_remaining: number;
+            /** Active Requests */
+            active_requests: number;
+            /** Concurrent Limit */
+            concurrent_limit: number;
+            /** Max Input Chars */
+            max_input_chars: number;
+            /** Max Input Tokens */
+            max_input_tokens: number;
+            /** Max Output Tokens */
+            max_output_tokens: number;
+        };
         /** Analytics */
         Analytics: {
             /** Total */
@@ -661,6 +879,11 @@ export interface components {
             };
             /** Demo Tasks */
             demo_tasks: number;
+        };
+        /** ApprovePlan */
+        ApprovePlan: {
+            /** Tasks */
+            tasks: components["schemas"]["ProposedTask"][];
         };
         /** AuthSession */
         AuthSession: {
@@ -679,6 +902,11 @@ export interface components {
             mentioned_user_ids?: number[];
             /** Body */
             body: string;
+        };
+        /** ConversationCreate */
+        ConversationCreate: {
+            /** Project Id */
+            project_id?: number | null;
         };
         /** CreatedInvitation */
         CreatedInvitation: {
@@ -722,10 +950,53 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** Evidence */
+        Evidence: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Href */
+            href: string | null;
+        };
+        /** GeneratedAnswer */
+        GeneratedAnswer: {
+            /** Answer */
+            answer: string;
+            /** Evidence Ids */
+            evidence_ids: string[];
+            /** Observations */
+            observations: components["schemas"]["Observation"][];
+            /** Insufficient Information */
+            insufficient_information: boolean;
+        };
+        /** GeneratedPlan */
+        GeneratedPlan: {
+            /** Summary */
+            summary: string;
+            /** Assumptions */
+            assumptions: string[];
+            /** Tasks */
+            tasks: components["schemas"]["ProposedTask"][];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Intelligence */
+        Intelligence: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            metrics: components["schemas"]["Metrics"];
+            interpretation: components["schemas"]["GeneratedAnswer"];
+            /** Evidence */
+            evidence: components["schemas"]["Evidence"][];
+            /** Context Limited */
+            context_limited: boolean;
         };
         /** InvitationAccept */
         InvitationAccept: {
@@ -756,6 +1027,44 @@ export interface components {
             /** Transfer Owned Tasks To */
             transfer_owned_tasks_to?: number | null;
         };
+        /** MessageRequest */
+        MessageRequest: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Question */
+            question: string;
+        };
+        /** Metrics */
+        Metrics: {
+            /** Total */
+            total: number;
+            /** Completed */
+            completed: number;
+            /** In Progress */
+            in_progress: number;
+            /** Overdue */
+            overdue: number;
+            /** Unassigned */
+            unassigned: number;
+            /** Priority Distribution */
+            priority_distribution: {
+                [key: string]: number;
+            };
+            /** Workload */
+            workload: components["schemas"]["Workload"][];
+            /** Workload Truncated */
+            workload_truncated: boolean;
+            /** Upcoming Deadlines */
+            upcoming_deadlines: components["schemas"]["UpcomingDeadline"][];
+            /**
+             * Coverage
+             * @enum {string}
+             */
+            coverage: "entire_project" | "retrieved_tasks";
+        };
         /** NotificationCount */
         NotificationCount: {
             /** Count */
@@ -766,10 +1075,39 @@ export interface components {
             /** Updated */
             updated: number;
         };
+        /** Observation */
+        Observation: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "concern" | "bottleneck" | "priority" | "next_step";
+            /** Text */
+            text: string;
+            /** Evidence Ids */
+            evidence_ids: string[];
+        };
         /** OwnershipTransferInput */
         OwnershipTransferInput: {
             /** New Owner User Id */
             new_owner_user_id: number;
+        };
+        /** PlanRequest */
+        PlanRequest: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Objectives */
+            objectives: string;
+            /**
+             * Instructions
+             * @default
+             */
+            instructions: string;
+            /** Deadline */
+            deadline?: string | null;
         };
         /** ProjectAccessInput */
         ProjectAccessInput: {
@@ -821,6 +1159,28 @@ export interface components {
             /** Description */
             description?: string | null;
         };
+        /** ProposedTask */
+        ProposedTask: {
+            /** Key */
+            key: number;
+            /** Workstream */
+            workstream: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /**
+             * Priority
+             * @enum {string}
+             */
+            priority: "low" | "medium" | "high" | "critical";
+            /** Acceptance Criteria */
+            acceptance_criteria: string[];
+            /** Depends On */
+            depends_on: number[];
+            /** Due Date */
+            due_date: string | null;
+        };
         /** PublicActivity */
         PublicActivity: {
             /** Id */
@@ -863,6 +1223,25 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** PublicConversation */
+        PublicConversation: {
+            /** Id */
+            id: number;
+            /** Project Id */
+            project_id: number | null;
+            /** Revision */
+            revision: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** PublicInvitation */
         PublicInvitation: {
@@ -922,6 +1301,19 @@ export interface components {
             user_id: number;
             /** Email */
             email: string;
+        };
+        /** PublicMessage */
+        PublicMessage: {
+            /** Id */
+            id: number;
+            /** Question */
+            question: string;
+            result: components["schemas"]["Intelligence"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** PublicNotification */
         PublicNotification: {
@@ -1052,6 +1444,31 @@ export interface components {
              */
             joined_at: string;
         };
+        /** PublicProposal */
+        PublicProposal: {
+            /** Id */
+            id: number;
+            /** Project Id */
+            project_id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "approved";
+            plan: components["schemas"]["GeneratedPlan"];
+            /** Task Ids */
+            task_ids: number[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** PublicTask */
         PublicTask: {
             /** Title */
@@ -1173,6 +1590,18 @@ export interface components {
             /** Project Id */
             project_id: number | null;
         };
+        /** UpcomingDeadline */
+        UpcomingDeadline: {
+            /** Task Id */
+            task_id: number;
+            /** Title */
+            title: string;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -1185,6 +1614,13 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** Workload */
+        Workload: {
+            /** Assignee Id */
+            assignee_id: number | null;
+            /** Count */
+            count: number;
         };
         /** WorkspaceCreate */
         WorkspaceCreate: {
@@ -1308,6 +1744,373 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    status_api_ai_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIStatus"];
+                };
+            };
+        };
+    };
+    usage_api_ai_usage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AIUsageSummary"];
+                };
+            };
+        };
+    };
+    list_plans_api_ai_projects__project_id__plans_get: {
+        parameters: {
+            query?: {
+                before?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProposal"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_plan_api_ai_projects__project_id__plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProposal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plan_api_ai_plans__proposal_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProposal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_api_ai_plans__proposal_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovePlan"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProposal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    intelligence_api_ai_projects__project_id__intelligence_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Intelligence"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_conversations_api_ai_conversations_get: {
+        parameters: {
+            query?: {
+                project_id?: number | null;
+                before?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicConversation"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_conversation_api_ai_conversations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicConversation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    messages_api_ai_conversations__conversation_id__messages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMessage"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_message_api_ai_conversations__conversation_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMessage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_conversation_api_ai_conversations__conversation_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -1768,6 +2571,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicActivity"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_activity_api_tasks__task_id__activity__activity_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: number;
+                activity_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicActivity"];
                 };
             };
             /** @description Validation Error */

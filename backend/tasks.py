@@ -343,6 +343,16 @@ def create_task(
     context: WorkspaceContext = Depends(workspace_context),
 ):
     context = locked_workspace_context(db, context.workspace_id, user)
+    task = create_task_in_transaction(db, context, data)
+    db.commit()
+    db.refresh(task)
+    logger.info("task_created")
+    return task
+
+
+def create_task_in_transaction(db, context: WorkspaceContext, data: TaskInput):
+    """Shared creation policy/history. Caller holds workspace lock and commits once."""
+    user = context.user
     validate_category(db, data.category_id, context)
     if data.project_id is not None:
         require_active(project_context(db, context, data.project_id, lock=True))
@@ -366,9 +376,6 @@ def create_task(
             f"Assigned to {db.get(User, task.assignee_id).email}",
         )
         notify_assignment(db, task, user.id, assignment_event)
-    db.commit()
-    db.refresh(task)
-    logger.info("task_created")
     return task
 
 
@@ -659,6 +666,35 @@ def activity(
         )
         for item, email in rows
     ]
+
+
+@router.get("/tasks/{task_id}/activity/{activity_id}", response_model=PublicActivity)
+def get_activity(
+    task_id: int,
+    activity_id: int,
+    db: Session = Depends(get_db),
+    context: WorkspaceContext = Depends(workspace_context),
+):
+    authorized_task(db, task_id, context)
+    row = db.execute(
+        select(TaskActivity, User.email)
+        .join(User, User.id == TaskActivity.actor_id)
+        .where(
+            TaskActivity.id == activity_id,
+            TaskActivity.task_id == task_id,
+            TaskActivity.workspace_id == context.workspace_id,
+        )
+    ).first()
+    if row is None:
+        raise HTTPException(404, "Activity not found")
+    item, email = row
+    return PublicActivity(
+        id=item.id,
+        actor_email=email,
+        kind=item.kind,
+        detail=item.detail,
+        created_at=item.created_at,
+    )
 
 
 @router.get("/categories", response_model=list[PublicCategory])

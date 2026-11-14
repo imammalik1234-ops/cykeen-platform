@@ -47,7 +47,7 @@ def main():
             accounts, _ = seed_demo(engine)
             credential_path.parent.mkdir(exist_ok=True)
             credential_path.write_text(json.dumps(accounts))
-        initialize(engine, target_version=10)
+        initialize(engine, target_version=11)
         with socket.socket() as listener:
             listener.bind(("127.0.0.1", 0))
             port = listener.getsockname()[1]

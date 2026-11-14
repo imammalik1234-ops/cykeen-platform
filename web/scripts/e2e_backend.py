@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from e2e_ai import BrowserAIProvider  # noqa: E402
+
 from backend.auth import LoginLimiter  # noqa: E402
 from backend.config import Settings  # noqa: E402
 from backend.database import initialize, make_engine  # noqa: E402
@@ -28,7 +30,7 @@ def main():
         # Fixtures exist only in this newly created temporary database. Real
         # Argon2 verification, cookies, CSRF, and authorization remain enabled.
         seed_demo(engine)
-        initialize(engine, target_version=10)
+        initialize(engine, target_version=11)
         with Session(engine) as session, session.begin():
             admin = None
             fixtures = []
@@ -84,9 +86,13 @@ def main():
             app_origin="http://127.0.0.1:18000",
             secure_cookies=False,
             allowed_hosts="127.0.0.1,localhost",
+            cykeen_ai_enabled=True,
+            cykeen_ai_model="browser-fixture-model",
+            openai_api_key="browser-fixture-not-a-key",
         )
         try:
             app = create_app(settings, engine)
+            app.state.ai_provider = BrowserAIProvider()
             # Browser workflows share one local IP; keep production's default limit unchanged.
             app.state.login_limiter = LoginLimiter(max_attempts=100)
 

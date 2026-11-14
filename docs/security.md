@@ -33,3 +33,24 @@ Known limits:
 - Resource limits, HTTPS/HSTS, access-log retention, monitoring and production dependency scanning need deployment configuration. TestClient currently emits an upstream deprecation warning; tests still pass.
 
 Do not put credentials in Git, screenshots, shell arguments or evidence files. `.env`, cookie jars, virtual environments, caches and databases are ignored. `.env.example` contains placeholders; the GitHub workflow has a clearly labeled disposable CI-only database credential. CI has not been run on GitHub.
+
+
+## AI access boundary (Phase 7)
+
+AI is disabled unless explicitly configured on the backend. Only permission-filtered,
+bounded project/task/comment/activity snapshots are sent to OpenAI. No model tools
+or automatic mutations are exposed. Private AI history tracks all snapshot source
+IDs; revoked source access hides the whole history. Requests release read
+transactions before provider waits and reauthorize under the workspace lock before
+saving or returning output. Explicit draft approval is atomic and idempotent and
+reuses task policy/history/retention. Credentials remain SecretStr backend settings,
+provider errors are sanitized, and generated text is escaped. `store=False` is used;
+it does not itself promise contractual zero retention. See [AI privacy and limits](phase-7-ai.md).
+
+Both AI panels disclose external processing before generation controls. Per-user
+rate limits, global/per-user concurrency limits, timeout and configurable input/output
+budgets bound provider calls. The owner-scoped usage ledger contains counts, token
+usage where known, operation, scope, status, duration and timestamps; it excludes
+prompts, answers, keys and provider debug payloads. Limits are process-local and
+are not a distributed spending cap. Standard tests use fake providers/HTTP transport
+and do not require an API key or incur model charges.

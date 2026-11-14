@@ -33,6 +33,7 @@ const links = [
   { to: '/calendar', label: 'Calendar', icon: CalendarDays },
   { to: '/notifications', label: 'Notifications', icon: Bell },
   { to: '/projects', label: 'Projects', icon: FolderKanban },
+  { to: '/ai', label: 'CYKEEN AI', icon: Sparkles },
 ];
 
 function SidebarContent({ close }: { close?: () => void }) {

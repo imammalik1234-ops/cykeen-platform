@@ -6,7 +6,8 @@ project membership and permissions, task planning, discussion and retained histo
 The original internship exercises and vanilla JavaScript client remain included.
 Learning milestones are not claims of attendance or submission.
 
-Project management, calendar planning and in-app collaboration are implemented through Phase 6A.
+Project management, calendar planning, collaboration and opt-in AI assistance are
+implemented through Phase 7.
 This is a locally verified development application; production deployment and
 readiness are not verified.
 
@@ -24,6 +25,9 @@ readiness are not verified.
 - Persistent notification centre for assignments, comments, mentions and project membership,
   with unread counts, read controls and authorized links to projects/tasks/comments.
 - Task-scoped @mention suggestions with keyboard selection and backend membership validation.
+- AI project planning with editable proposals and explicit, transactional task approval.
+- Project intelligence with database-measured facts, cited interpretations and private
+  workspace/project conversations whose source access is revalidated.
 
 Project search/status filtering applies to loaded results. Overview statistics
 cover the latest loaded task page, up to 100 tasks. See [Phase 4E](docs/phase-4e-frontend.md).
@@ -32,6 +36,8 @@ See [Phase 5A calendar planning](docs/phase-5a-calendar.md) for navigation, sche
 date rules, verification and limitations.
 See [Phase 6A notifications](docs/phase-6a-notifications.md) for delivery, mentions,
 access rules, API usage and isolated verification.
+See [Phase 7 AI assistance](docs/phase-7-ai.md) for backend configuration, review
+flows, privacy boundaries, API endpoints and verification limits.
 
 ## Architecture
 
@@ -44,7 +50,7 @@ React / Vite :5173 -- development proxy --> FastAPI :8000 --> PostgreSQL
 The browser uses relative `/api/*` requests, HttpOnly cookies and an in-memory
 CSRF token. FastAPI enforces workspace/project access. React uses React Router,
 TanStack Query, generated OpenAPI types and Radix components. SQLAlchemy provides
-transactional persistence; migrations through **010** preserve historical schema
+transactional persistence; migrations through **011** preserve historical schema
 contracts and database retention/event guards. Production same-origin routing is
 not configured by the development proxy.
 
@@ -53,7 +59,7 @@ not configured by the development proxy.
 | `backend/` | FastAPI application, policy/services, ORM and frozen schema contracts |
 | `web/` | React/TypeScript frontend, component tests and browser tests |
 | `frontend/` | Retained vanilla JavaScript client served by FastAPI |
-| `database/` | Migrations 001?009 and offline PostgreSQL schema reference |
+| `database/` | Migrations 001–011 and offline PostgreSQL schema reference |
 | `tests/`, `scripts/` | Tests, isolated verification and development helpers |
 | `docs/`, `exercises/` | Documentation and original learning exercises |
 
@@ -97,6 +103,16 @@ URL-encoded database password. Never put credentials in Git or `VITE_*` variable
 | `SECURE_COOKIES` | `false` for loopback HTTP development |
 | `SESSION_HOURS` | Session duration, default `8` |
 | `ALLOWED_HOSTS` | Comma-separated hostnames, `127.0.0.1,localhost` |
+| `CYKEEN_AI_ENABLED` | `false` by default; opt in after configuring the backend |
+| `OPENAI_API_KEY` | Backend-only provider credential; empty by default |
+| `CYKEEN_AI_MODEL` | Explicit structured-output-capable model; empty by default |
+| `CYKEEN_AI_TIMEOUT_SECONDS` | Bounded provider timeout, default `45` |
+| `CYKEEN_AI_REQUESTS_PER_MINUTE` | Per-user allowance across workspaces, default `12` per process |
+| `CYKEEN_AI_MAX_CONCURRENT_REQUESTS` | Provider calls per process, default `4` |
+| `CYKEEN_AI_MAX_CONCURRENT_PER_USER` | Provider calls per user, default `1` |
+| `CYKEEN_AI_MAX_INPUT_CHARS` | Serialized context character cap, default `60000` |
+| `CYKEEN_AI_MAX_INPUT_TOKENS` | Conservative input token budget including schema, default `24000` |
+| `CYKEEN_AI_MAX_OUTPUT_TOKENS` | Provider output cap, default `6000` |
 
 The web example configures Vite's loopback port, backend proxy target/origin and
 legacy-client link. See [web/README.md](web/README.md) for proxy behavior and API generation.
@@ -110,13 +126,13 @@ credentials you control. Adjust the PostgreSQL administrator account if needed:
 createuser -U postgres --pwprompt cykeen_dev
 createdb -U postgres --owner=cykeen_dev cykeen_dev
 # Point .env at this newly created database before either command below.
-.\.venv\Scripts\python.exe -m backend.manage init-db --target-version 9 --plan
-.\.venv\Scripts\python.exe -m backend.manage init-db --target-version 9
+.\.venv\Scripts\python.exe -m backend.manage init-db --target-version 11 --plan
+.\.venv\Scripts\python.exe -m backend.manage init-db --target-version 11
 ```
 
 For an existing compatible installation, obtain approval, back up/rehearse and
-inspect `migrate --target-version 9 --plan` before separately authorized execution
-of `migrate --target-version 9`. The runner requires an explicit target and rejects
+inspect `migrate --target-version 11 --plan` before separately authorized execution
+of `migrate --target-version 11`. The runner requires an explicit target and rejects
 unsupported schema/history. It does not infer legacy owner, inclusion, role or
 identity mappings. Populated version-006 upgrades require a reviewed project
 backfill plan before 007; see the [database guide](docs/database.md) and

@@ -8,6 +8,7 @@ import { TasksPage } from '@/features/tasks/tasks-page';
 import { ErrorState, PageSkeleton } from '@/components/ui/feedback';
 import { projectPermissions, useProject, useProjectMembers } from './queries';
 import { ProjectActivity, ProjectMembers, ProjectSettings } from './project-panels';
+import { ProjectAI } from '@/features/ai/project-ai';
 
 function ProjectOverview({ id }: { id: number }) {
   const { workspace } = useWorkspace();
@@ -83,6 +84,7 @@ export function ProjectDetailPage() {
     'tasks',
     'members',
     'activity',
+    'ai',
     ...(permissions.settings ? ['settings'] : []),
   ];
   const tab = tabs.includes(params.get('tab') || '') ? params.get('tab')! : 'overview';
@@ -126,6 +128,7 @@ export function ProjectDetailPage() {
       {tab === 'tasks' && <TasksPage project={p} />}
       {tab === 'members' && <ProjectMembers project={p} />}
       {tab === 'activity' && <ProjectActivity project={p} />}
+      {tab === 'ai' && <ProjectAI key={`${workspace?.id}:${id}`} project={p} />}
       {tab === 'settings' && <ProjectSettings project={p} />}
     </div>
   );

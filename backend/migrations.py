@@ -39,6 +39,10 @@ SQLITE_TABLE_ORDER = (
     "task_activity",
     "comment_mentions",
     "notifications",
+    "ai_conversations",
+    "ai_messages",
+    "ai_proposals",
+    "ai_usage_records",
 )
 
 
@@ -105,6 +109,14 @@ def upgrade_schema(
                             foundation_backfill,
                             verified_pre_project=plan.current_version < 6,
                         )
+                    elif version == 11:
+                        for name in (
+                            "ai_conversations",
+                            "ai_messages",
+                            "ai_proposals",
+                            "ai_usage_records",
+                        ):
+                            checkpoint_metadata(11).tables[name].create(connection)
                     elif version == 10:
                         for name in ("comment_mentions", "notifications"):
                             checkpoint_metadata(10).tables[name].create(connection)

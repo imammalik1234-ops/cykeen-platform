@@ -3,7 +3,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useSearchParams } from 'react-router-dom';
 import { MentionComposer } from './mention-composer';
 import { MessageSquare, MoveUpRight, Send } from 'lucide-react';
-import { api, type PublicUser, type Comment } from '@/lib/api/client';
+import { api, type PublicUser, type Comment, type Activity } from '@/lib/api/client';
 import { useWorkspace } from '@/features/workspaces/workspace-context';
 import { workspaceQueryKey } from '@/features/workspaces/workspace-query-key';
 import { Button } from '@/components/ui/button';
@@ -11,11 +11,19 @@ import { EmptyState, ErrorState } from '@/components/ui/feedback';
 
 export function TaskDiscussion({ id, readOnly = false }: { id: number; readOnly?: boolean }) {
   const { workspace } = useWorkspace();
-  const [tab, setTab] = useState<'comments' | 'activity'>('comments');
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<'comments' | 'activity'>(
+    params.get('discussion') === 'activity' ? 'activity' : 'comments',
+  );
   const [body, setBody] = useState('');
   const [mentions, setMentions] = useState<PublicUser[]>([]);
-  const [params] = useSearchParams();
   const commentId = Number(params.get('comment'));
+  const activityId = Number(params.get('activity'));
+  const referencedActivity = useQuery({
+    queryKey: workspaceQueryKey(workspace, 'activity', id, 'reference', activityId),
+    queryFn: ({ signal }) => api.activityRecord(id, activityId, signal),
+    enabled: Number.isSafeInteger(activityId) && activityId > 0,
+  });
   const referenced = useQuery({
     queryKey: workspaceQueryKey(workspace, 'comments', id, 'reference', commentId),
     queryFn: ({ signal }) => api.comment(id, commentId, signal),
@@ -171,19 +179,17 @@ export function TaskDiscussion({ id, readOnly = false }: { id: number; readOnly?
             </p>
           ) : activity.isError ? (
             <ErrorState error={activity.error} retry={() => void activity.refetch()} />
-          ) : activity.data.pages.flat().length ? (
+          ) : activity.data.pages.flat().length || referencedActivity.data ? (
             <>
               <ol className="activity-timeline">
-                {activity.data.pages.flat().map((item) => (
-                  <li key={item.id}>
-                    <span className={`timeline-dot event-${item.kind}`} />
-                    <div>
-                      <p>{item.detail}</p>
-                      <small>
-                        {item.actor_email} · {new Date(item.created_at).toLocaleString()}
-                      </small>
-                    </div>
-                  </li>
+                {[
+                  ...activity.data.pages.flat(),
+                  ...(referencedActivity.data &&
+                  !activity.data.pages.flat().some((item) => item.id === activityId)
+                    ? [referencedActivity.data]
+                    : []),
+                ].map((item) => (
+                  <ActivityItem key={item.id} item={item} highlighted={item.id === activityId} />
                 ))}
               </ol>
               {activity.hasNextPage && (
@@ -202,6 +208,7 @@ export function TaskDiscussion({ id, readOnly = false }: { id: number; readOnly?
               Creation, assignment, and status changes are recorded here.
             </EmptyState>
           )}
+          {referencedActivity.isError && <ErrorState error={referencedActivity.error} />}
           <p className="scope-note">
             Task history includes creation, assignment, and status changes. It is removed when the
             task is deleted.
@@ -209,6 +216,24 @@ export function TaskDiscussion({ id, readOnly = false }: { id: number; readOnly?
         </div>
       )}
     </section>
+  );
+}
+
+function ActivityItem({ item, highlighted }: { item: Activity; highlighted: boolean }) {
+  useEffect(() => {
+    if (highlighted)
+      document.getElementById(`activity-${item.id}`)?.scrollIntoView?.({ block: 'center' });
+  }, [highlighted, item.id]);
+  return (
+    <li id={`activity-${item.id}`} className={highlighted ? 'comment-highlight' : ''}>
+      <span className={`timeline-dot event-${item.kind}`} />
+      <div>
+        <p>{item.detail}</p>
+        <small>
+          {item.actor_email} · {new Date(item.created_at).toLocaleString()}
+        </small>
+      </div>
+    </li>
   );
 }
 

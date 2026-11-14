@@ -40,6 +40,14 @@ export type ProjectEvent = components['schemas']['PublicProjectEvent'];
 export type ProjectCreate = components['schemas']['ProjectCreate'];
 export type ProjectSettings = components['schemas']['ProjectSettingsInput'];
 export type ProjectRole = components['schemas']['ProjectMemberRoleInput']['role'];
+export type AIStatus = components['schemas']['AIStatus'];
+export type AIUsage = components['schemas']['AIUsageSummary'];
+export type AIProposal = components['schemas']['PublicProposal'];
+export type ProposedTask = components['schemas']['ProposedTask'];
+export type AIIntelligence = components['schemas']['Intelligence'];
+export type AIConversation = components['schemas']['PublicConversation'];
+export type AIMessage = components['schemas']['PublicMessage'];
+export type AIPlanRequest = components['schemas']['PlanRequest'];
 
 export class ApiError extends Error {
   constructor(
@@ -137,6 +145,83 @@ export function createApi(fetcher: typeof fetch = (...args) => fetch(...args)) {
     setWorkspace(id: number | null) {
       workspaceId = id;
     },
+    aiStatus: (signal?: AbortSignal) =>
+      request<AIStatus>('/api/ai/status', 'GET', undefined, signal, true, true),
+    aiUsage: (signal?: AbortSignal) =>
+      request<AIUsage>('/api/ai/usage', 'GET', undefined, signal, true, true),
+    aiPlans: (projectId: number, before?: number, signal?: AbortSignal) =>
+      request<AIProposal[]>(
+        `/api/ai/projects/${projectId}/plans?limit=20${before ? `&before=${before}` : ''}`,
+        'GET',
+        undefined,
+        signal,
+        true,
+        true,
+      ),
+    aiPlan: (id: number, signal?: AbortSignal) =>
+      request<AIProposal>(`/api/ai/plans/${id}`, 'GET', undefined, signal, true, true),
+    generateAIPlan: (projectId: number, body: AIPlanRequest) =>
+      request<AIProposal>(
+        `/api/ai/projects/${projectId}/plans`,
+        'POST',
+        body,
+        undefined,
+        true,
+        true,
+      ),
+    approveAIPlan: (id: number, tasks: ProposedTask[]) =>
+      request<AIProposal>(`/api/ai/plans/${id}/approve`, 'POST', { tasks }, undefined, true, true),
+    aiIntelligence: (projectId: number) =>
+      request<AIIntelligence>(
+        `/api/ai/projects/${projectId}/intelligence`,
+        'POST',
+        {},
+        undefined,
+        true,
+        true,
+      ),
+    aiConversations: (projectId?: number, before?: number, signal?: AbortSignal) => {
+      const params = new URLSearchParams({ limit: '20' });
+      if (projectId) params.set('project_id', String(projectId));
+      if (before) params.set('before', String(before));
+      return request<AIConversation[]>(
+        `/api/ai/conversations?${params}`,
+        'GET',
+        undefined,
+        signal,
+        true,
+        true,
+      );
+    },
+    createAIConversation: (projectId?: number) =>
+      request<AIConversation>(
+        '/api/ai/conversations',
+        'POST',
+        { project_id: projectId || null },
+        undefined,
+        true,
+        true,
+      ),
+    aiMessages: (id: number, signal?: AbortSignal) =>
+      request<AIMessage[]>(
+        `/api/ai/conversations/${id}/messages`,
+        'GET',
+        undefined,
+        signal,
+        true,
+        true,
+      ),
+    sendAIMessage: (id: number, question: string, requestId: string) =>
+      request<AIMessage>(
+        `/api/ai/conversations/${id}/messages`,
+        'POST',
+        { question, request_id: requestId },
+        undefined,
+        true,
+        true,
+      ),
+    deleteAIConversation: (id: number) =>
+      request<void>(`/api/ai/conversations/${id}`, 'DELETE', undefined, undefined, true, true),
     restore: (signal?: AbortSignal) =>
       request<AuthSession>('/api/auth/me', 'GET', undefined, signal),
     login: (body: Credentials) => request<AuthSession>('/api/auth/login', 'POST', body),
@@ -355,6 +440,15 @@ export function createApi(fetcher: typeof fetch = (...args) => fetch(...args)) {
     activity: (id: number, offset = 0, signal?: AbortSignal) =>
       request<Activity[]>(
         `/api/tasks/${id}/activity?limit=100&offset=${offset}`,
+        'GET',
+        undefined,
+        signal,
+        true,
+        true,
+      ),
+    activityRecord: (id: number, activityId: number, signal?: AbortSignal) =>
+      request<Activity>(
+        `/api/tasks/${id}/activity/${activityId}`,
         'GET',
         undefined,
         signal,

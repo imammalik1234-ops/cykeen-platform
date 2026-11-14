@@ -27,6 +27,10 @@ export const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('@/components/layout/app-shell')).AppShell }),
         children: [
           {
+            path: '/ai',
+            lazy: async () => ({ Component: (await import('@/features/ai/ai-page')).AIPage }),
+          },
+          {
             path: '/projects',
             lazy: async () => ({
               Component: (await import('@/features/projects/projects-page')).ProjectsPage,

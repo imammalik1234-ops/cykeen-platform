@@ -217,3 +217,12 @@ refreshes. Movement/detachment still use the dedicated association operation.
 See [implementation and verification](../docs/phase-5a-calendar.md). No new schema,
 calendar store, recurrence, drag-and-drop scheduling or external calendar sync is
 introduced by this phase.
+
+## AI assistance (Phase 7)
+
+Use the project AI tab for editable draft planning and measured progress
+intelligence, or `/ai` for private workspace/project conversations. Generated tasks
+require explicit approval. Disabled/unconfigured AI displays a configuration
+message and leaves ordinary project work available. Keys and model configuration
+are backend-only; no VITE provider key is supported. History and evidence links
+recheck current access. See [configuration, API, privacy and tests](../docs/phase-7-ai.md).

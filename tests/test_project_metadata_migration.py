@@ -130,7 +130,7 @@ def test_fresh_v8_and_explicit_targets(foundation_engine):
     with pytest.raises(MigrationSafetyError):
         upgrade_schema(engine, target_version=7)
     with pytest.raises(MigrationSafetyError):
-        upgrade_schema(engine, target_version=11)
+        upgrade_schema(engine, target_version=12)
 
 
 def test_incompatible_v7_fails_before_writes(version7_engine):

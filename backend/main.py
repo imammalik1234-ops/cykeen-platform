@@ -10,6 +10,9 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from backend.ai_api import router as ai_router
+from backend.ai_provider import OpenAIProvider
+from backend.ai_runtime import AIControls
 from backend.auth import LoginLimiter
 from backend.auth import router as auth_router
 from backend.config import Settings
@@ -35,6 +38,8 @@ def create_app(settings=None, engine=None):
     app.state.settings = settings
     app.state.engine = engine if engine is not None else make_engine(settings.database_url)
     app.state.login_limiter = LoginLimiter()
+    app.state.ai_controls = AIControls(settings)
+    app.state.ai_provider = OpenAIProvider()
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts.split(","))
 
     @app.middleware("http")
@@ -96,6 +101,7 @@ def create_app(settings=None, engine=None):
         )
 
     app.include_router(auth_router)
+    app.include_router(ai_router)
     app.include_router(router)
     app.include_router(notification_router)
     app.include_router(workspace_router)

@@ -149,3 +149,14 @@ PUT `/api/tasks/{id}` contract: send the current editable metadata with the new
 still require PATCH `/api/tasks/{id}/project`. Date-only scheduling preserves existing
 comments/activity; the existing PUT records status/assignment changes, not a separate
 due-date activity event. No migration or new event kind is added.
+
+
+## AI planning and intelligence (Phase 7)
+
+The `/api/ai` endpoints provide opt-in status, private usage/limits, project proposals and approval,
+project intelligence, and creator-scoped workspace/project conversation history.
+They retain existing cookie, workspace, Origin and CSRF rules. Machine output is
+validated; approval uses the shared transactional task policy and never accepts
+model-assigned users. See the [complete AI API and access rules](phase-7-ai.md#api).
+GET `/api/tasks/{id}/activity/{activity_id}` applies existing task visibility to one
+activity record for evidence deep links.

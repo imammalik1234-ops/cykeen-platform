@@ -468,3 +468,103 @@ class Notification(Base):
     event_key: Mapped[str] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AIConversation(Base):
+    __tablename__ = "ai_conversations"
+    __table_args__ = (
+        Index("ix_ai_conversations_owner_workspace", "creator_id", "workspace_id", "id"),
+        CheckConstraint("revision >= 0 AND revision <= 50", name="ck_ai_conversation_revision"),
+        {"sqlite_autoincrement": True},
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    creator_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    project_id: Mapped[int | None] = mapped_column(ForeignKey("projects.id", ondelete="RESTRICT"))
+    scope: Mapped[dict] = mapped_column(JSON, default=dict)
+    revision: Mapped[int] = mapped_column(default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+
+class AIMessage(Base):
+    """One atomic question/answer turn. Provider failures never save partial turns."""
+
+    __tablename__ = "ai_messages"
+    __table_args__ = (
+        UniqueConstraint("conversation_id", "request_id", name="uq_ai_message_request"),
+        Index("ix_ai_messages_conversation", "conversation_id", "id"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    conversation_id: Mapped[int] = mapped_column(
+        ForeignKey("ai_conversations.id", ondelete="CASCADE")
+    )
+    request_id: Mapped[str] = mapped_column(String(36))
+    question: Mapped[str] = mapped_column(String(2000))
+    result: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AIProposal(Base):
+    __tablename__ = "ai_proposals"
+    __table_args__ = (
+        UniqueConstraint("creator_id", "workspace_id", "request_id", name="uq_ai_proposal_request"),
+        Index("ix_ai_proposals_owner_project", "creator_id", "workspace_id", "project_id", "id"),
+        CheckConstraint("status IN ('draft', 'approved')", name="ck_ai_proposal_status"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    creator_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="RESTRICT"))
+    request_id: Mapped[str] = mapped_column(String(36))
+    request_hash: Mapped[str] = mapped_column(String(64))
+    plan: Mapped[dict] = mapped_column(JSON)
+    scope: Mapped[dict] = mapped_column(JSON)
+    status: Mapped[str] = mapped_column(String(10), default="draft")
+    approval_hash: Mapped[str | None] = mapped_column(String(64))
+    task_ids: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+
+class AIUsageRecord(Base):
+    """Minimal provider-attempt ledger. No prompts, responses, keys or debug payloads."""
+
+    __tablename__ = "ai_usage_records"
+    __table_args__ = (
+        Index("ix_ai_usage_owner_workspace_created", "creator_id", "workspace_id", "created_at"),
+        CheckConstraint(
+            "operation IN ('plan', 'intelligence', 'message')", name="ck_ai_usage_operation"
+        ),
+        CheckConstraint(
+            "status IN ('in_progress', 'succeeded', 'failed', 'discarded')",
+            name="ck_ai_usage_status",
+        ),
+        CheckConstraint("input_tokens IS NULL OR input_tokens >= 0", name="ck_ai_usage_input"),
+        CheckConstraint("output_tokens IS NULL OR output_tokens >= 0", name="ck_ai_usage_output"),
+        CheckConstraint(
+            "input_token_bound > 0 AND output_token_limit > 0", name="ck_ai_usage_limits"
+        ),
+        CheckConstraint("duration_ms IS NULL OR duration_ms >= 0", name="ck_ai_usage_duration"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    creator_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    project_id: Mapped[int | None] = mapped_column(ForeignKey("projects.id", ondelete="RESTRICT"))
+    request_id: Mapped[str] = mapped_column(String(36), unique=True)
+    operation: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(12), default="in_progress")
+    input_token_bound: Mapped[int] = mapped_column()
+    output_token_limit: Mapped[int] = mapped_column()
+    input_tokens: Mapped[int | None] = mapped_column()
+    output_tokens: Mapped[int | None] = mapped_column()
+    duration_ms: Mapped[int | None] = mapped_column()
+    error_status: Mapped[int | None] = mapped_column()
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )

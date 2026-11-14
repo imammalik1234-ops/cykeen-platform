@@ -340,4 +340,18 @@ describe('validated comment mentions', () => {
     expect(screen.getByText('A thought').closest('li')).toHaveClass('comment-highlight');
     expect(api.comment).toHaveBeenCalledWith(10, 12, expect.any(AbortSignal));
   });
+  it('opens and highlights a referenced activity outside the latest history page', async () => {
+    vi.spyOn(api, 'activityRecord').mockResolvedValue({
+      id: 99,
+      actor_email: 'owner@example.test',
+      kind: 'created',
+      detail: 'Referenced creation evidence',
+      created_at: stamp,
+    });
+    mount(<TaskDiscussion id={10} />, '/?discussion=activity&activity=99');
+    const record = await screen.findByText('Referenced creation evidence');
+    expect(record.closest('li')).toHaveClass('comment-highlight');
+    expect(screen.getByRole('tab', { name: 'Activity' })).toHaveAttribute('aria-selected', 'true');
+    expect(api.activityRecord).toHaveBeenCalledWith(10, 99, expect.any(AbortSignal));
+  });
 });
