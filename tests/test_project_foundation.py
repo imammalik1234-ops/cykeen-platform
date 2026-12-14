@@ -90,6 +90,10 @@ def disposable_postgres():
                     "127.0.0.1",
                     "-p",
                     str(port),
+                    # Every client uses loopback TCP. Debian's default Unix
+                    # socket directory belongs to postgres, not this test user.
+                    "-c",
+                    "unix_socket_directories=",
                 ],
                 stdout=log,
                 stderr=subprocess.STDOUT,
