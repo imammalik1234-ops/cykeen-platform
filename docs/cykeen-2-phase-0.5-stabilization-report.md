@@ -2,6 +2,8 @@
 
 Assessment date: **14 December 2026, Asia/Singapore**. Working branch: `stabilization/phase-0.5`. Scope: baseline stabilization and security remediation only. **Phase 1 has not started.**
 
+Sections 1–12 record the initial baseline. The subsequent repository reconciliation, fresh checks and CI coverage corrections are recorded in [section 13](#13-finalisation-and-closure-14-december-2026).
+
 **Phase 0.5 local acceptance checks pass.** The complete PostgreSQL suite is green, all 14 Chrome scenarios finish and clean up, and the identified cross-spawn advisory is absent from both dependency trees. Recommend owner review of this branch. This is an engineering baseline, not approval for a public release, merge or Phase 1.
 
 ## 1. Original defects and reproduction
@@ -157,7 +159,7 @@ There were **101 expanded pre-existing status entries**, including the Phase 0 r
 | Minimal cross-spawn remediation | `075f89867fe965195a93b290068737e89e96600b` | Pushed; local and remote SHA matched |
 | PostgreSQL suite reliability | `528800e310c99fd349eb6b12427efb4563f37b82` | Pushed; local and remote SHA matched |
 | Chrome acceptance stabilization | `43b42dd1aca9c7ea8d4228d76a4a4c5598b8d523` | Pushed; local and remote SHA matched |
-| Final documentation | The commit containing this report and `docs/testing.md`; SHA supplied in owner handoff | Verify local/remote SHA at handoff |
+| Initial baseline documentation | `45131ca36f5983d9d1d004a45b628b6e023fc77c` | Pushed; local and remote SHA matched; subsequent finalisation below |
 
 Only explicit paths are staged for each subsequent unit after relevant checks and diff review. The earlier WIP snapshot preserves existing owner work; it is not a claim that all those pre-existing edits were newly implemented or completed in Phase 0.5.
 
@@ -199,3 +201,59 @@ Chrome coverage is one browser, not Firefox/WebKit or WCAG conformance. Syntheti
 **Recommend Phase 0.5 for owner review.** The complete PostgreSQL suite and standard Chrome run pass, the frozen/protected-file checks remain intact, and the identified advisory is remediated in both trees. The final handoff supplies the documentation checkpoint and remote hash confirmation. Latest-commit CI remains an owner merge gate, not an assumed result.
 
 The next authorized planning gate is the Phase 1 PRD and acceptance scope, after the owner reviews this report and the stabilization branch. There is no evidence-based completion percentage or release date until that scope and the remaining release blockers are resolved. **Do not merge, deploy or begin Phase 1 from this report.**
+
+## 13. Finalisation and closure (14 December 2026)
+
+**Finalisation complete: fresh local checks pass and all three jobs in the [corrected CI run](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/49305135906) passed on source checkpoint `28a391e575d018bce965fc6982cbb99cd96a511f`. Recommend Phase 0.5 for owner closure review.**
+
+### Reconciliation
+
+Fetched `origin` without changing the working tree. Both stabilization heads started at `45131ca36f5983d9d1d004a45b628b6e023fc77c`; the tree and index were clean. `git merge-base --is-ancestor 8f9f59e 45131ca` succeeds and `git rev-list --left-right --count 8f9f59e...45131ca` reports **0 / 5**. All recovered work is already included. There is no outstanding recovered branch or uncommitted change to cherry-pick or merge. Local/remote `main` remain at `7613048a96af271837f5fe1959073b88cf0183be`.
+
+### Outstanding gaps addressed
+
+- The earlier [successful baseline CI run](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/49294774166) actually ran **339 backend cases with 92 skips**, and its two jobs did not run Chrome. Its success was not complete PostgreSQL/browser acceptance. The new supplemental `acceptance` job runs the existing complete PostgreSQL suite and Chrome scenarios, retaining the original SQLite/coverage and web jobs.
+- Enabling that coverage exposed a real Linux fixture startup defect. Debian's PostgreSQL attempted a Unix-socket lock under `/var/run/postgresql`, which the unprivileged CI runner cannot write. The [first acceptance run](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/49303931107) correctly failed with **431 propagated setup errors**, all from that shared startup failure; Chrome was consequently not run. The fixture now disables Unix sockets and uses its existing random loopback TCP port. No host permission change or database privilege expansion is needed.
+- Acceptance gates reject unexpected backend skips, empty reports and skipped/flaky/failed browser results. Ten positive/negative checks verified the gate logic against saved passing reports and deliberately invalid reports. No existing test, assertion, retry policy or test timeout was weakened. Synthetic diagnostics are retained as seven-day CI artifacts rather than committed files.
+
+Authentication/session and tenant-boundary findings were reviewed against the existing implementations and regressions. Password hashing, token hashing/rotation/expiry/logout, secure cookie settings, membership-derived authority, cross-workspace IDs, CSRF, required Origin, ingress framing and forwarding-header enforcement remain covered. No additional application security defect was demonstrated in this scoped review; application authentication and authorisation code was not rewritten.
+
+### Exact verification
+
+| Check | Finalisation result |
+|---|---|
+| Local PostgreSQL auth, workspace API, registration and real HTTP security modules | **40 passed, 0 skipped/failures/errors**, pytest 175.81 seconds |
+| Local owned PostgreSQL startup and metadata/registration regressions after the socket correction | **2 passed, 0 skipped/failures/errors**, pytest 7.91 seconds |
+| React unit/integration suite | **113 passed**, seven files; no failures/skips |
+| Legacy JavaScript | **59 passed**, five suites; no failures/skips |
+| Local standard Chrome | **14 passed**, no skipped/flaky cases or suite errors, exit 0 in 238.80 seconds; both servers terminated normally |
+| Type checking and production build | **Passed**, exit 0 |
+| Root/web ESLint, web Prettier, Ruff lint/format | **Passed**, exit 0 |
+| Generated API and offline schema checks | **Passed**, exit 0 |
+| Complete Linux PostgreSQL acceptance | **430 passed, 1 justified SQLite catalog skip, 0 failures/errors**, pytest 240.62 seconds; strict skip gate passed |
+| Complete Linux Chrome acceptance | **14 passed** in 2.9 minutes; empty/skip/flaky/error gate passed |
+| Retained CI SQLite/coverage job | **339 passed, 92 scoped skips**, pytest 229.79 seconds; PostgreSQL-oriented cases are exercised by the complete acceptance job |
+| CI clean npm installs / production audits | Both trees installed successfully; both production audits report **0 findings**; full development findings remain **19 root / 7 web** |
+
+The focused suites and CI jobs overlap; counts are not additive. The earlier full Windows result remains recorded in section 6 and was not rerun unnecessarily. Final local cleanup found zero owned browser listeners and zero PostgreSQL processes. Existing upstream deprecation/annotation warnings remain visible. The successful acceptance [artifact](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/49305135906/artifacts/16760782571) contains JUnit, browser JSON and synthetic diagnostics, retained until 21 December 2026.
+
+### Files and checkpoints
+
+Only four files change during finalisation:
+
+| File | Finalisation change |
+|---|---|
+| `.github/workflows/quality.yml` | Supplemental complete PostgreSQL/Chrome acceptance job, strict report gates and retained diagnostics |
+| `tests/test_project_foundation.py` | Disable Unix sockets for the owned TCP-only test server |
+| `docs/testing.md` | Explain the unprivileged Linux fixture and CI acceptance procedure |
+| This report | Reconciliation, actual missing/skipped coverage, failure diagnosis and closure evidence |
+
+| Checkpoint | Commit | Remote backup |
+|---|---|---|
+| New CI acceptance coverage | `e52c7acf717a84d6cc6d8a14c40901790fe6afda` | Pushed; local/remote SHA matched; initial Linux failure recorded above |
+| Linux fixture correction | `28a391e575d018bce965fc6982cbb99cd96a511f` | Pushed; local/remote SHA matched |
+| Finalisation documentation | SHA supplied in final handoff | Verify after push |
+
+No dependency manifest or lockfile changed. Node installations remain locked and are checked through `npm ci`; the previously remediated cross-spawn resolution remains 7.1.2 in both trees. Python version ranges still lack a production deployment lock, as already tracked in Phase 0; no new package manager or speculative dependency upgrade was introduced. Remaining development advisories and the public-release risks in section 11 remain open. `.env`, models, contracts, schema exports, migrations and pre-existing owner work are preserved.
+
+**Phase 0.5 is ready for closure, subject to owner review.** Recovered work is reconciled, the newly exposed Linux fixture defect is fixed, and complete PostgreSQL/Chrome acceptance is now an enforced, passing CI job. No unresolved Phase 0.5 acceptance failure remains. The public-release blockers in section 11 remain outside this baseline closure. Final handoff supplies the documentation SHA, matching remote confirmation, latest CI status and any remaining uncommitted work. Owner review remains required before merging. No Phase 1 work, product feature, redesign or deployment is included.

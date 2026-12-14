@@ -40,7 +40,7 @@ When disposable database creation is authorized, use the complete suite wrapper:
 .\.venv\Scripts\python.exe -B -m scripts.verify_backend --postgres -q -rs
 ```
 
-It clears configured test selectors and creates a fresh cluster with the binaries in `.tools/postgresql/pgsql/bin` (or `CYKEEN_TEST_PG_BIN`). All imported fixture definitions delegate to one session owner. Startup verifies the postmaster PID and actual data directory before tests connect; temporary schemas and databases exist only inside that owned cluster. Native helpers write diagnostics to temporary files rather than inherited Windows pipes. Existing startup/command deadlines remain bounded, and teardown stops the cluster and removes its temporary directory. Missing binaries produce an explicit skip, which must not be reported as PostgreSQL acceptance.
+It clears configured test selectors and creates a fresh cluster with the binaries in `.tools/postgresql/pgsql/bin` (or `CYKEEN_TEST_PG_BIN`). All imported fixture definitions delegate to one session owner. Startup verifies the postmaster PID and actual data directory before tests connect; temporary schemas and databases exist only inside that owned cluster. The server uses loopback TCP only and disables Unix sockets, so an unprivileged Linux test user needs no access to the system PostgreSQL socket directory. Native helpers write diagnostics to temporary files rather than inherited Windows pipes. Existing startup/command deadlines remain bounded, and teardown stops the cluster and removes its temporary directory. Missing binaries produce an explicit skip, which must not be reported as PostgreSQL acceptance.
 
 The registration fixture creates schema from the independently cloned, validated v11 checkpoint. Its connection-free regression checks the frozen contract both before and after PostgreSQL DDL emission. Never replace that clone with shared `Base.metadata` or regenerate historical fingerprints to make a test pass.
 
@@ -85,6 +85,10 @@ npm.cmd --prefix web run build
 
 ## CI and evidence
 
-The Quality checks workflow retains `checks` and `web` jobs. CI's labelled disposable service uses `cykeen_ci_test`; it is not a local or production credential. Application imports use explicit test settings. CI retains backend/frontend tests, API contracts, lint, formatting and build checks. Production Node audits remain gates; development audits report known unresolved findings. No clean audit or remote CI pass is inferred from local checks.
+The Quality checks workflow retains `checks` and `web` jobs and adds an `acceptance` job. The original checks retain SQLite behavior/coverage and a labelled disposable `cykeen_ci_test` service; its credentials are not local or production credentials. The acceptance job installs PostgreSQL 16 native binaries on Ubuntu 24.04, runs the complete owned-cluster `--postgres` suite, installs the configured Google Chrome channel and runs the existing Playwright suite with one worker and zero retries. It uses no external database URL or real provider key.
+
+Acceptance fails on an empty report, a backend skip other than the explicitly inapplicable SQLite PostgreSQL-catalog case, a skipped/flaky/failed browser case or a browser suite error. Existing tests and test timeouts remain unchanged. The job has a 20-minute deadline and retains JUnit, browser JSON and synthetic failure traces as CI artifacts for seven days, including on failure. Browser setup follows the [Playwright CI procedure](https://playwright.dev/docs/ci).
+
+Application imports use explicit test settings. CI retains backend/frontend tests, API contracts, lint, formatting and build checks. Production Node audits remain gates; development audits report known unresolved findings. No clean audit or remote CI pass is inferred from local checks.
 
 Keep raw evidence, session cookies, local paths, databases and build output ignored. Record commands, exclusions and actual outcomes in a dated report. A skipped or excluded test is not a pass. For manual acceptance use fresh test identities in the dedicated development database only under authorization; never use a personal account for automation.
