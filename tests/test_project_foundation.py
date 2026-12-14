@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 import time
 import uuid
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -25,7 +26,14 @@ from backend.project_foundation import FoundationBackfill
 
 
 @pytest.fixture(scope="session")
-def disposable_pg_url():
+def disposable_pg_url(request):
+    # This fixture is imported by several test modules. Their fixture definitions
+    # must delegate to one owner instead of starting one cluster per import.
+    return request.getfixturevalue("owned_postgres_url")
+
+
+@contextmanager
+def disposable_postgres():
     binaries = Path(os.environ.get("CYKEEN_TEST_PG_BIN", ".tools/postgresql/pgsql/bin")).resolve()
     suffix = ".exe" if os.name == "nt" else ""
     initdb, pg_ctl = (binaries / (name + suffix) for name in ("initdb", "pg_ctl"))
@@ -34,14 +42,20 @@ def disposable_pg_url():
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
     def run(arguments):
-        result = subprocess.run(
-            [str(a) for a in arguments],
-            capture_output=True,
-            text=True,
-            creationflags=flags,
-            timeout=60,
-        )
-        assert result.returncode == 0, result.stdout + result.stderr
+        output = root / f"{Path(arguments[0]).stem}.log"
+        # Native PostgreSQL helpers can leave inherited Windows pipe handles
+        # open after their parent exits. A file captures diagnostics without
+        # making completion depend on EOF from every descendant process.
+        with output.open("w", encoding="utf-8") as command_log:
+            result = subprocess.run(
+                [str(a) for a in arguments],
+                stdin=subprocess.DEVNULL,
+                stdout=command_log,
+                stderr=subprocess.STDOUT,
+                creationflags=flags,
+                timeout=60,
+            )
+        assert result.returncode == 0, output.read_text(encoding="utf-8", errors="replace")
 
     with tempfile.TemporaryDirectory(prefix="cykeen_foundation_pg_") as directory:
         root = Path(directory)
@@ -96,7 +110,7 @@ def disposable_pg_url():
                 assert time.monotonic() < deadline, "new disposable PostgreSQL startup timed out"
                 time.sleep(0.1)
             url = f"postgresql+psycopg://cykeen_foundation_test@127.0.0.1:{port}/postgres"
-            control = create_engine(url)
+            control = make_engine(url)
             try:
                 with control.connect() as connection:
                     actual = connection.scalar(text("SELECT current_setting('data_directory')"))

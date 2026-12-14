@@ -16,6 +16,15 @@ from backend.security import current_user
 from scripts.test_database_safety import require_test_database
 
 
+@pytest.fixture(scope="session")
+def owned_postgres_url():
+    """One newly owned cluster, shared even by imported fixture definitions."""
+    from test_project_foundation import disposable_postgres
+
+    with disposable_postgres() as url:
+        yield url
+
+
 @pytest.fixture
 def postgres_engine(request):
     url = os.getenv("TEST_DATABASE_URL")
