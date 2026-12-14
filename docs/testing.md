@@ -4,7 +4,7 @@ Tests exercise different boundaries; SQLite behavior is not PostgreSQL parity an
 
 ## Database safety first
 
-Never run tests against development/user databases or the protected legacy `TEST_DATABASE_URL` in local `.env`. Do not use that value with any wrapper. The standard fixtures use temporary SQLite unless explicitly configured otherwise; some foundation tests independently start disposable PostgreSQL clusters. Inspect the harness before running a suite under a no-database-operations boundary.
+Never run tests against development/user databases or the protected legacy `TEST_DATABASE_URL` in local `.env`. Do not use that value with any wrapper. The standard fixtures use temporary SQLite unless explicitly configured otherwise; foundation tests use one newly owned disposable PostgreSQL cluster per pytest session. Inspect the harness before running a suite under a no-database-operations boundary.
 
 For a **SQLite-only** backend run in PowerShell, explicitly override application settings and clear test selectors **in that test process**:
 
@@ -31,6 +31,41 @@ This runs unit/API/integration behavior using disposable SQLite files and exclud
 | Retained client acceptance | `python -m scripts.browser_acceptance` requires an explicitly authorized disposable PostgreSQL test URL; legacy client coverage does not replace React coverage |
 
 The test-target validator rejects legacy names, non-CYKEEN/non-test names, non-loopback hosts and protected port 55432 before connecting. A name check is not proof of cluster ownership: provision/authorize the disposable target separately. The test wrappers never read `TEST_DATABASE_URL` from `.env`. PostgreSQL integration and browser acceptance were **not** run during repository presentation work.
+
+## Owned PostgreSQL baseline
+
+When disposable database creation is authorized, use the complete suite wrapper:
+
+```powershell
+.\.venv\Scripts\python.exe -B -m scripts.verify_backend --postgres -q -rs
+```
+
+It clears configured test selectors and creates a fresh cluster with the binaries in `.tools/postgresql/pgsql/bin` (or `CYKEEN_TEST_PG_BIN`). All imported fixture definitions delegate to one session owner. Startup verifies the postmaster PID and actual data directory before tests connect; temporary schemas and databases exist only inside that owned cluster. Native helpers write diagnostics to temporary files rather than inherited Windows pipes. Existing startup/command deadlines remain bounded, and teardown stops the cluster and removes its temporary directory. Missing binaries produce an explicit skip, which must not be reported as PostgreSQL acceptance.
+
+The registration fixture creates schema from the independently cloned, validated v11 checkpoint. Its connection-free regression checks the frozen contract both before and after PostgreSQL DDL emission. Never replace that clone with shared `Base.metadata` or regenerate historical fingerprints to make a test pass.
+
+## Windows Chrome acceptance
+
+After `npm.cmd ci` and `npm.cmd --prefix web ci`, with Google Chrome installed and the project virtual environment available:
+
+```powershell
+npm.cmd --prefix web run test:e2e
+```
+
+Playwright owns the backend on loopback port 18000 and Vite on port 5174. Both must be free; `reuseExistingServer` remains false. The backend process receives explicit test settings, clears provider configuration and uses a newly owned temporary SQLite database with synthetic identities and an injected AI fixture. Its explicit settings do not load `.env`. One worker and zero retries preserve deterministic scenario ordering.
+
+For lifecycle diagnostics and a machine-readable result:
+
+```powershell
+New-Item -ItemType Directory -Force evidence/cykeen2-phase0.5 | Out-Null
+$env:DEBUG = 'pw:webserver'
+$env:PLAYWRIGHT_JSON_OUTPUT_NAME = Join-Path (Get-Location) 'evidence/cykeen2-phase0.5/chrome-final-results.json'
+npm.cmd --prefix web run test:e2e -- --reporter=line,json
+```
+
+Under the restricted Windows coding-agent sandbox, esbuild can fail while scanning ancestor directories with `Access is denied`, then report unresolved dependency files that exist on disk. If this is reproduced, rerun the same command through the environment's approved unrestricted execution path or a normal local terminal. Do not change application imports, skip scenarios or raise readiness/test timeouts to mask the denial. Verify both server readiness messages, all scenario results, a final exit code and release of both owned ports. Stop only a verified owned process tree if an interrupted diagnostic leaves servers behind.
+
+The [Phase 0.5 report](cykeen-2-phase-0.5-stabilization-report.md) records measured results and any failed/interrupted diagnostics. It is the dated evidence; these commands alone do not assert a pass or cross-browser coverage.
 
 ## Static checks and builds
 
