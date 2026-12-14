@@ -30,3 +30,9 @@ This extends [Phase 0's visual findings](cykeen-2-phase-0-assessment.md#3-produc
 4. Add a development-only synthetic showcase, keyboard/contrast/responsive verification and owner-review captures. Preserve all existing CI gates and require final-checkpoint CI success.
 
 The implementation inventory, measured results, preview instructions and remaining limitations will be recorded below as each milestone is verified. Raw logs and synthetic screenshots remain in ignored evidence/test-output directories. No backend, schema, authorization or AI functionality is part of this batch.
+
+## Foundations milestone
+
+Added the [token inventory and usage guidance](cykeen-2-design-system.md). `tokens.css` now owns semantic values and Tailwind mappings; removed the competing root palettes from `design-system.css` and `cykeen.css`. Existing aliases preserve page consumers. The original SVG assets and system font fallback remain.
+
+Type checking/production build passed (exit 0, 44.26 seconds). Existing React regression suite passed **114 tests across seven files**, no failures/skips (exit 0, 97.00 seconds). Calculated palette pairs include primary/white **5.17:1**, muted/canvas **5.36:1**, input/canvas **3.31:1** and navy/coral **6.15:1**. Secondary `#64748B` on canvas is only **4.43:1**, so small canvas text uses the darker semantic variant. White/coral is **2.78:1** and prohibited for normal text. Rendered-component measurements follow in the showcase milestone.

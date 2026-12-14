@@ -1,51 +1,10 @@
 :root {
-  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-  color: #102447;
-  background: #f5f7fa;
+  font-family: var(--font-family-sans);
+  color: var(--foreground);
+  background: var(--background);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --paper: #f5f7fa;
-  --ink: #102447;
-  --cobalt: #124bdb;
-  --deep-blue: #102447;
-  --coral: #ff4949;
-  --lime: #e4edff;
-  --mint: #e6f3ed;
-  --background: #f5f7fa;
-  --foreground: #102447;
-  --primary: #124bdb;
-  --primary-foreground: #ffffff;
-  --secondary: #102447;
-  --accent: #ff4949;
-  --muted: #edf1f7;
-  --muted-foreground: #5c6b80;
-  --border: #e1e7f0;
-  --input: #cdd6e3;
-  --ring: #124bdb;
-  --success: #217a58;
-  --warning: #93501b;
-  --destructive: #b52c43;
-  --surface: #ffffff;
-  --radius: 0.6rem;
-}
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-accent: var(--accent);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-destructive: var(--destructive);
-  --color-success: var(--success);
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
 }
 @layer base {
   * {
@@ -77,8 +36,8 @@
     font: inherit;
   }
   :focus-visible {
-    outline: 3px solid var(--primary);
-    outline-offset: 4px;
+    outline: var(--focus-width) solid var(--ring);
+    outline-offset: var(--focus-offset);
   }
   ::selection {
     background: var(--lime);
@@ -121,7 +80,7 @@
   position: fixed;
   left: 16px;
   top: -100px;
-  z-index: 100;
+  z-index: var(--z-skip-link);
   padding: 14px 22px;
   background: var(--lime);
   border-radius: 5px;
@@ -680,7 +639,7 @@ select:focus-visible {
   display: none;
 }
 .dropdown-content {
-  z-index: 80;
+  z-index: var(--z-dropdown);
   min-width: 260px;
   max-width: calc(100vw - 28px);
   border: 1px solid var(--border);
@@ -1822,7 +1781,7 @@ select:focus-visible {
   scrollbar-width: thin;
 }
 .ui-tooltip {
-  z-index: 90;
+  z-index: var(--z-tooltip);
   background: var(--deep-blue);
   color: white;
   padding: 8px 12px;

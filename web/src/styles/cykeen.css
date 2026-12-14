@@ -1,27 +1,4 @@
-/* CYKEEN: blue leads, coral punctuates, navy anchors. The logo retains its green. */
-:root {
-  --brand-blue: #124bdb;
-  --brand-coral: #ff4949;
-  --brand-navy: #102447;
-  --blue-soft: #eaf0ff;
-  --coral-soft: #fff0ef;
-  --chart-todo: #77869f;
-  --chart-progress: #124bdb;
-  --chart-review: #b45d12;
-  --chart-done: #217a58;
-  --chart-critical: #d73345;
-  --chart-high: #b75a23;
-  --chart-low: #77869f;
-  --shadow-card: 0 8px 30px #10244706;
-  --shadow-raised: 0 20px 70px #10244712, 0 3px 8px #10244704;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --radius-card: 16px;
-}
+/* Retained page compositions. Shared values live in tokens.css. */
 .brand {
   width: 188px;
   height: auto;

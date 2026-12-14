@@ -1,0 +1,29 @@
+# CYKEEN 2.0 design system
+
+Batch 1 owns foundations and shared controls. Existing application compositions remain in place; this is not a page or navigation redesign. The historical [brand record](cykeen-brand.md) describes the earlier palette. The values below supersede its application colors, while the supplied SVG marks remain unchanged pending the existing asset-rights review.
+
+## Token source
+
+`web/src/styles/tokens.css` is the sole semantic source. Existing `--paper`, `--ink`, `--cobalt`, `--deep-blue`, chart and spacing names are compatibility aliases. Tailwind v4's [CSS theme](https://tailwindcss.com/docs/theme) maps to the same values; do not add a competing JavaScript theme or another page-level root palette.
+
+| Group              | Tokens / usage                                                                                                                                                                                                                |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brand              | Blue `#2563EB`, navy `#101B35`, selective coral `#FF6B6B`                                                                                                                                                                     |
+| Surfaces/text      | Canvas `#F5F7FA`, white content, navy foreground; `--text-secondary` `#64748B` on white; darker `--muted-foreground` `#58677D` for small text on either surface                                                               |
+| Semantics          | Primary plus hover/active, success/warning/destructive with paired pale surfaces, information surface; coral pairs with navy, never white body text                                                                           |
+| Controls/borders   | Subtle decorative border; stronger `--input` `#7A899F` for control boundaries; opaque primary focus outline, 3px width and 3px offset                                                                                         |
+| Type               | Existing Inter/Segoe UI/Arial sans fallback; no network font. 12/14/16/18/24/32px at a 16px root; body line height 1.5; weights 400/500/600/700. Prefer 14–16px controls/body; 12px metadata minimum in new shared components |
+| Spacing            | 4px base; 4/8/12/16/20/24/32/40/48px scale                                                                                                                                                                                    |
+| Radius/border      | 4/6/8px controls, 12px panels, pill badges, 1px border                                                                                                                                                                        |
+| Elevation          | Card, raised menu and dialog shadows; no glass or gradient requirement                                                                                                                                                        |
+| Interaction/motion | 44px default and 36px compact controls; 120/180ms transitions, standard easing; reduced-motion durations zero and existing global motion override retained                                                                    |
+| Breakpoints        | Tailwind sm 640, md 768, lg 1024, xl 1280, 2xl 1536px at the default root. Use rem-based responsive rules in new components; legacy page breakpoints remain for later scoped work                                             |
+| Layering           | Base 0, sticky 20, dropdown 80, overlay 90, dialog 100, toast 110, tooltip 120, skip navigation 200                                                                                                                           |
+
+## Accessibility rules
+
+Measure actual foreground/background pairs. Aim for at least 4.5:1 for normal text and 3:1 for relevant control boundaries/focus indicators; see [W3C contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). Disabled controls and purely decorative accents are distinct cases, not evidence of general contrast compliance. Status always includes visible text; priority also includes an icon. New icon buttons require an accessible name.
+
+Preserve native labels, required/disabled/read-only behavior, form submission and ref forwarding. Associate hint/error IDs with controls. Do not replace a native select, checkbox or radio with custom keyboard behavior without a demonstrated need. Radix retains dialog focus trapping, cancellation, tooltip/menu dismissal and tab keyboard navigation. Default controls target 44px; compact controls are 36px. The [WCAG minimum-target rule](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) also depends on spacing and exceptions; token dimensions alone do not establish conformance.
+
+The showcase's contrast, keyboard and reflow checks are bounded engineering evidence. Screen-reader testing, full application zoom/text-spacing and cross-browser/device acceptance remain outstanding release work. Legacy page labels, illustrations and hard-coded composition details are not silently certified or redesigned by this batch.

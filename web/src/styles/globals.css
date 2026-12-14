@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './tokens.css';
 @import './design-system.css';
 @import './work.css';
 @import './cykeen.css';
