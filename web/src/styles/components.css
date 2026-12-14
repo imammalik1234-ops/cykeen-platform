@@ -294,6 +294,7 @@
   }
   .ui-table {
     width: 100%;
+    min-width: 36rem;
     border-collapse: collapse;
     font-size: var(--font-size-sm);
     text-align: left;

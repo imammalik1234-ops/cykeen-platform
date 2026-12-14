@@ -152,6 +152,22 @@ jobs:
           assert stats['skipped'] == stats['unexpected'] == stats['flaky'] == 0, stats
           assert not report.get('errors'), report['errors']
           PY
+      - name: Verify design foundations in Chrome
+        run: npm run test:design -- --reporter=line,json
+        working-directory: web
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ github.workspace }}/test-results/design-system.json
+      - name: Reject incomplete design verification
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('test-results/design-system.json').read_text())
+          stats = report['stats']
+          assert stats['expected'] == 8, stats
+          assert stats['skipped'] == stats['unexpected'] == stats['flaky'] == 0, stats
+          assert not report.get('errors'), report['errors']
+          PY
       - name: Retain acceptance diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -160,6 +176,7 @@ jobs:
           path: |
             test-results/backend-postgres.xml
             test-results/chrome.json
+            test-results/design-system.json
             web/test-results/
           retention-days: 7
           if-no-files-found: warn

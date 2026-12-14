@@ -9,7 +9,8 @@
   },
   "scripts": {
     "dev": "vite --configLoader runner",
-    "build": "npm run typecheck && vite build --configLoader runner",
+    "design:preview": "vite --configLoader runner --mode design-preview",
+    "build": "npm run typecheck && vite build --configLoader runner && node scripts/check-preview-build.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -18,6 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:design": "playwright test --config playwright.design.config.ts",
     "api:generate": "node scripts/generate-api.mjs",
     "api:check": "node scripts/generate-api.mjs --check"
   },

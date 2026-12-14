@@ -2,12 +2,15 @@ import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, loadEnv } from 'vite';
+import { designPreview } from './scripts/design-preview';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const target = env.CYKEEN_BACKEND_URL || env.CYRAVA_BACKEND_URL || 'http://127.0.0.1:8000';
   const backendOrigin = env.CYKEEN_BACKEND_ORIGIN || env.CYRAVA_BACKEND_ORIGIN || target;
-  const port = Number(env.CYKEEN_DEV_PORT || env.CYRAVA_DEV_PORT || 5173);
+  const port = Number(
+    env.CYKEEN_DEV_PORT || env.CYRAVA_DEV_PORT || (mode === 'design-preview' ? 5175 : 5173),
+  );
   if (!Number.isInteger(port) || port < 1024 || port > 65535)
     throw new Error('Invalid CYKEEN_DEV_PORT');
   const devOrigin = `http://127.0.0.1:${port}`;
@@ -15,6 +18,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      designPreview(mode === 'design-preview'),
       {
         name: 'cykeen-proxy-origin-boundary',
         configureServer(server) {

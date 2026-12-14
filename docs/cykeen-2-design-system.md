@@ -32,24 +32,47 @@ The showcase's contrast, keyboard and reflow checks are bounded engineering evid
 
 All files are under `web/src/components/ui/`. `components.css` owns shared appearance, using the token source. Tailwind utilities can override component-layer layout; existing page-specific rules retain their scope.
 
-| Component | Contract and consolidation |
-|---|---|
-| `Button`, `IconButton` | Existing default/outline/ghost, size and `asChild` APIs retained; add secondary/destructive treatments. Default/compact/icon targets 44/36/44px. IconButton requires `aria-label` and defaults to `type="button"`; Button keeps native submit behavior |
-| `Input`, `Textarea`, `Select` | Native props/events/refs, validation and disabled/read-only behavior; one surface/border/focus treatment. Native selects preserve platform keyboard interactions |
-| `Field` | Associated label, hint and error; render function supplies stable ID, `aria-describedby` and `aria-invalid`. Caller still owns validation and form state |
-| `Checkbox`, `Radio` | Native inputs inside clickable labels; group radios with a fieldset/legend and shared name. No custom keyboard engine |
-| `StatusBadge`, `PriorityBadge` | Retain existing typed metadata and visible labels: todo/in_progress/review/done and low/medium/high/critical; no domain changes |
-| `Panel`, `PanelHeader` | Small content-surface primitives, not page templates; supply a heading and appropriate section name |
-| `Tabs*` | Styled installed Radix primitives, retaining keyboard selection, disabled tabs and panel association |
-| `DropdownMenu*` | Styled installed Radix primitives; account menu now consumes this shared wrapper without changing actions |
-| `Modal` | Existing controlled API, focus trap, dismissal and focus return; named IconButton close control |
-| `ConfirmAction` | Extracted existing project confirmation implementation unchanged, including pending/error/retry/cancel behavior; old project import remains a compatibility export. Domain-specific task deletion stays in its existing flow |
-| `Tooltip` | Existing named tooltip and Radix behavior retained; provider required; tooltip supplements a control's accessible name |
-| `DataTable`, `ItemList`, `ListItem` | Native semantic elements; table requires a caption and has a named, keyboard-focusable horizontal scroll region. No fabricated sort, selection or server-pagination behavior |
-| `Avatar` | Installed Radix image/fallback with named initials; legacy initials-avatar CSS uses the same visual tokens |
-| `Skeleton`, `PageSkeleton` | Existing APIs retained; skeleton artwork hidden from assistive technology, loading container announces status, reduced-motion override retained |
-| `EmptyState`, `ErrorState`, `Feedback` | Existing empty/error/retry APIs retained; compact single-icon empty state; errors use alerts and success feedback uses status. No new illustration assets |
-| `ToastProvider`, `Toast` | Installed Radix primitive with controlled visibility, named dismiss button and viewport; use for transient feedback, not as the only record of a critical error. No new global notification store |
-| `Pagination` | Controlled one-based page and known pageCount; disables bounds/pending actions and explicitly handles zero pages. Do not infer totals from sampled API pages |
+| Component                              | Contract and consolidation                                                                                                                                                                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Button`, `IconButton`                 | Existing default/outline/ghost, size and `asChild` APIs retained; add secondary/destructive treatments. Default/compact/icon targets 44/36/44px. IconButton requires `aria-label` and defaults to `type="button"`; Button keeps native submit behavior |
+| `Input`, `Textarea`, `Select`          | Native props/events/refs, validation and disabled/read-only behavior; one surface/border/focus treatment. Native selects preserve platform keyboard interactions                                                                                       |
+| `Field`                                | Associated label, hint and error; render function supplies stable ID, `aria-describedby` and `aria-invalid`. Caller still owns validation and form state                                                                                               |
+| `Checkbox`, `Radio`                    | Native inputs inside clickable labels; group radios with a fieldset/legend and shared name. No custom keyboard engine                                                                                                                                  |
+| `StatusBadge`, `PriorityBadge`         | Retain existing typed metadata and visible labels: todo/in_progress/review/done and low/medium/high/critical; no domain changes                                                                                                                        |
+| `Panel`, `PanelHeader`                 | Small content-surface primitives, not page templates; supply a heading and appropriate section name                                                                                                                                                    |
+| `Tabs*`                                | Styled installed Radix primitives, retaining keyboard selection, disabled tabs and panel association                                                                                                                                                   |
+| `DropdownMenu*`                        | Styled installed Radix primitives; account menu now consumes this shared wrapper without changing actions                                                                                                                                              |
+| `Modal`                                | Existing controlled API, focus trap, dismissal and focus return; named IconButton close control                                                                                                                                                        |
+| `ConfirmAction`                        | Extracted existing project confirmation implementation unchanged, including pending/error/retry/cancel behavior; old project import remains a compatibility export. Domain-specific task deletion stays in its existing flow                           |
+| `Tooltip`                              | Existing named tooltip and Radix behavior retained; provider required; tooltip supplements a control's accessible name                                                                                                                                 |
+| `DataTable`, `ItemList`, `ListItem`    | Native semantic elements; table requires a caption and has a named, keyboard-focusable horizontal scroll region. No fabricated sort, selection or server-pagination behavior                                                                           |
+| `Avatar`                               | Installed Radix image/fallback with named initials; legacy initials-avatar CSS uses the same visual tokens                                                                                                                                             |
+| `Skeleton`, `PageSkeleton`             | Existing APIs retained; skeleton artwork hidden from assistive technology, loading container announces status, reduced-motion override retained                                                                                                        |
+| `EmptyState`, `ErrorState`, `Feedback` | Existing empty/error/retry APIs retained; compact single-icon empty state; errors use alerts and success feedback uses status. No new illustration assets                                                                                              |
+| `ToastProvider`, `Toast`               | Installed Radix primitive with controlled visibility, named dismiss button and viewport; use for transient feedback, not as the only record of a critical error. No new global notification store                                                      |
+| `Pagination`                           | Controlled one-based page and known pageCount; disables bounds/pending actions and explicitly handles zero pages. Do not infer totals from sampled API pages                                                                                           |
 
 Adoption is deliberately bounded: shared Button/Input, badge/feedback/native-control styling, Modal and account-menu consumers receive the foundation; new primitives are demonstrated in the isolated showcase. Existing feature-specific forms, deletion policies, lists and page layouts are not replaced wholesale.
+
+## Development showcase
+
+From the repository root, with the locked web dependencies installed:
+
+```powershell
+npm.cmd --prefix web run design:preview
+```
+
+Open **http://127.0.0.1:5175/__design**. This is an opt-in Vite development middleware entry, not an application-router route. It binds to loopback, uses synthetic examples and loads no authentication, workspace or API providers. Normal development returns 404 for this path; mutation methods return 405. The entry itself checks development mode. Production build scans its generated assets and fails if preview entry/route markers are present. No preview page is built or published.
+
+The showcase contains palette/type specimens, real component variants, fixed hover/focus/pressed references, disabled/busy controls, associated validation errors, loading/empty/error states, data display and interactive menus/tabs/dialogs/confirmation/toast examples. State reference attributes and styles exist only in the preview; they are not product component props.
+
+To regenerate the synthetic review captures and interaction measurements:
+
+```powershell
+npm.cmd --prefix web run build
+npm.cmd --prefix web run test:design
+```
+
+Use the installed Playwright Chrome channel; CI installs it with `npx playwright install --with-deps chrome`. The design suite owns ports 5175/5176, one worker and zero retries. It requires those ports to be free and terminates both Vite servers. Screenshots for 320/375/768/1440px, desktop overview, mobile dialog, contrast attachment and failure traces are written under ignored `web/test-results/design-system/`. The final handoff links preserved local copies and the CI artifact. Application acceptance runs first in CI; the design suite uses a nested output directory so it preserves application diagnostics.
+
+Keyboard expectations: native controls retain platform semantics; tab arrows skip disabled tabs; menus support arrows/Escape and return focus; dialogs trap Tab/Shift+Tab and restore focus on dismissal; confirmations initially focus cancellation; notifications have a named keyboard-operable dismiss action. Tables preserve readable column widths inside a named, focusable horizontal scroll region rather than squeezing every column onto a phone.
