@@ -18,7 +18,7 @@ Batch 1 owns foundations and shared controls. Existing application compositions 
 | Elevation          | Card, raised menu and dialog shadows; no glass or gradient requirement                                                                                                                                                        |
 | Interaction/motion | 44px default and 36px compact controls; 120/180ms transitions, standard easing; reduced-motion durations zero and existing global motion override retained                                                                    |
 | Breakpoints        | Tailwind sm 640, md 768, lg 1024, xl 1280, 2xl 1536px at the default root. Use rem-based responsive rules in new components; legacy page breakpoints remain for later scoped work                                             |
-| Layering           | Base 0, sticky 20, dropdown 80, overlay 90, dialog 100, toast 110, tooltip 120, skip navigation 200                                                                                                                           |
+| Layering           | Base 0, sticky 20, overlay 90, dialog 100, nested confirmation 101/102, dropdown 110, toast 120, tooltip 130, skip navigation 200; portalled menus remain above dialogs                                                       |
 
 ## Accessibility rules
 
@@ -27,3 +27,29 @@ Measure actual foreground/background pairs. Aim for at least 4.5:1 for normal te
 Preserve native labels, required/disabled/read-only behavior, form submission and ref forwarding. Associate hint/error IDs with controls. Do not replace a native select, checkbox or radio with custom keyboard behavior without a demonstrated need. Radix retains dialog focus trapping, cancellation, tooltip/menu dismissal and tab keyboard navigation. Default controls target 44px; compact controls are 36px. The [WCAG minimum-target rule](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) also depends on spacing and exceptions; token dimensions alone do not establish conformance.
 
 The showcase's contrast, keyboard and reflow checks are bounded engineering evidence. Screen-reader testing, full application zoom/text-spacing and cross-browser/device acceptance remain outstanding release work. Legacy page labels, illustrations and hard-coded composition details are not silently certified or redesigned by this batch.
+
+## Shared component inventory
+
+All files are under `web/src/components/ui/`. `components.css` owns shared appearance, using the token source. Tailwind utilities can override component-layer layout; existing page-specific rules retain their scope.
+
+| Component | Contract and consolidation |
+|---|---|
+| `Button`, `IconButton` | Existing default/outline/ghost, size and `asChild` APIs retained; add secondary/destructive treatments. Default/compact/icon targets 44/36/44px. IconButton requires `aria-label` and defaults to `type="button"`; Button keeps native submit behavior |
+| `Input`, `Textarea`, `Select` | Native props/events/refs, validation and disabled/read-only behavior; one surface/border/focus treatment. Native selects preserve platform keyboard interactions |
+| `Field` | Associated label, hint and error; render function supplies stable ID, `aria-describedby` and `aria-invalid`. Caller still owns validation and form state |
+| `Checkbox`, `Radio` | Native inputs inside clickable labels; group radios with a fieldset/legend and shared name. No custom keyboard engine |
+| `StatusBadge`, `PriorityBadge` | Retain existing typed metadata and visible labels: todo/in_progress/review/done and low/medium/high/critical; no domain changes |
+| `Panel`, `PanelHeader` | Small content-surface primitives, not page templates; supply a heading and appropriate section name |
+| `Tabs*` | Styled installed Radix primitives, retaining keyboard selection, disabled tabs and panel association |
+| `DropdownMenu*` | Styled installed Radix primitives; account menu now consumes this shared wrapper without changing actions |
+| `Modal` | Existing controlled API, focus trap, dismissal and focus return; named IconButton close control |
+| `ConfirmAction` | Extracted existing project confirmation implementation unchanged, including pending/error/retry/cancel behavior; old project import remains a compatibility export. Domain-specific task deletion stays in its existing flow |
+| `Tooltip` | Existing named tooltip and Radix behavior retained; provider required; tooltip supplements a control's accessible name |
+| `DataTable`, `ItemList`, `ListItem` | Native semantic elements; table requires a caption and has a named, keyboard-focusable horizontal scroll region. No fabricated sort, selection or server-pagination behavior |
+| `Avatar` | Installed Radix image/fallback with named initials; legacy initials-avatar CSS uses the same visual tokens |
+| `Skeleton`, `PageSkeleton` | Existing APIs retained; skeleton artwork hidden from assistive technology, loading container announces status, reduced-motion override retained |
+| `EmptyState`, `ErrorState`, `Feedback` | Existing empty/error/retry APIs retained; compact single-icon empty state; errors use alerts and success feedback uses status. No new illustration assets |
+| `ToastProvider`, `Toast` | Installed Radix primitive with controlled visibility, named dismiss button and viewport; use for transient feedback, not as the only record of a critical error. No new global notification store |
+| `Pagination` | Controlled one-based page and known pageCount; disables bounds/pending actions and explicitly handles zero pages. Do not infer totals from sampled API pages |
+
+Adoption is deliberately bounded: shared Button/Input, badge/feedback/native-control styling, Modal and account-menu consumers receive the foundation; new primitives are demonstrated in the isolated showcase. Existing feature-specific forms, deletion policies, lists and page layouts are not replaced wholesale.

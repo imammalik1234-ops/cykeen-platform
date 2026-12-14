@@ -1,7 +1,7 @@
 import { useRef, type ReactNode } from 'react';
 import { Dialog } from 'radix-ui';
 import { X } from 'lucide-react';
-import { Button } from './button';
+import { IconButton } from './button';
 import { cn } from '@/lib/utils';
 
 export function Modal({
@@ -46,9 +46,9 @@ export function Modal({
               <Dialog.Description>{description}</Dialog.Description>
             </div>
             <Dialog.Close asChild>
-              <Button variant="ghost" size="icon" aria-label="Close dialog">
+              <IconButton aria-label="Close dialog">
                 <X />
-              </Button>
+              </IconButton>
             </Dialog.Close>
           </header>
           {children}

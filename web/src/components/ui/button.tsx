@@ -3,20 +3,19 @@ import { Slot } from 'radix-ui';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
-const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/25 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
-  {
-    variants: {
-      variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm',
-        outline: 'border border-border bg-background hover:bg-muted',
-        ghost: 'hover:bg-muted text-muted-foreground hover:text-foreground',
-      },
-      size: { default: 'h-11 px-4', sm: 'h-9 px-3', icon: 'size-10' },
+const buttonVariants = cva('ui-button', {
+  variants: {
+    variant: {
+      default: 'ui-button-primary',
+      secondary: 'ui-button-secondary',
+      outline: 'ui-button-outline',
+      ghost: 'ui-button-ghost',
+      destructive: 'ui-button-destructive',
     },
-    defaultVariants: { variant: 'default', size: 'default' },
+    size: { default: 'ui-button-default', sm: 'ui-button-sm', icon: 'ui-button-icon' },
   },
-);
+  defaultVariants: { variant: 'default', size: 'default' },
+});
 
 export function Button({
   className,
@@ -33,4 +32,12 @@ export function Button({
       {...props}
     />
   );
+}
+
+export function IconButton({
+  type = 'button',
+  variant = 'ghost',
+  ...props
+}: Omit<ComponentProps<typeof Button>, 'size'> & { 'aria-label': string }) {
+  return <Button type={type} variant={variant} size="icon" {...props} />;
 }

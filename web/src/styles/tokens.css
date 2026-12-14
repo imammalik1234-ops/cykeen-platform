@@ -76,11 +76,11 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --z-base: 0;
   --z-sticky: 20;
-  --z-dropdown: 80;
+  --z-dropdown: 110;
   --z-overlay: 90;
   --z-dialog: 100;
-  --z-toast: 110;
-  --z-tooltip: 120;
+  --z-toast: 120;
+  --z-tooltip: 130;
   --z-skip-link: 200;
 
   /* Compatibility names consumed by existing layouts and typed chart metadata. */

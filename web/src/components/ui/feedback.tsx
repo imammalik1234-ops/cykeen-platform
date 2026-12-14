@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { ArrowUpRight, RefreshCw, Sprout } from 'lucide-react';
+import type { ComponentProps, ReactNode } from 'react';
+import { RefreshCw, Sprout } from 'lucide-react';
 import { Button } from './button';
 import { cn } from '@/lib/utils';
 
@@ -15,14 +15,28 @@ export function EmptyState({
   return (
     <div className="empty-state">
       <div className="empty-art" aria-hidden="true">
-        <span />
-        <Sprout size={32} strokeWidth={1.4} />
-        <ArrowUpRight className="empty-spark" size={18} />
+        <Sprout size={24} strokeWidth={1.5} />
       </div>
       <h3>{title}</h3>
       <p>{children}</p>
       {action}
     </div>
+  );
+}
+
+export function Feedback({
+  tone = 'success',
+  className,
+  ...props
+}: ComponentProps<'div'> & {
+  tone?: 'success' | 'danger' | 'warning';
+}) {
+  return (
+    <div
+      role={tone === 'danger' ? 'alert' : 'status'}
+      className={cn('feedback', `feedback-${tone}`, className)}
+      {...props}
+    />
   );
 }
 export function ErrorState({ error, retry }: { error: Error; retry?: () => void }) {
