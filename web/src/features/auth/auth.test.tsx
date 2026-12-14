@@ -12,7 +12,7 @@ const session = {
 function mockApi(
   restored = false,
   workspaceList = [
-    { id: 1, name: 'Apexium Workspace', slug: 'apexium', role: 'admin', is_owner: true },
+    { id: 1, name: 'CYKEEN Workspace', slug: 'cykeen', role: 'admin', is_owner: true },
   ],
 ) {
   const fetcher = vi.fn<typeof fetch>().mockImplementation(async (input, init) => {
@@ -119,7 +119,7 @@ describe('authentication experience', () => {
   });
   it('switches workspaces and scopes tenant API requests to the selected membership', async () => {
     const fetcher = mockApi(true, [
-      { id: 1, name: 'Apexium Workspace', slug: 'apexium', role: 'admin', is_owner: true },
+      { id: 1, name: 'CYKEEN Workspace', slug: 'cykeen', role: 'admin', is_owner: true },
       { id: 2, name: 'Design Workspace', slug: 'design', role: 'member', is_owner: false },
     ]);
     mount();
@@ -194,5 +194,40 @@ describe('authentication experience', () => {
       expect(screen.getByRole('heading', { name: 'Welcome back.' })).toBeVisible(),
     );
     expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith('/login'))).toHaveLength(0);
+  });
+
+  it.each([
+    [409, 'Record conflicts with existing data'],
+    [422, 'Invalid registration input'],
+    [503, 'Database unavailable; check server configuration'],
+    [0, 'Cannot reach CYKEEN'],
+    [201, 'unreadable response'],
+  ])('resets registration loading after response %s and allows retry', async (status, message) => {
+    const fetcher = mockApi();
+    const original = fetcher.getMockImplementation()!;
+    let finish!: () => void;
+    fetcher.mockImplementation((input, init) => {
+      if (String(input) !== '/api/auth/register') return original(input, init);
+      return new Promise<Response>((resolve, reject) => {
+        finish = () => {
+          if (status === 0) reject(new TypeError('offline'));
+          else if (status === 201) resolve(new Response('invalid JSON', { status }));
+          else resolve(Response.json({ detail: message }, { status }));
+        };
+      });
+    });
+    mount('/register');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Email address'), 'person@example.test');
+    await user.type(screen.getByLabelText('Password', { exact: true }), 'long-password-123');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(screen.getByRole('button', { name: /Creating account/ })).toBeDisabled();
+    finish();
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(screen.getByRole('button', { name: 'Create account' })).toBeEnabled();
+    fetcher.mockImplementation(original);
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Account created');
+    expect(screen.queryByRole('button', { name: /Creating account/ })).not.toBeInTheDocument();
   });
 });

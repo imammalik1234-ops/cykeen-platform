@@ -1,5 +1,7 @@
 # Phase 7: AI project intelligence and planning
 
+> Milestone record: verification counts and checkpoint-specific commands below belong to this phase. Current setup uses schema 011; consult [setup](setup.md), [database safety](database.md) and the [verification register](verification.md). No historical command authorizes legacy database operations.
+
 CYKEEN AI is an opt-in part of the existing React application. Open a project's
 **AI** tab for project intelligence, draft planning and a project conversation.
 The **CYKEEN AI** navigation item opens private conversation history for the

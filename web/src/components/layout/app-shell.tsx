@@ -111,7 +111,7 @@ function SidebarContent({ close }: { close?: () => void }) {
           </Link>
         </div>
         <a href={config.legacyUrl} className="legacy-link">
-          Open Task Studio <ArrowUpRight size={15} />
+          Open legacy client <ArrowUpRight size={15} />
         </a>
         <div className="sidebar-profile">
           <span className="avatar">{initials(session?.user.email || 'C')}</span>

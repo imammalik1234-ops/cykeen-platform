@@ -1,5 +1,7 @@
 # Phase 4E — React project management
 
+> Milestone record: verification counts and checkpoint-specific commands below belong to this phase. Current setup uses schema 011; consult [setup](setup.md), [database safety](database.md) and the [verification register](verification.md). No historical command authorizes legacy database operations.
+
 Repository delivery retains this report and the [reviewed verification summary](verification.md). Raw `evidence/` output/screenshots and file manifests referenced here remain local and are not bundled with the GitHub source.
 
 Implemented on 13 November 2026, extending the existing React/Vite application.

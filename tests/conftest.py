@@ -6,7 +6,6 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from backend.config import Settings
@@ -14,6 +13,7 @@ from backend.database import initialize, make_engine
 from backend.main import create_app
 from backend.models import Category, User, Workspace, WorkspaceMembership
 from backend.security import current_user
+from scripts.test_database_safety import require_test_database
 
 
 @pytest.fixture
@@ -21,14 +21,10 @@ def postgres_engine(request):
     url = os.getenv("TEST_DATABASE_URL")
     if not url:
         pytest.skip("PostgreSQL verification blocked: configure a separate *_test database")
-    parsed = make_url(url)
-    if (
-        parsed.drivername != "postgresql+psycopg"
-        or not parsed.database
-        or not parsed.database.endswith("_test")
-        or parsed.database == "apexium"
-    ):
-        pytest.fail("TEST_DATABASE_URL must identify a separate postgresql+psycopg *_test database")
+    try:
+        parsed = require_test_database(url)
+    except ValueError as error:
+        pytest.fail(str(error))
     schema = "test_" + uuid.uuid4().hex
     control = create_engine(url)
     created = False

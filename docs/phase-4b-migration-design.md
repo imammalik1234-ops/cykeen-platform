@@ -1,5 +1,7 @@
 # CYKEEN Phase 4B.2 — Database foundation and migration design
 
+> Milestone record: verification counts and checkpoint-specific commands below belong to this phase. Current setup uses schema 011; consult [setup](setup.md), [database safety](database.md) and the [verification register](verification.md). No historical command authorizes legacy database operations.
+
 Design date: 12 November 2026 (Asia/Singapore).
 
 Status: proposed implementation design, not implemented and not permission to

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="CYKEEN — a focused space for your work.">
-  <title>CYKEEN · Task Studio</title>
+  <title>CYKEEN · Collaborative workspace</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/planning.css">
   <script src="/logger.js" defer></script>
@@ -15,7 +15,7 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <aside class="sidebar" aria-label="Workspace">
-    <a class="brand" href="/" aria-label="CYKEEN Task Studio home"><span class="brand-icon">C</span><span>CYKEEN<span class="brand-sub">TASK STUDIO</span></span></a>
+    <a class="brand" href="/" aria-label="CYKEEN home"><span class="brand-icon">C</span><span>CYKEEN<span class="brand-sub">WORKSPACE</span></span></a>
     <p class="nav-label">YOUR WORKSPACE</p>
     <nav aria-label="Main navigation">
       <button id="nav-dashboard" class="nav-link active" type="button">◫ <span>Overview</span></button>
@@ -38,7 +38,7 @@
           <label for="password">Password <small>12–128 characters</small></label><input id="password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required>
           <button class="primary full" id="auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
         </form>
-        <p class="auth-switch"><span id="auth-prompt">New to Task Studio?</span> <button id="auth-toggle" class="text-button" type="button">Create an account</button></p>
+        <p class="auth-switch"><span id="auth-prompt">New to CYKEEN?</span> <button id="auth-toggle" class="text-button" type="button">Create an account</button></p>
       </div>
     </section>
     <section id="workspace-view" hidden aria-labelledby="page-title">
@@ -70,7 +70,7 @@
         <div class="pagination"><button id="previous-page" class="secondary" type="button">← Previous</button><span id="page-number">Page 1</span><button id="next-page" class="secondary" type="button">Next →</button></div>
       </section>
       <section id="team-panel" class="task-panel" hidden aria-labelledby="team-title"><div class="panel-heading"><div><h2 id="team-title">Your team</h2><p>Assign registered team members from the task editor. New members register through Create an account.</p></div></div><ul id="team-list" class="team-list"></ul></section>
-      <footer>A little more organized. A little more possible.<span>CYKEEN / TASK STUDIO</span></footer>
+      <footer>A little more organized. A little more possible.<span>CYKEEN / COLLABORATION</span></footer>
     </section>
   </main>
   <dialog id="task-dialog" aria-labelledby="editor-title">

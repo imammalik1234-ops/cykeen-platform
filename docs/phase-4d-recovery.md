@@ -1,5 +1,7 @@
 # Phase 4D recovery and integrated backend
 
+> Milestone record: verification counts and checkpoint-specific commands below belong to this phase. Current setup uses schema 011; consult [setup](setup.md), [database safety](database.md) and the [verification register](verification.md). No historical command authorizes legacy database operations.
+
 Delivery note: raw `evidence/` reports referenced here remain local and ignored. The [verification summary](verification.md) is included with the source.
 
 Recovery date: 13 November 2026 (Asia/Singapore).

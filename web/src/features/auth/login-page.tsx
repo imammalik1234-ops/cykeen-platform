@@ -25,7 +25,7 @@ export function LoginPage({ register = false }: { register?: boolean }) {
           <Brand />
         </Link>
         <a href={config.legacyUrl}>
-          Open Task Studio <ArrowUpRight size={15} />
+          Open legacy client <ArrowUpRight size={15} />
         </a>
       </header>
       <main id="sign-in" className="auth-composition">

@@ -18,6 +18,8 @@ class InputModel(BaseModel):
 
 def normalize_email_address(value: str) -> str:
     value = value.strip().lower()
+    if len(value) > 254:
+        raise ValueError("email must contain at most 254 characters after normalization")
     if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", value):
         raise ValueError("enter a valid email address")
     return value
@@ -38,16 +40,16 @@ class TaskInput(InputModel):
     title: str = Field(min_length=1, max_length=200)
     description: str = Field(default="", max_length=4000)
     status: TaskStatus = "todo"
-    category_id: int | None = Field(default=None, gt=0)
+    category_id: int | None = Field(default=None, gt=0, le=9_223_372_036_854_775_807)
     priority: TaskPriority = "medium"
     due_date: date | None = None
-    assignee_id: int | None = Field(default=None, gt=0)
-    project_id: int | None = Field(default=None, gt=0)
+    assignee_id: int | None = Field(default=None, gt=0, le=9_223_372_036_854_775_807)
+    project_id: int | None = Field(default=None, gt=0, le=9_223_372_036_854_775_807)
 
 
 class TaskProjectInput(InputModel):
     # Required, including explicit null for detachment. Omission is never a move.
-    project_id: int | None = Field(gt=0)
+    project_id: int | None = Field(gt=0, le=9_223_372_036_854_775_807)
 
 
 class PublicTask(TaskInput):
@@ -77,7 +79,7 @@ class StatusInput(InputModel):
 
 
 class CommentInput(InputModel):
-    mentioned_user_ids: list[Annotated[int, Field(gt=0)]] = Field(
+    mentioned_user_ids: list[Annotated[int, Field(gt=0, le=9_223_372_036_854_775_807)]] = Field(
         default_factory=list, max_length=20
     )
     body: str = Field(min_length=1, max_length=2000)
@@ -227,11 +229,11 @@ class MemberRoleInput(InputModel):
 
 
 class MembershipRemovalInput(InputModel):
-    transfer_owned_tasks_to: int | None = Field(default=None, gt=0)
+    transfer_owned_tasks_to: int | None = Field(default=None, gt=0, le=9_223_372_036_854_775_807)
 
 
 class OwnershipTransferInput(InputModel):
-    new_owner_user_id: int = Field(gt=0)
+    new_owner_user_id: int = Field(gt=0, le=9_223_372_036_854_775_807)
 
 
 ProjectAccessMode = Literal["workspace", "restricted"]
@@ -279,7 +281,7 @@ class ProjectAccessInput(InputModel):
 
 
 class ProjectMemberInput(InputModel):
-    user_id: int = Field(gt=0)
+    user_id: int = Field(gt=0, le=9_223_372_036_854_775_807)
     role: ProjectMemberRole = "member"
 
 

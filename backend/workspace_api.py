@@ -33,6 +33,7 @@ from backend.schemas import (
     WorkspaceSettingsInput,
 )
 from backend.security import (
+    ResourceID,
     WorkspaceContext,
     current_user,
     is_expired,
@@ -125,7 +126,7 @@ def create_workspace(
 
 @router.patch("/workspaces/{workspace_id}", response_model=PublicWorkspace)
 def update_workspace(
-    workspace_id: int,
+    workspace_id: ResourceID,
     data: WorkspaceSettingsInput,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -147,7 +148,7 @@ def update_workspace(
 
 @router.get("/workspaces/{workspace_id}/members", response_model=list[PublicMember])
 def list_members(
-    workspace_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)
+    workspace_id: ResourceID, user: User = Depends(current_user), db: Session = Depends(get_db)
 ):
     context_for(db, workspace_id, user)
     rows = db.execute(
@@ -171,8 +172,8 @@ def list_members(
 
 @router.patch("/workspaces/{workspace_id}/members/{member_id}", response_model=PublicMember)
 def change_member_role(
-    workspace_id: int,
-    member_id: int,
+    workspace_id: ResourceID,
+    member_id: ResourceID,
     data: MemberRoleInput,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -218,8 +219,8 @@ def change_member_role(
 
 @router.delete("/workspaces/{workspace_id}/members/{member_id}", status_code=204)
 def delete_member(
-    workspace_id: int,
-    member_id: int,
+    workspace_id: ResourceID,
+    member_id: ResourceID,
     data: MembershipRemovalInput | None = None,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -251,7 +252,7 @@ def delete_member(
 
 @router.post("/workspaces/{workspace_id}/ownership-transfer", response_model=PublicWorkspace)
 def change_owner(
-    workspace_id: int,
+    workspace_id: ResourceID,
     data: OwnershipTransferInput,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -271,7 +272,7 @@ def change_owner(
 
 @router.post("/workspaces/{workspace_id}/leave", status_code=204)
 def leave_workspace(
-    workspace_id: int,
+    workspace_id: ResourceID,
     data: MembershipRemovalInput | None = None,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -292,7 +293,7 @@ def leave_workspace(
     "/workspaces/{workspace_id}/invitations", response_model=CreatedInvitation, status_code=201
 )
 def create_invitation(
-    workspace_id: int,
+    workspace_id: ResourceID,
     data: InvitationCreate,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -351,7 +352,7 @@ def create_invitation(
 
 @router.get("/workspaces/{workspace_id}/invitations", response_model=list[PublicInvitation])
 def list_invitations(
-    workspace_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)
+    workspace_id: ResourceID, user: User = Depends(current_user), db: Session = Depends(get_db)
 ):
     context = context_for(db, workspace_id, user)
     require_admin(context)
@@ -381,8 +382,8 @@ def list_invitations(
     "/workspaces/{workspace_id}/invitations/{invitation_id}", response_model=PublicInvitation
 )
 def revoke_invitation(
-    workspace_id: int,
-    invitation_id: int,
+    workspace_id: ResourceID,
+    invitation_id: ResourceID,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ):

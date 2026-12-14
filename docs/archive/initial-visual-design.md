@@ -1,6 +1,8 @@
-# Cyrava visual redesign
+# Initial visual design report
 
-Historical delivery record. Current product identity: [CYKEEN](cykeen-brand.md).
+> Historical record; use [current documentation](../README.md) for CYKEEN setup and status. Commands and counts below belong to that milestone.
+
+Historical delivery record. Current product identity: [CYKEEN](../cykeen-brand.md).
 Implemented and verified on 12 November 2026 (Asia/Singapore).
 
 ## Visual direction

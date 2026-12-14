@@ -1,5 +1,7 @@
 # CYKEEN Phase 4A — Design baseline
 
+> Milestone record: verification counts and checkpoint-specific commands below belong to this phase. Current setup uses schema 011; consult [setup](setup.md), [database safety](database.md) and the [verification register](verification.md). No historical command authorizes legacy database operations.
+
 Historical approved design baseline. Current implementation status is documented in [Phase 4E](phase-4e-frontend.md); the inspected-baseline observations below describe the earlier source.
 
 Baseline date: 12 November 2026 (Asia/Singapore).
@@ -334,7 +336,7 @@ that Phase 4 is implemented or currently passing.
 | [Workspace API guide](workspace-api.md) | Correctly describes the outer tenant boundary, but owner/assignee task visibility and removal steps do not cover projects. | Retain existing workspace-level rules; add project visibility and lifecycle integration. |
 | [Frontend guide](frontend.md) and [README](../README.md) | Earlier vanilla/frontend/global-admin descriptions and historical test totals coexist with newer React/workspace architecture. README migration examples do not explain the legacy owner/checkpoint requirements. | Clarify historical versus current behavior and approved migration prerequisites. |
 | [Web guide](../web/README.md) | Documents workspace-scoped queries but has no project capabilities, project keys, or project-only revocation behavior. | Extend alongside project frontend implementation. |
-| [Historical foundation report](cyrava-foundation.md) | Explicitly historical Phase 0/1 report; absence of projects there is not a contradiction. | Keep historical status; do not treat it as current implementation evidence. |
+| [Historical foundation report](archive/initial-foundation-report.md) | Explicitly historical Phase 0/1 report; absence of projects there is not a contradiction. | Keep historical status; do not treat it as current implementation evidence. |
 | `backend/manage.py` | Printed schema version remains 4 while migration runner supports 006. | Correct version reporting in authorized implementation work. |
 | `web/src/features/tasks/task-editor.tsx` and legacy controls | Use global user roles; backend uses workspace authority and currently lacks project capabilities. | Replace React checks with server capabilities; enforce project policy for both clients at the backend. |
 | Missing project documentation | No implemented project API specification, complete owner invariant, migration application ledger, archived administrative exception tests, or project revocation acceptance record established here. | Produce these during the corresponding Phase 4 milestones; do not represent proposals as completed work. |

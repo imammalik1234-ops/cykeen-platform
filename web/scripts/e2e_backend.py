@@ -109,7 +109,15 @@ def main():
             # The application mounts static files at '/', so place this test route first.
             app.router.routes.insert(0, app.router.routes.pop())
 
-            uvicorn.run(app, host="127.0.0.1", port=18000)
+            uvicorn.run(
+                app,
+                host="127.0.0.1",
+                port=18000,
+                proxy_headers=False,
+                http="h11",
+                limit_concurrency=64,
+                timeout_keep_alive=5,
+            )
         finally:
             engine.dispose()
 

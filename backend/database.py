@@ -8,7 +8,10 @@ from backend.migrations import upgrade_schema
 
 
 def make_engine(url):
-    engine = create_engine(url, pool_pre_ping=True)
+    # libpq otherwise waits for the OS connection/handshake timeout. Keep an
+    # unavailable development database from leaving API requests pending.
+    connect_args = {"connect_timeout": 5} if str(url).startswith("postgresql") else {}
+    engine = create_engine(url, pool_pre_ping=True, connect_args=connect_args)
     if engine.dialect.name == "sqlite":
 
         @event.listens_for(engine, "connect")

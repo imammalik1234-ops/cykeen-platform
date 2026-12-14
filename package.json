@@ -1,5 +1,6 @@
 {
-  "name": "cykeen-task-studio",
+  "name": "cykeen-platform",
+  "description": "CYKEEN collaborative workspace and project-management platform tooling",
   "version": "1.0.0",
   "private": true,
   "scripts": {

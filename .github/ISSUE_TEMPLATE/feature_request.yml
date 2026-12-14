@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose a focused improvement to an existing CYKEEN workflow.
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and audience
+      description: Who encounters this problem and in which workflow?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior and acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and implications
+      description: Consider permissions, data retention, privacy and simpler alternatives.

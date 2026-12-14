@@ -4,9 +4,10 @@ import hashlib
 import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Annotated
 
 from argon2 import PasswordHasher, Type
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, HTTPException, Path, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -16,6 +17,7 @@ from backend.models import LoginSession, User, Workspace, WorkspaceMembership
 PASSWORD_HASHER = PasswordHasher(time_cost=3, memory_cost=65536, parallelism=4, type=Type.ID)
 DUMMY_HASH = PASSWORD_HASHER.hash(secrets.token_urlsafe(32))
 COOKIE_NAME = "apexium_session"
+ResourceID = Annotated[int, Path(gt=0, le=9_223_372_036_854_775_807)]
 
 
 def token_hash(token):
@@ -43,6 +45,7 @@ def current_user(request: Request, db: Session = Depends(get_db)):
         if not secrets.compare_digest(supplied.encode(), session.csrf_token.encode()):
             raise HTTPException(403, "Invalid CSRF token; refresh and retry")
     request.state.login_session = session
+    request.app.state.api_limiter.check(user.id, request.method not in {"GET", "HEAD", "OPTIONS"})
     return user
 
 

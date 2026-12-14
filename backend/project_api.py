@@ -33,6 +33,7 @@ from backend.schemas import (
     PublicProjectMember,
 )
 from backend.security import (
+    ResourceID,
     WorkspaceContext,
     current_user,
     locked_workspace_context,
@@ -59,7 +60,7 @@ def create(
 @router.get("", response_model=list[PublicProject])
 def list_projects(
     limit: int = Query(100, ge=1, le=100),
-    offset: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0, le=100_000),
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
 ):
@@ -92,7 +93,7 @@ def list_projects(
 
 @router.get("/{project_id}", response_model=PublicProject)
 def retrieve(
-    project_id: int,
+    project_id: ResourceID,
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
 ):
@@ -102,7 +103,7 @@ def retrieve(
 
 @router.patch("/{project_id}", response_model=PublicProject)
 def update_metadata(
-    project_id: int,
+    project_id: ResourceID,
     data: ProjectSettingsInput,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -118,7 +119,7 @@ def update_metadata(
 
 @router.patch("/{project_id}/access-mode", response_model=PublicProject)
 def set_access_mode(
-    project_id: int,
+    project_id: ResourceID,
     data: ProjectAccessInput,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -134,7 +135,7 @@ def set_access_mode(
 
 @router.post("/{project_id}/archive", response_model=PublicProject)
 def archive(
-    project_id: int,
+    project_id: ResourceID,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
@@ -149,7 +150,7 @@ def archive(
 
 @router.post("/{project_id}/restore", response_model=PublicProject)
 def restore(
-    project_id: int,
+    project_id: ResourceID,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
@@ -164,7 +165,7 @@ def restore(
 
 @router.get("/{project_id}/members", response_model=list[PublicProjectMember])
 def members(
-    project_id: int,
+    project_id: ResourceID,
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
 ):
@@ -174,7 +175,7 @@ def members(
 
 @router.post("/{project_id}/members", response_model=PublicProjectMember, status_code=201)
 def add_member(
-    project_id: int,
+    project_id: ResourceID,
     data: ProjectMemberInput,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -196,8 +197,8 @@ def add_member(
 
 @router.patch("/{project_id}/members/{member_id}", response_model=PublicProjectMember)
 def change_member_role(
-    project_id: int,
-    member_id: int,
+    project_id: ResourceID,
+    member_id: ResourceID,
     data: ProjectMemberRoleInput,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -219,8 +220,8 @@ def change_member_role(
 
 @router.delete("/{project_id}/members/{member_id}", status_code=204)
 def remove_member(
-    project_id: int,
-    member_id: int,
+    project_id: ResourceID,
+    member_id: ResourceID,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
@@ -234,9 +235,9 @@ def remove_member(
 
 @router.get("/{project_id}/activity", response_model=list[PublicProjectEvent])
 def activity(
-    project_id: int,
+    project_id: ResourceID,
     limit: int = Query(100, ge=1, le=100),
-    offset: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0, le=100_000),
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
 ):

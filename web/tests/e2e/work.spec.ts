@@ -198,10 +198,20 @@ test('assignee permissions, real completion, and secure outsider denial', async 
 });
 
 test('owner edit and confirmed delete use the real API', async ({ page }) => {
-  await page.goto('/login');
-  await page.getByLabel('Email address').fill('admin@cykeen.example.test');
+  // Own this scenario's identity and quota instead of sharing the seeded admin.
+  const email = `owner-crud-${Date.now()}@example.test`;
+  await page.goto('/register');
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Account created');
+  await page.getByRole('link', { name: /Continue to sign in/ }).click();
+  await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Create your workspace' })).toBeVisible();
+  await page.getByLabel('Workspace name').fill('Owner CRUD acceptance');
+  await page.getByRole('button', { name: 'Create workspace', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
   await page.goto('/tasks?new=1');
   const dialog = page.getByRole('dialog');

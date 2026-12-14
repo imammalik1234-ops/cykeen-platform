@@ -1,6 +1,7 @@
 """Application factory; serve frontend and API together on one origin."""
 
 import logging
+import threading
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -20,6 +21,7 @@ from backend.database import make_engine
 from backend.logging_config import configure_logging
 from backend.notifications import router as notification_router
 from backend.project_api import router as project_router
+from backend.request_limits import APIBodyLimit, APIRequestLimiter, security_headers
 from backend.tasks import router
 from backend.workspace_api import router as workspace_router
 
@@ -38,8 +40,15 @@ def create_app(settings=None, engine=None):
     app.state.settings = settings
     app.state.engine = engine if engine is not None else make_engine(settings.database_url)
     app.state.login_limiter = LoginLimiter()
+    app.state.api_limiter = APIRequestLimiter(settings)
+    app.state.auth_slots = threading.BoundedSemaphore(settings.auth_max_concurrent)
     app.state.ai_controls = AIControls(settings)
     app.state.ai_provider = OpenAIProvider()
+    app.add_middleware(
+        APIBodyLimit,
+        max_bytes=settings.api_body_limit_bytes,
+        timeout=settings.api_body_timeout_seconds,
+    )
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts.split(","))
 
     @app.middleware("http")
@@ -50,39 +59,43 @@ def create_app(settings=None, engine=None):
             "OPTIONS",
         }:
             if request.headers.get("Origin") != settings.app_origin.rstrip("/"):
-                return JSONResponse(
-                    status_code=403, content={"detail": "Untrusted or missing Origin"}
+                return security_headers(
+                    JSONResponse(
+                        status_code=403, content={"detail": "Untrusted or missing Origin"}
+                    ),
+                    request.url.path,
                 )
             if request.headers.get("Sec-Fetch-Site") == "cross-site":
-                return JSONResponse(
-                    status_code=403, content={"detail": "Cross-site request rejected"}
+                return security_headers(
+                    JSONResponse(
+                        status_code=403, content={"detail": "Cross-site request rejected"}
+                    ),
+                    request.url.path,
                 )
             if (
                 request.method in {"POST", "PUT", "PATCH"}
                 and request.url.path != "/api/auth/logout"
             ):
                 if request.headers.get("content-type", "").split(";")[0] != "application/json":
-                    return JSONResponse(status_code=415, content={"detail": "Use application/json"})
+                    return security_headers(
+                        JSONResponse(status_code=415, content={"detail": "Use application/json"}),
+                        request.url.path,
+                    )
         response = await call_next(request)
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer"
-        response.headers["X-Frame-Options"] = "DENY"
-        if request.url.path.startswith("/api/"):
-            response.headers["Cache-Control"] = "no-store"
-        elif not request.url.path.startswith(("/docs", "/redoc")):
-            response.headers["Content-Security-Policy"] = (
-                "default-src 'self'; script-src 'self'; style-src 'self'; "
-                "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
-                "base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
-            )
-        return response
+        return security_headers(response, request.url.path)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, error):
         # Pydantic errors otherwise echo rejected input (including passwords).
         errors = [
-            {"loc": item["loc"], "msg": item["msg"], "type": item["type"]}
-            for item in error.errors()
+            {
+                "loc": [
+                    part if isinstance(part, int) else str(part)[:120] for part in item["loc"][:12]
+                ],
+                "msg": item["msg"][:300],
+                "type": item["type"][:80],
+            }
+            for item in error.errors()[:20]
         ]
         return JSONResponse(status_code=422, content={"detail": errors})
 

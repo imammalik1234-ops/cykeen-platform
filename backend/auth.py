@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from backend.database import get_db
 from backend.models import LoginSession, User, utcnow
+from backend.request_limits import authentication_slot
 from backend.schemas import AuthSession, Credentials, PublicUser
 from backend.security import COOKIE_NAME, DUMMY_HASH, PASSWORD_HASHER, current_user, token_hash
 
@@ -58,7 +59,9 @@ def throttle(request):
 @router.post("/register", response_model=PublicUser, status_code=201)
 def register(data: Credentials, request: Request, db: Session = Depends(get_db)):
     throttle(request)
-    user = User(email=data.email, password_hash=PASSWORD_HASHER.hash(data.password), role="user")
+    with authentication_slot(request):
+        password_hash = PASSWORD_HASHER.hash(data.password)
+    user = User(email=data.email, password_hash=password_hash, role="user")
     db.add(user)
     db.commit()
     db.refresh(user)
@@ -69,16 +72,17 @@ def register(data: Credentials, request: Request, db: Session = Depends(get_db))
 @router.post("/login", response_model=AuthSession)
 def login(data: Credentials, request: Request, response: Response, db: Session = Depends(get_db)):
     throttle(request)
-    user = db.scalar(select(User).where(User.email == data.email))
-    try:
-        PASSWORD_HASHER.verify(user.password_hash if user else DUMMY_HASH, data.password)
-        if user is None:
-            raise VerificationError("unknown user")
-    except (VerificationError, InvalidHashError):
-        logger.warning("login_rejected")
-        raise HTTPException(401, "Invalid email or password") from None
-    if PASSWORD_HASHER.check_needs_rehash(user.password_hash):
-        user.password_hash = PASSWORD_HASHER.hash(data.password)
+    with authentication_slot(request):
+        user = db.scalar(select(User).where(User.email == data.email))
+        try:
+            PASSWORD_HASHER.verify(user.password_hash if user else DUMMY_HASH, data.password)
+            if user is None:
+                raise VerificationError("unknown user")
+        except (VerificationError, InvalidHashError):
+            logger.warning("login_rejected")
+            raise HTTPException(401, "Invalid email or password") from None
+        if PASSWORD_HASHER.check_needs_rehash(user.password_hash):
+            user.password_hash = PASSWORD_HASHER.hash(data.password)
     old_token = request.cookies.get(COOKIE_NAME)
     if old_token:
         old_session = db.get(LoginSession, token_hash(old_token))

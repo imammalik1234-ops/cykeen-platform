@@ -1,1 +1,1 @@
-"""CYKEEN task management backend; also serves the legacy Task Studio client."""
+"""CYKEEN workspace and project-management backend; retains the vanilla client."""

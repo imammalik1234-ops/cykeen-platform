@@ -1,4 +1,6 @@
-# Verified implementation and repository delivery
+# Verification register
+
+Current implementation extends through migration 011. The results below are historical milestone records, not current checkout results. See [Phase 7](phase-7-ai.md), [Phase 8A](phase-8a-security-assessment.md) and [repository review](repository-review.md) for their separately scoped evidence.
 
 Phase 4E verification completed on **13 November 2026 (Asia/Singapore)**.
 Repository preparation reuses these results rather than rerunning expensive

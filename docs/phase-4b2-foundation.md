@@ -1,5 +1,7 @@
 # Phase 4B.2 database foundation
 
+> Milestone record: verification counts and checkpoint-specific commands below belong to this phase. Current setup uses schema 011; consult [setup](setup.md), [database safety](database.md) and the [verification register](verification.md). No historical command authorizes legacy database operations.
+
 Implemented on 13 November 2026. This is a database foundation, not project API,
 frontend, project authorization, or deployment approval. The approved Phase 4A
 and Phase 4B design policies remain authoritative. Existing databases must not

@@ -312,6 +312,29 @@ describe('project intelligence and draft planning', () => {
 });
 
 describe('private AI conversations and evidence', () => {
+  it('renders hostile AI content as text and rejects external evidence destinations', async () => {
+    const hostile = '<img src=x onerror="window.phase8aExecuted=true">{{7*7}}';
+    mount(
+      <AIResult
+        result={{
+          ...result,
+          interpretation: { ...result.interpretation, answer: hostile },
+          evidence: [
+            {
+              id: 'task:1',
+              label: 'Untrusted destination',
+              href: 'https://untrusted.example.test/',
+            },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByText(hostile)).toBeVisible();
+    expect(document.querySelector('img[src="x"]')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Untrusted destination' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Source unavailable.');
+    expect(screen.queryByText(/Destination:/)).not.toBeInTheDocument();
+  });
   it('starts, continues and deletes a private workspace conversation', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     mount(<AIPage />);

@@ -51,16 +51,12 @@ Login and registration use one continuous canvas, offset form composition, blue/
 - Original JavaScript suite: 58 tests passed across 4 suites.
 - Build includes existing upstream Zod annotation warnings; no added dependency caused them.
 
-Browser flows cover login/registration/session restoration/logout, CSRF and origin rejection, original Task Studio compatibility, real task CRUD, assignment, status, search/filters, comments as plain text, activity, outsider authorization denial, focus restoration, and reduced motion. Screenshots cover authentication, populated/empty dashboards, task lists, boards, desktop/mobile task dialogs, and mobile navigation. Desktop authentication/header and narrow-screen ribbon overlap found during screenshot review was corrected.
+Browser flows cover login/registration/session restoration/logout, CSRF and origin rejection, retained vanilla-client compatibility, real task CRUD, assignment, status, search/filters, comments as plain text, activity, outsider authorization denial, focus restoration, and reduced motion. Screenshots cover authentication, populated/empty dashboards, task lists, boards, desktop/mobile task dialogs, and mobile navigation. Desktop authentication/header and narrow-screen ribbon overlap found during screenshot review was corrected.
 
 Screenshots are generated under ignored `web/test-results/`. The auth scenario captures login at 1440/768/375/320 and registration at 1440/375; work flows exercise board widths 1440/1024/768/375. This verification does not claim physical-device testing, other browsers, production PostgreSQL, live deployment, or a full WCAG audit.
 
 ## Retained names and boundaries
 
-Cyrava remains in historical delivery reports (`cyrava-foundation.md`, `cyrava-redesign.md`) and compatibility `CYRAVA_*` aliases. Apexium also remains in learning exercises, fixture labels, exact migration compatibility identities, the existing cookie name and local database/role identifiers; those are not current product branding. Historical report content and filenames remain accurate records and link to this report. Existing ignored screenshots/build artifacts may contain old branding until regenerated.
+Historical names remain only in archived records, exercises and compatibility identifiers. They are not current product branding. Existing cookie identifiers and frozen migration identities remain unchanged for compatibility.
 
-The local PostgreSQL database and role keep their existing `apexium` identifiers so current development commands and data remain usable. The `apexium_session` cookie also remains stable so active sessions continue to work. Version 3 narrowly transforms exact known legacy demo account/key pairs into CYKEEN identities while preserving user IDs, sessions and task history. New disposable browser accounts use `cykeen.example.test`.
-
-Current source now includes migrations through 009, project/task APIs, explicit ownership and permanent task/history retention, with the React project workflow integrated in [Phase 4E](phase-4e-frontend.md). The earlier visual acceptance in this report is historical. The normal legacy database was not accessed or migrated; its migration decisions still require review.
-
-Brand asset ownership and redistribution rights for the supplied reference remain unverified. Third-party copied-source provenance/notices and repository LICENSE/NOTICE decisions remain unresolved. Assets are retained pending manual review, not silently removed. CI hardening and dependency supply-chain improvements are outside this correction.
+The dedicated development database is now cykeen_dev at 127.0.0.1:55433, with application role cykeen_app and a separate cluster. Legacy databases are protected and must not be reused. See [local PostgreSQL](local-postgres.md). The original migration identity notes describe historical behavior, not permission to migrate legacy data.

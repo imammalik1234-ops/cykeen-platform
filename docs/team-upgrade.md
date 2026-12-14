@@ -1,5 +1,7 @@
 # Team project management upgrade
 
+> Historical learning milestone. For current CYKEEN capabilities through schema 011 use the [architecture](architecture.md), [setup](setup.md) and [manual demonstration](supervisor-demo.md). Commands and verification counts below describe the original scope, not current setup approval.
+
 Historical team-upgrade record: **2 November 2026**. Results and screenshots below are dated claims, not freshly verified results or current suite totals. React was added later; see [web guide](../web/README.md). Historical `evidence/` records are excluded from the proposed initial baseline. Current project behavior is implemented through [Phase 4E](phase-4e-frontend.md); this older report remains a historical record.
 
 This focused extension keeps FastAPI, PostgreSQL, vanilla HTML/CSS/JavaScript, Argon2id sessions and CSRF protection. That historical extension added no frontend framework, external integration, notification service or real-time infrastructure; the current product also has React. Seeded examples are explicitly demonstration data, not internship records.
@@ -28,7 +30,7 @@ Ownership is never transferred by assignment. Ordinary users cannot set `assigne
 
 ## Migration and genuine results
 
-Current runner supports 001–006, locks PostgreSQL transactionally and applies all pending versions; fresh initialization stamps 1–6. SQL 001/002 alone does not create comments/activity; the audited legacy source already contains both tables. Approved future compatibility preflight must verify their shape/content before writes. Those historical checkpoint limits were later replaced by the explicit-target runner through 009; see the current database guide. Do not run migrate/init/seed on normal `apexium`: owner selection, user 1 inclusion, role mapping and demo conversion remain unresolved. Backup/rehearsal and execution need separate approval. See the [migration design](phase-4b-migration-design.md).
+At that milestone the runner supported 001–006, locks PostgreSQL transactionally and applies all pending versions; fresh initialization stamps 1–6. SQL 001/002 alone does not create comments/activity; the audited legacy source already contains both tables. Approved future compatibility preflight must verify their shape/content before writes. Those historical checkpoint limits were later replaced by the explicit-target runner through 011; see the current database guide. Do not run migrate/init/seed on normal `apexium`: owner selection, user 1 inclusion, role mapping and demo conversion remain unresolved. Backup/rehearsal and execution need separate approval. See the [migration design](phase-4b-migration-design.md).
 
 The live migration applied `[2]` and a repeat applied `[]`, preserving the existing user, credential/role values and session exactly. There were no pre-existing tasks in the live database. Separate PostgreSQL tests upgraded a populated original schema, preserving its user, task and session, and deliberately injected an error to verify schema/data rollback. Results: `evidence/upgrade-migration.json` and migration cases in `upgrade-pytest.json`.
 
@@ -40,7 +42,7 @@ All **three Chrome acceptance scenarios passed** against real Uvicorn/PostgreSQL
 
 ```powershell
 # Only with a separately approved compatible schema/environment:
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000 --no-proxy-headers --http h11 --limit-concurrency 64 --timeout-keep-alive 5
 ```
 
 Open **http://127.0.0.1:8000**. The local PostgreSQL instance uses port 55432 and ignored `.env`. A normal PostgreSQL installation can use the existing setup instructions instead.

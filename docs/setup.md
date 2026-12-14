@@ -1,28 +1,63 @@
-# Setup and environment
+# Local development setup
 
-Use Python 3.11+, pip, npm, PostgreSQL 16+, Git and VS Code. The React package declares Node `^22.22.2 || ^24.15.0 || >=26.0.0`; check `web/package.json` for the exact requirement. Install prerequisites from their official providers. Tool-version observations below belong to the 2 November 2026 historical setup record and were not reverified during repository-readiness correction.
+CYKEEN requires Python 3.11+, a supported Node runtime (`^22.22.2 || ^24.15.0 || >=26.0.0`), npm and PostgreSQL. The dedicated workstation environment uses PostgreSQL **17.11**, database `cykeen_dev` and schema **011**. Node 24.15+ within the 24.x line is recommended. Use `127.0.0.1` consistently.
 
-From the repository root in PowerShell:
+## Install dependencies
+
+From the repository root on Windows:
 
 ```powershell
-python --version
-python -m pip --version
-node --version
-npm.cmd --version
-psql --version
-git --version
-code --version
-python exercises/week01/hello.py
-node exercises/week01/hello.js
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e '.[dev]'
 npm.cmd ci
+npm.cmd --prefix web ci
 ```
 
-The historical workstation had failing `python`/`py` aliases. If that occurs, locate your own installed Python interpreter and use its path; no personal workstation path is required in shared instructions. If PowerShell blocks `npm.ps1`, use `npm.cmd`. Activation is optional: invoke `.venv\Scripts\python.exe` directly. On macOS/Linux use `python3 -m venv .venv`, `.venv/bin/python` and `npm`.
+Root npm tooling covers retained JavaScript/exercises; `web/` is the React application. On other platforms activate the equivalent virtual environment and use `npm`.
 
-Read the [README schema prerequisites](../README.md) before any launch or database operation. Normal legacy database migration/init/seeding is not approved: owner selection, user inclusion, role mapping, identity transformations and a 005 checkpoint remain unresolved. Current runner requires an explicit target and supports versions through 009. Fresh-clone commands are in the README. See the [migration design](phase-4b-migration-design.md). FastAPI serves the legacy client/API on 8000; React has separate Vite development/build tooling on 5173, proxying the existing API. Do not open HTML via `file://`.
+## Configure a dedicated database
 
-The 2 November 2026 record reports portable PostgreSQL 17.11 under ignored `.tools/`, on `127.0.0.1:55432`, and generated ignored `.env`. It reports no global PATH or Windows-service installation. [Local tooling instructions](local-postgres.md) are not approval to start, stop, configure or migrate that instance. The separate WSL port 5432 is not the audited Windows target. Historical browser acceptance used installed Chrome.
+Follow [local PostgreSQL](local-postgres.md) before connecting. Never reuse a protected database or assume an existing listener is suitable. On a new checkout only, copy `.env.example` to ignored `.env` and replace placeholders locally. Preserve an existing `.env`; do not overwrite it. Do not put credentials in shell history, screenshots or tracked files.
 
-Verification commands are reproducible instructions; reviewed results are recorded in [verification.md](verification.md); raw local `evidence/` is excluded from Git. No VS Code GUI actions, historical attendance, submissions, or supervisor signoffs are asserted.
+Required settings:
+
+| Setting | Local development value |
+|---|---|
+| `DATABASE_URL` | Explicit PostgreSQL+psycopg URL for `cykeen_app` at `127.0.0.1:55433/cykeen_dev`; password supplied privately |
+| `ENVIRONMENT` | `development` |
+| `APP_ORIGIN` | `http://127.0.0.1:8000` |
+| `SECURE_COOKIES` | `false` for local HTTP only |
+| `ALLOWED_HOSTS` | `127.0.0.1,localhost` |
+
+A missing/blank `DATABASE_URL` fails clearly outside explicit test mode. SQLite is for isolated tests only. `TEST_DATABASE_URL` is separate, optional and never a development fallback; the workstation's existing value targets a protected legacy test database and must not be used. Test helpers no longer load it from `.env`.
+
+For a **new, explicitly authorized, verified empty CYKEEN database only**, inspect the plan before initialization:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.manage init-db --target-version 11 --plan
+# Review the exact host, port, database and role separately: the JSON plan omits target identity.
+# Proceed only after confirming the empty, dedicated target and migrations 001-011:
+.\.venv\Scripts\python.exe -m backend.manage init-db --target-version 11
+```
+
+Do not repeat initialization against an unidentified or existing legacy database. Existing installations require reviewed migration rehearsal and separate approval; see [database safety](database.md). No seeding or invented user mappings are needed for a fresh install.
+
+## Start the application
+
+With the dedicated cluster already verified/running:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000 --no-proxy-headers --http h11 --limit-concurrency 64 --timeout-keep-alive 5
+```
+
+In another terminal:
+
+```powershell
+npm.cmd --prefix web run dev
+```
+
+Open **http://127.0.0.1:5173**. Vite proxies relative `/api` requests; it is not a production server. FastAPI's API docs are at `http://127.0.0.1:8000/docs`. Registration creates only an account; sign in and create a workspace or accept an invitation. There is no automatic demo membership. The retained vanilla client at port 8000 has fewer workflows than React.
+
+AI is optional, disabled by default and configured only on the backend. See [Phase 7 configuration](phase-7-ai.md). Never place provider keys or database credentials in `VITE_*` variables.
+
+See [testing](testing.md), [security](security.md) and [architecture](architecture.md) before contributing or preparing a deployment. No production deployment has been completed.

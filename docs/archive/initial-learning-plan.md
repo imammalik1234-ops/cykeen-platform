@@ -1,5 +1,7 @@
 # Implementation plan
 
+> Historical record; use [current documentation](../README.md) for CYKEEN setup and status. Commands and counts below belong to that milestone.
+
 Workspace inspection found only `.git`, with no existing commits or unrelated files. Build here without modifying other repositories. Do not push or deploy.
 
 1. Environment: prerequisites, runnable Hello World examples, ignore rules. Run available examples and record missing tools.

@@ -1,216 +1,101 @@
+<p align="center"><img src="web/public/brand/cykeen-logo-light.svg" alt="CYKEEN" width="300"></p>
+
 # CYKEEN
 
-CYKEEN is a workspace and project task-management application built with React,
-TypeScript, FastAPI and PostgreSQL. It provides authenticated collaboration,
-project membership and permissions, task planning, discussion and retained history.
-The original internship exercises and vanilla JavaScript client remain included.
-Learning milestones are not claims of attendance or submission.
+[![Quality checks](https://github.com/imammalik1234-ops/cykeen-platform/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/imammalik1234-ops/cykeen-platform/actions/workflows/quality.yml)
 
-Project management, calendar planning, collaboration and opt-in AI assistance are
-implemented through Phase 7.
-This is a locally verified development application; production deployment and
-readiness are not verified.
+**A multi-tenant collaborative workspace and project-management platform.**
 
-## Features
+CYKEEN brings team membership, project permissions, task planning and discussion into one workspace. Teams coordinate work without losing its history or exposing restricted projects to other members. Optional AI helps draft plans and explain progress; people approve changes before tasks are created.
 
-- Cookie login, Argon2id hashing, expiring sessions and CSRF checks.
-- Workspaces, invitations, membership roles and workspace ownership administration.
-- Workspace-visible or restricted projects with explicit owners, managers and members.
-- Project discovery, creation, metadata settings, archive/restore and activity history.
-- Unified task list, board and month/week calendar with shared filters and date scheduling.
-- Priorities, deadlines, eligible assignment, comments and separate unscheduled planning.
-- Explicit task movement/detachment with transactional history and lifetime retention:
-  tasks ever linked to projects cannot be permanently deleted, even after detachment.
-- Responsive React controls based on workspace authority and backend project roles.
-- Persistent notification centre for assignments, comments, mentions and project membership,
-  with unread counts, read controls and authorized links to projects/tasks/comments.
-- Task-scoped @mention suggestions with keyboard selection and backend membership validation.
-- AI project planning with editable proposals and explicit, transactional task approval.
-- Project intelligence with database-measured facts, cited interpretations and private
-  workspace/project conversations whose source access is revalidated.
+The React client talks to a FastAPI application backed by PostgreSQL. Active workspace membership is the outer authorization boundary; project visibility and owner/manager/member policies further restrict access on the server.
 
-Project search/status filtering applies to loaded results. Overview statistics
-cover the latest loaded task page, up to 100 tasks. See [Phase 4E](docs/phase-4e-frontend.md).
+## Capabilities
 
-See [Phase 5A calendar planning](docs/phase-5a-calendar.md) for navigation, scheduling,
-date rules, verification and limitations.
-See [Phase 6A notifications](docs/phase-6a-notifications.md) for delivery, mentions,
-access rules, API usage and isolated verification.
-See [Phase 7 AI assistance](docs/phase-7-ai.md) for backend configuration, review
-flows, privacy boundaries, API endpoints and verification limits.
+| Area | Implemented capabilities |
+|---|---|
+| Workspace management | Multi-tenant workspaces, membership and invitations, workspace roles and administration |
+| Project management | Ownership, manager/member permissions, workspace-visible and restricted projects, archive/restore, activity history |
+| Task management | List, board and calendar views, assignment, priorities, due dates, comments and activity, explicit project movement, permanent retention for tasks ever linked to a project |
+| Collaboration | In-app notifications, comment mentions, permission-checked navigation, read/unread controls |
+| AI-assisted intelligence | Editable planning proposals, explicit task approval, evidence-backed progress summaries, permission-filtered workspace/project questions, private conversation history |
+
+AI is **optional and disabled by default**. It requires backend provider, key and model configuration. The existing OpenAI integration receives bounded, permission-filtered context; it cannot execute tools or independently mutate work. See [AI configuration, privacy and limits](docs/phase-7-ai.md).
 
 ## Architecture
 
-```text
-React / Vite :5173 -- development proxy --> FastAPI :8000 --> PostgreSQL
-                                             |
-                                      legacy frontend/
+```mermaid
+flowchart LR
+    UI[React 19 + TypeScript] -->|Relative /api requests| API[FastAPI]
+    API --> Auth[Sessions + workspace/project authorization]
+    Auth --> Work[Projects + tasks + collaboration]
+    Work --> Notify[Notifications + mentions]
+    Work --> DB[(PostgreSQL)]
+    Notify --> DB
+    Auth --> AI[Optional AI request and approval flow]
+    AI --> DB
+    AI -. Bounded authorized context .-> Provider[OpenAI provider]
 ```
 
-The browser uses relative `/api/*` requests, HttpOnly cookies and an in-memory
-CSRF token. FastAPI enforces workspace/project access. React uses React Router,
-TanStack Query, generated OpenAPI types and Radix components. SQLAlchemy provides
-transactional persistence; migrations through **011** preserve historical schema
-contracts and database retention/event guards. Production same-origin routing is
-not configured by the development proxy.
+These are modules in one backend, not separate microservices. Locally, Vite on `127.0.0.1:5173` proxies `/api` to FastAPI on `127.0.0.1:8000`, validating and translating the development Origin while retaining CSRF checks. This proxy is **not a production deployment design**. FastAPI still serves the retained vanilla client separately; React is the primary product interface.
 
-| Directory | Purpose |
-|---|---|
-| `backend/` | FastAPI application, policy/services, ORM and frozen schema contracts |
-| `web/` | React/TypeScript frontend, component tests and browser tests |
-| `frontend/` | Retained vanilla JavaScript client served by FastAPI |
-| `database/` | Migrations 001–011 and offline PostgreSQL schema reference |
-| `tests/`, `scripts/` | Tests, isolated verification and development helpers |
-| `docs/`, `exercises/` | Documentation and original learning exercises |
+**Stack:** Python 3.11+, FastAPI, SQLAlchemy 2, PostgreSQL, Argon2id, React 19, TypeScript, Vite, Tailwind CSS 4 and TanStack Query. No Redis or Celery is used.
 
-## Prerequisites
+## Run locally
 
-- Python **3.11+**, pip and Git.
-- Node **22.22.2+ within major 22**, **24.15+ within major 24**, or **26+**;
-  see the exact constraint in [web/package.json](web/package.json).
-- npm and PostgreSQL **16+**, including client utilities for a new setup.
-- Chrome for the existing Playwright browser suite. VS Code is optional.
+See [setup](docs/setup.md) and [dedicated local PostgreSQL](docs/local-postgres.md) for prerequisites, credential handling and migration preparation. A dedicated PostgreSQL database with **schema version 011** and an explicit `DATABASE_URL` is required. Missing development configuration fails clearly; there is no implicit legacy database target or runtime SQLite fallback.
 
-Commands below use PowerShell. On macOS/Linux, use `python3` to create the
-virtual environment, `.venv/bin/python` and `npm` instead of the Windows paths.
-
-## Install
+Once that dedicated environment is provisioned and verified:
 
 ```powershell
-git clone https://github.com/imammalik1234-ops/cykeen-platform.git
-cd cykeen-platform
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e '.[dev]'
-npm.cmd ci
-npm.cmd --prefix web ci
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000 --no-proxy-headers --http h11 --limit-concurrency 64 --timeout-keep-alive 5
 ```
 
-For a new clone, copy the safe examples. Do not overwrite existing local configuration:
-
-```powershell
-Copy-Item .env.example .env
-Copy-Item web/.env.example web/.env
-```
-
-Edit the ignored `.env` locally. Replace `REPLACE_LOCALLY` with your own
-URL-encoded database password. Never put credentials in Git or `VITE_*` variables.
-
-| Variable | Purpose / example default |
-|---|---|
-| `DATABASE_URL` | `postgresql+psycopg://cykeen_dev:REPLACE_LOCALLY@127.0.0.1:5432/cykeen_dev` |
-| `APP_ORIGIN` | Backend origin, `http://127.0.0.1:8000` |
-| `ENVIRONMENT` | `development`; production requires HTTPS and secure cookies |
-| `SECURE_COOKIES` | `false` for loopback HTTP development |
-| `SESSION_HOURS` | Session duration, default `8` |
-| `ALLOWED_HOSTS` | Comma-separated hostnames, `127.0.0.1,localhost` |
-| `CYKEEN_AI_ENABLED` | `false` by default; opt in after configuring the backend |
-| `OPENAI_API_KEY` | Backend-only provider credential; empty by default |
-| `CYKEEN_AI_MODEL` | Explicit structured-output-capable model; empty by default |
-| `CYKEEN_AI_TIMEOUT_SECONDS` | Bounded provider timeout, default `45` |
-| `CYKEEN_AI_REQUESTS_PER_MINUTE` | Per-user allowance across workspaces, default `12` per process |
-| `CYKEEN_AI_MAX_CONCURRENT_REQUESTS` | Provider calls per process, default `4` |
-| `CYKEEN_AI_MAX_CONCURRENT_PER_USER` | Provider calls per user, default `1` |
-| `CYKEEN_AI_MAX_INPUT_CHARS` | Serialized context character cap, default `60000` |
-| `CYKEEN_AI_MAX_INPUT_TOKENS` | Conservative input token budget including schema, default `24000` |
-| `CYKEEN_AI_MAX_OUTPUT_TOKENS` | Provider output cap, default `6000` |
-
-The web example configures Vite's loopback port, backend proxy target/origin and
-legacy-client link. See [web/README.md](web/README.md) for proxy behavior and API generation.
-
-## Database setup and migration
-
-The following is for a **new, empty development database** whose names and
-credentials you control. Adjust the PostgreSQL administrator account if needed:
-
-```powershell
-createuser -U postgres --pwprompt cykeen_dev
-createdb -U postgres --owner=cykeen_dev cykeen_dev
-# Point .env at this newly created database before either command below.
-.\.venv\Scripts\python.exe -m backend.manage init-db --target-version 11 --plan
-.\.venv\Scripts\python.exe -m backend.manage init-db --target-version 11
-```
-
-For an existing compatible installation, obtain approval, back up/rehearse and
-inspect `migrate --target-version 11 --plan` before separately authorized execution
-of `migrate --target-version 11`. The runner requires an explicit target and rejects
-unsupported schema/history. It does not infer legacy owner, inclusion, role or
-identity mappings. Populated version-006 upgrades require a reviewed project
-backfill plan before 007; see the [database guide](docs/database.md) and
-[migration design](docs/phase-4b-migration-design.md).
-
-The original workstation's normal `apexium` database is a legacy installation;
-these new-install instructions do **not** authorize initializing, migrating,
-seeding or backfilling it. Repository delivery does not access any user database.
-SQLite is restricted to isolated tests, not a runtime fallback.
-
-## Start development
-
-From the repository root, with a compatible PostgreSQL schema configured:
-
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-In a second terminal:
+In another terminal at the repository root:
 
 ```powershell
 npm.cmd --prefix web run dev
 ```
 
-Open **http://127.0.0.1:5173** for React. FastAPI serves the legacy client at
-**http://127.0.0.1:8000**, API docs at `/docs` and OpenAPI at `/openapi.json`.
-Use `127.0.0.1` consistently to match origin/cookie checks. Register, sign in,
-create a workspace, then open **Projects** to create and manage project work.
-Registration alone does not create membership or administrative authority.
+Open **http://127.0.0.1:5173**. Register a local test account, sign in and create your own workspace or accept an invitation. Registration does not seed accounts or automatically join a workspace. Never point setup or test commands at an existing protected database.
 
-## Automated verification
+## Testing and quality
 
-These backend runners discard configured test URL selectors and use temporary
-SQLite files or newly created PostgreSQL clusters, never a normal user database:
+The [testing guide](docs/testing.md) separates unit/API tests, PostgreSQL integration, React tests, legacy JavaScript and Chrome browser acceptance.
 
 ```powershell
-.\.venv\Scripts\python.exe -m scripts.verify_backend -q
-.\.venv\Scripts\python.exe -m scripts.verify_backend --postgres -q
+# Connection-free Python static checks and schema comparison
 .\.venv\Scripts\python.exe -m ruff check .
 .\.venv\Scripts\python.exe -m ruff format --check .
+.\.venv\Scripts\python.exe -B -m scripts.export_schema --check
+# Retained JavaScript, React and frontend checks
 npm.cmd test
-npm.cmd run lint
-npm.cmd --prefix web test -- --configLoader runner
+npm.cmd --prefix web test
+npm.cmd --prefix web run typecheck
 npm.cmd --prefix web run lint
 npm.cmd --prefix web run format:check
-npm.cmd --prefix web run build
 npm.cmd --prefix web run api:check
-npm.cmd --prefix web run test:e2e
+npm.cmd --prefix web run build
 ```
 
-Disposable PostgreSQL tests require `initdb`, `postgres` and `pg_ctl`. Set
-`CYKEEN_TEST_PG_BIN` to their directory, or use the fixture's ignored
-`.tools/postgresql/pgsql/bin` default. Tests needing unavailable binaries skip
-explicitly. Browser tests use installed Chrome and temporary SQLite storage,
-with real authentication, CSRF and authorization. A production build is not
-deployment. Windows sandbox browser teardown limits are documented in [Phase 4E](docs/phase-4e-frontend.md).
+Backend tests require an isolated test process; PostgreSQL tests and Chrome acceptance create disposable state and have separate safety requirements. Follow the guide rather than reusing a local `.env` test URL. Dated results belong in [verification reports](docs/verification.md), not claims about every checkout.
 
-Phase 5A verification: **73 React tests, 58 legacy JavaScript tests, 287 backend
-checks on disposable PostgreSQL and 11 real Chrome scenarios passed**. The default
-backend run passed 273 with 14 PostgreSQL-only skips; all passed in the separate
-PostgreSQL run. These are local results, not claims that GitHub CI has run. See the
-[calendar verification report](docs/phase-5a-calendar.md) and the retained
-[Phase 4E verification record](docs/verification.md).
+## Security and status
 
-## Documentation and delivery scope
+Implemented controls include Argon2id password hashing, hashed server-side session tokens, HttpOnly/SameSite cookies, session rotation and logout invalidation, Origin/CSRF validation, tenant/project authorization, parameterized SQL, bounded request bodies, process-local rate/concurrency limits and sanitized errors. PostgreSQL connections have a five-second connection timeout.
 
-- [Setup](docs/setup.md), [API contracts](docs/api.md), [database](docs/database.md),
-  [security](docs/security.md) and [testing](docs/testing.md).
-- [Approved project baseline](docs/phase-4a-design-baseline.md),
-  [database foundation](docs/phase-4b2-foundation.md),
-  [Phase 4D recovery](docs/phase-4d-recovery.md) and [Phase 4E frontend](docs/phase-4e-frontend.md).
-- [Historical learning record](docs/weekly-report.md) and [team upgrade](docs/team-upgrade.md).
+Security hardening is **in progress**. CYKEEN has not undergone an independent third-party security audit and has not been deployed to production. Multi-worker limits, production TLS/proxy configuration, monitoring, backup/restore rehearsal and unresolved dependency advisories require further work. See [security controls and limits](docs/security.md), the [Phase 8A assessment](docs/phase-8a-security-assessment.md) and [private reporting policy](SECURITY.md). This is not a production-readiness claim.
 
-Raw execution evidence, screenshots, credentials, databases, dependencies, builds
-and machine-specific IDE settings are excluded from Git. Reviewed implementation
-and verification summaries remain in `docs/`; raw `evidence/` references describe
-local historical artifacts rather than bundled delivery files.
+## Engineering documentation
 
-No production deployment or company/university submission is claimed. Brand asset
-ownership, copied-source provenance/notices and repository LICENSE/NOTICE choices
-remain unresolved; this delivery does not introduce a license grant.
+- [Documentation index](docs/README.md) ? [Architecture](docs/architecture.md)
+- [API contracts](docs/api.md) ? [Workspace lifecycle](docs/workspace-api.md)
+- [Database and migration safety](docs/database.md)
+- [Roadmap](docs/roadmap.md) ? [Contributing](CONTRIBUTING.md)
+- [Licensing and asset provenance](docs/legal-and-assets.md)
+
+Historical exercises and the retained vanilla client remain for engineering context; they are not the primary CYKEEN interface. Historical design and delivery reports are indexed separately in the documentation.
+
+## Licensing
+
+No open-source software licence has been selected. This private repository does not grant redistribution rights. Third-party dependencies and assets remain subject to their respective licences and notices; see the [legal and asset inventory](docs/legal-and-assets.md).

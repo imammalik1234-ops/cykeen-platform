@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a reproducible CYKEEN defect. Use SECURITY.md for vulnerabilities.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include credentials, personal data or exploitable security details. Read SECURITY.md for private reporting."
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+      description: Describe the affected workspace/project workflow.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Use synthetic data in a dedicated development environment.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Commit, OS, browser and relevant runtime versions. No connection strings.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence
+      description: Relevant errors or screenshots with secrets and personal data removed.

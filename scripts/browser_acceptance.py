@@ -12,12 +12,11 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-from dotenv import dotenv_values
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine import make_url
 
 from backend.database import initialize
 from backend.seed_demo import seed_demo
+from scripts.test_database_safety import require_test_database
 
 
 def main():
@@ -25,14 +24,10 @@ def main():
     parser.add_argument("--seed-demo", action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    test_url = os.getenv("TEST_DATABASE_URL") or dotenv_values(root / ".env").get(
-        "TEST_DATABASE_URL"
-    )
-    if not test_url:
-        raise SystemExit("Configure TEST_DATABASE_URL first; no application database will be used.")
-    url = make_url(test_url)
-    if not url.database or not url.database.endswith("_test"):
-        raise SystemExit("Browser acceptance requires a separate *_test database.")
+    try:
+        url = require_test_database()
+    except ValueError as error:
+        raise SystemExit(str(error)) from None
     schema = "browser_" + uuid.uuid4().hex
     control = create_engine(url)
     with control.begin() as conn:
@@ -75,6 +70,11 @@ def main():
                     "-m",
                     "uvicorn",
                     "backend.main:app",
+                    "--no-proxy-headers",
+                    "--http",
+                    "h11",
+                    "--limit-concurrency",
+                    "64",
                     "--host",
                     "127.0.0.1",
                     "--port",

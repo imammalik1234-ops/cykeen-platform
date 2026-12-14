@@ -22,7 +22,11 @@ if (process.env.CYKEEN_OPENAPI_URL || process.env.CYRAVA_OPENAPI_URL) {
   const result = spawnSync(
     python,
     ['-B', '-c', 'import json; from backend.main import app; print(json.dumps(app.openapi()))'],
-    { cwd: root, encoding: 'utf8' },
+    {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, ENVIRONMENT: 'test', DATABASE_URL: 'sqlite://' },
+    },
   );
   if (result.status !== 0)
     throw new Error(

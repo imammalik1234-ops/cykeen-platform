@@ -1,47 +1,51 @@
-# Local PostgreSQL verification setup
+# Dedicated CYKEEN development PostgreSQL
 
-The continuation check found no PostgreSQL installation/service, no listener on 5432 and no `.env`. To verify this project without changing Windows services, a separate portable PostgreSQL cluster is provisioned under ignored `.tools/`, bound to **127.0.0.1:55432**. This is local development infrastructure, not a production installation.
+## Identity and protected boundaries
 
-PostgreSQL's [Windows download page](https://www.postgresql.org/download/windows/) links to [EDB binary archives](https://www.enterprisedb.com/download-postgresql-binaries). The archive selected for this verification is `postgresql-17.11-3-windows-x64-binaries.zip` from EDB's HTTPS download host. Download provenance and observed version are recorded when provisioning succeeds; no vendor checksum is invented.
+| Property | Dedicated development environment |
+|---|---|
+| Binaries | `.tools/postgresql/pgsql/bin` |
+| Version | PostgreSQL 17.11 |
+| Data directory | `.tools/cykeen-dev-pgdata` |
+| Listener | `127.0.0.1:55433`, loopback only |
+| Database | `cykeen_dev` |
+| Application role | `cykeen_app`, database owner without superuser/role/database creation privileges |
+| Administrator | Separate `cykeen_dev_admin` role |
+| Authentication | SCRAM-SHA-256 |
+| Schema | 011 |
 
-The extracted binary layout is `.tools/postgresql/pgsql/bin`. The helper creates a new cluster in `.tools/pgdata`, with SCRAM password authentication, a generated local administrator password and a separate application role without superuser privileges. Passwords are written only to ignored local configuration. The application and test databases are `apexium` and `apexium_test`. Existing `.env` files are preserved. No existing database server or account is modified.
+This is a workstation inventory from dedicated provisioning, not proof of current readiness on every checkout. Verify identity before starting or connecting. PostgreSQL is portable and not registered as a Windows service. Tools/data/private credentials are ignored; do not publish them.
 
-From the repository root in PowerShell, once binaries are extracted:
+**Protected:** `.tools/pgdata`, port 55432, `apexium` and `apexium_test`. Never start, connect to, migrate or test against them. Port 5432 belongs to an unidentified WSL relay on this workstation and is not a CYKEEN development target.
 
-```powershell
-.\.venv\Scripts\python.exe -m scripts.local_postgres setup
-.\.venv\Scripts\python.exe -m backend.manage init-db
-.\.venv\Scripts\python.exe -m scripts.database_report
-```
+`scripts.local_postgres` is retired and fails without performing any operation. Its original source is retained as [historical reference text](archive/initial-portable-postgres-helper.py.txt). Do not use the older setup/start instructions in archived reports.
 
-`setup` writes `.env` only if absent; the file contains generated URLs for both databases and the existing development cookie/origin settings. Do not paste this file, the private `.tools/local-postgres.json`, or raw session cookies into chat/evidence. Both paths are ignored by Git. No password appears in command arguments. The server uses port 55432 to avoid conflicting with a conventional PostgreSQL installation on 5432.
+## Inspect before operating
 
-Subsequent launch:
-
-```powershell
-.\.venv\Scripts\python.exe -m scripts.local_postgres start
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-Open **http://127.0.0.1:8000**. To stop the application, press Ctrl+C in its terminal. Then stop only this project's database with:
-
-```powershell
-.\.venv\Scripts\python.exe -m scripts.local_postgres stop
-```
-
-Run verification without displaying credentials:
+These commands do not authenticate or modify database contents:
 
 ```powershell
-# The two original PostgreSQL checks:
-.\.venv\Scripts\python.exe -m scripts.with_test_database -m postgres -v -rs
-# Every existing storage-backed test against a fresh PostgreSQL schema:
-.\.venv\Scripts\python.exe -m scripts.with_test_database --postgres-all -v
-# Existing suite with coverage (SQLite behavioral fixtures plus explicit PostgreSQL tests):
-.\.venv\Scripts\python.exe -m scripts.with_test_database --cov --cov-report=term-missing --cov-report=html
-# Real installed Chrome, disposable PostgreSQL schema, owned Uvicorn server:
-.\.venv\Scripts\python.exe -m scripts.browser_acceptance --seed-demo
+& .\.tools\postgresql\pgsql\bin\postgres.exe --version
+Get-Content .\.tools\cykeen-dev-pgdata\PG_VERSION
+Get-Content .\.tools\cykeen-dev-pgdata\postmaster.opts
+& .\.tools\postgresql\pgsql\bin\pg_ctl.exe -D .\.tools\cykeen-dev-pgdata status
+netstat -ano -p tcp | Select-String ':55433\s'
 ```
 
-The wrapper loads `TEST_DATABASE_URL` from ignored `.env` only if the shell has not already supplied one. Tests require a database name ending in `_test`, create generated schemas and remove those schemas after each run. The browser runner uses a generated schema and passes the URL privately in the child process environment. It does not use the normal application's tables. Playwright controls the [installed Chrome channel](https://playwright.dev/docs/browsers), using a fresh browser profile and no personal browser state.
+If no cluster exists, port 55433 is occupied by something else, or identity is unclear, stop and provision/review a **new dedicated** environment under separate authorization. Never initialize over existing files or redirect to a convenient listener.
 
-For a new machine, install PostgreSQL normally using the main setup guide, or download/extract the official Windows binaries to the layout above and run `setup`. This helper does not silently download executables, install a Windows service or overwrite an existing configuration. The database files and credentials remain local after stopping, so application data persists across restarts.
+For an already identified dedicated cluster, an authorized local start is:
+
+```powershell
+& .\.tools\postgresql\pgsql\bin\pg_ctl.exe -D .\.tools\cykeen-dev-pgdata -l .\.tools\cykeen-dev-server.log -w -t 30 start
+```
+
+This is an operational instruction, not a command run during documentation review. Windows restricted-process sandboxes may prevent token creation/process visibility; do not reinterpret a sandbox status failure as permission to start another cluster. PostgreSQL's restricted process needs access to its log path; keep the server log outside the credential-only directory.
+
+## Credentials and connectivity
+
+Use the private ignored local credential store established during provisioning; do not display it. Only `DATABASE_URL` in the root ignored `.env` selects the normal application database. Preserve other values. Never paste a complete URL containing a password.
+
+Verify readiness on **55433** and authenticate as `cykeen_app` to **cykeen_dev** using credentials privately supplied by the application environment. Read-only checks should confirm `current_database()`, `current_user()`, server version and recorded migration 011 before application use. An administrator can verify `data_directory` when needed. Application connections to other database names are rejected by this cluster's `pg_hba.conf`; the role has no superuser bypass.
+
+Do not use `.env`'s existing protected `TEST_DATABASE_URL`. PostgreSQL integration needs a separately authorized disposable cluster and explicit process environment. No test cluster has been provisioned by the repository presentation task. See [testing](testing.md) and [migration safety](database.md).

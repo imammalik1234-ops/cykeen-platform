@@ -288,7 +288,10 @@ def test_production_settings_require_https():
     with pytest.raises(ValueError):
         Settings(database_url="sqlite:///unsafe.db", environment="development")
     assert Settings(
-        environment="production", secure_cookies=True, app_origin="https://example.test"
+        environment="production",
+        secure_cookies=True,
+        app_origin="https://example.test",
+        database_url="postgresql+psycopg://cykeen_app@127.0.0.1:55433/cykeen_dev",
     )
 
 
@@ -297,7 +300,12 @@ def test_cookie_secure_in_production(engine):
     from backend.main import create_app
 
     app = create_app(
-        Settings(environment="production", app_origin="https://testserver", secure_cookies=True),
+        Settings(
+            environment="production",
+            app_origin="https://testserver",
+            secure_cookies=True,
+            database_url="postgresql+psycopg://cykeen_app@127.0.0.1:55433/cykeen_dev",
+        ),
         engine,
     )
     with TestClient(app, base_url="https://testserver") as client:

@@ -40,6 +40,7 @@ from backend.schemas import (
     TaskStatus,
 )
 from backend.security import (
+    ResourceID,
     WorkspaceContext,
     current_user,
     locked_workspace_context,
@@ -237,7 +238,7 @@ def change_task_project(db, task_id, destination_id, context: WorkspaceContext):
 
 @router.patch("/tasks/{task_id}/project", response_model=PublicTask)
 def move_task(
-    task_id: int,
+    task_id: ResourceID,
     data: TaskProjectInput,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -255,8 +256,8 @@ class TaskFilters:
         q: str = Query("", max_length=200),
         status: TaskStatus | None = None,
         priority: TaskPriority | None = None,
-        category_id: int | None = Query(None, gt=0),
-        project_id: int | None = Query(None, gt=0),
+        category_id: int | None = Query(None, gt=0, le=9_223_372_036_854_775_807),
+        project_id: int | None = Query(None, gt=0, le=9_223_372_036_854_775_807),
         assignee_id: str | None = Query(None, max_length=10, pattern=r"^(unassigned|[1-9]\d*)$"),
         overdue: bool = False,
         uncategorized: bool = False,
@@ -313,7 +314,7 @@ class TaskFilters:
 @router.get("/tasks", response_model=list[PublicTask])
 def list_tasks(
     limit: int = Query(100, ge=1, le=100),
-    offset: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0, le=100_000),
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
     filters: TaskFilters = Depends(),
@@ -327,7 +328,7 @@ def list_tasks(
 
 @router.get("/tasks/{task_id}", response_model=PublicTask)
 def get_task(
-    task_id: int,
+    task_id: ResourceID,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
@@ -381,7 +382,7 @@ def create_task_in_transaction(db, context: WorkspaceContext, data: TaskInput):
 
 @router.put("/tasks/{task_id}", response_model=PublicTask)
 def update_task(
-    task_id: int,
+    task_id: ResourceID,
     data: TaskInput,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -419,7 +420,7 @@ def update_task(
 
 @router.delete("/tasks/{task_id}", status_code=204)
 def delete_task(
-    task_id: int,
+    task_id: ResourceID,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
@@ -452,7 +453,7 @@ def delete_task(
 
 @router.patch("/tasks/{task_id}/status", response_model=PublicTask)
 def change_status(
-    task_id: int,
+    task_id: ResourceID,
     data: StatusInput,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -520,9 +521,9 @@ def team(
 
 @router.get("/tasks/{task_id}/comments", response_model=list[PublicComment])
 def comments(
-    task_id: int,
+    task_id: ResourceID,
     limit: int = Query(100, ge=1, le=100),
-    offset: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0, le=100_000),
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
@@ -570,8 +571,8 @@ def comments(
 
 @router.get("/tasks/{task_id}/comments/{comment_id}", response_model=PublicComment)
 def get_comment(
-    task_id: int,
-    comment_id: int,
+    task_id: ResourceID,
+    comment_id: ResourceID,
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
 ):
@@ -604,7 +605,7 @@ def get_comment(
 
 @router.post("/tasks/{task_id}/comments", response_model=PublicComment, status_code=201)
 def add_comment(
-    task_id: int,
+    task_id: ResourceID,
     data: CommentInput,
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -636,9 +637,9 @@ def add_comment(
 
 @router.get("/tasks/{task_id}/activity", response_model=list[PublicActivity])
 def activity(
-    task_id: int,
+    task_id: ResourceID,
     limit: int = Query(100, ge=1, le=100),
-    offset: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0, le=100_000),
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
@@ -670,8 +671,8 @@ def activity(
 
 @router.get("/tasks/{task_id}/activity/{activity_id}", response_model=PublicActivity)
 def get_activity(
-    task_id: int,
-    activity_id: int,
+    task_id: ResourceID,
+    activity_id: ResourceID,
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
 ):

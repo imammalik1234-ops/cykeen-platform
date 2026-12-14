@@ -4,13 +4,16 @@ import sys
 from datetime import timedelta
 
 from sqlalchemy import create_engine, select, update
-from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from backend.config import Settings
 from backend.models import LoginSession, User, utcnow
+from scripts.test_database_safety import require_test_database
 
-url = make_url(Settings().database_url)
+try:
+    url = require_test_database(Settings().database_url)
+except ValueError as error:
+    raise SystemExit(str(error)) from None
 if (
     not url.database
     or not url.database.endswith("_test")

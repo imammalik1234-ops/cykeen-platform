@@ -1,86 +1,55 @@
-# Testing and measured results
+# Testing and quality
 
-Current Phase 4E verification and delivered scope: [verification record](verification.md). Raw `evidence/` files referenced below are local historical artifacts, excluded from GitHub delivery.
+Tests exercise different boundaries; SQLite behavior is not PostgreSQL parity and a production build is not deployment acceptance. Dated outcomes belong in [verification](verification.md) and milestone reports.
 
-Historical results register: **2 November 2026** for team/weekly acceptance, with later React results separately recorded in the [12 November redesign record](cykeen-brand.md). Totals below are dated historical claims, not current test results. No database/application tests, browser runs, builds or coverage checks ran during repository-readiness correction. Referenced `evidence/` remains outside the proposed initial baseline. Future test commands below create disposable state and require their own authorized environment; they do not authorize changes to normal `apexium`. Its legacy schema and pending owner/checkpoint decisions are described in the [migration design](phase-4b-migration-design.md).
+## Database safety first
 
-## Historical team-planning upgrade — 2 November 2026
+Never run tests against development/user databases or the protected legacy `TEST_DATABASE_URL` in local `.env`. Do not use that value with any wrapper. The standard fixtures use temporary SQLite unless explicitly configured otherwise; some foundation tests independently start disposable PostgreSQL clusters. Inspect the harness before running a suite under a no-database-operations boundary.
 
-The upgrade passed **117 pytest tests on PostgreSQL**, **58 Jest tests**, and **3 real-Chrome acceptance scenarios**, with zero skips in those runs. Python statement coverage is **91.03%** (609/669); JavaScript statement coverage is **90.06%** (426/473). Both Week 2 utilities remain at 100%. Ruff, formatting and ESLint passed. Historical evidence: `evidence/upgrade-pytest.json`, `upgrade-pytest.xml`, `upgrade-python-coverage.json`, `upgrade-jest.json`, `upgrade-javascript-coverage.json`, `upgrade-browser.json` and `upgrade-browser-results.json`.
+For a **SQLite-only** backend run in PowerShell, explicitly override application settings and clear test selectors **in that test process**:
 
-New tests cover populated-original-schema upgrade/repeatability/rollback, assignment and assignee boundaries, filtering, all-authorized-task analytics, priority/date validation, comments/history authorization and cascade cleanup, and idempotent seeding without credential changes. Original tests remain; schema-count expectations now include the additional assignee foreign key and priority check. Browser regression selectors were narrowed to the task panel, and viewport checks scroll controls into view before measuring visibility. These changes preserve the original behaviors being tested.
+```powershell
+$env:ENVIRONMENT = 'test'
+$env:DATABASE_URL = 'sqlite://'
+Remove-Item Env:TEST_DATABASE_URL,Env:TEST_USE_POSTGRES -ErrorAction SilentlyContinue
+.\.venv\Scripts\python.exe -m pytest -m 'not postgres' -k 'not postgresql' --ignore=tests/test_registration_postgres.py
+```
 
-Reproduce the upgraded application with `python -m scripts.with_test_database --postgres-all --cov --cov-report=html`, `npm.cmd run coverage`, and `python -m scripts.browser_acceptance --seed-demo`. The browser runner seeds a disposable test schema and uses a private temporary credentials file, never the application's demo users. See [team-upgrade.md](team-upgrade.md) for complete commands, scope and results. The original baseline measurements below are retained as earlier evidence rather than current totals.
+This runs unit/API/integration behavior using disposable SQLite files and excludes directly selected PostgreSQL cases/parameters. Remaining PostgreSQL-only concurrency fixtures skip because no test URL is supplied. The settings above are process environment only; never edit the ignored `.env` merely to run tests. Use a separate terminal so overrides do not affect application startup.
 
-## Earlier internship acceptance
+## Verification layers
 
-Measurements recorded on **2 November 2026**, from actual continuation command execution. Historical raw output/exit codes are in `evidence/acceptance-pytest-coverage.json`, `acceptance-all-postgres.json`, `acceptance-jest.json`, `acceptance-ruff.json`, `acceptance-format.json` and `acceptance-eslint.json`. Earlier `final-*` records preserve the original run with two skips. No historical internship evidence was reconstructed.
-
-| Check | Observed result |
+| Layer | Command / scope |
 |---|---|
-| pytest full suite with coverage | 95 passed, 0 skipped; 95 collected (SQLite fixtures plus explicit PostgreSQL tests) |
-| pytest with all storage fixtures on PostgreSQL | 95 passed, 0 skipped |
-| Python combined statement coverage | 405/442 statements, **91.63%** (terminal rounds to 92%) |
-| Week 2 Python utility | **100%** statements; 31 tests |
-| Jest | 51 passed across 4 suites |
-| JavaScript combined statement coverage | **90.15%** |
-| Week 2 JavaScript utility | **100%** statements; 31 tests |
-| Ruff check / format | Passed |
-| ESLint | Passed |
-| Original PostgreSQL integration tests | 2 passed, 93 deselected |
-| Real-browser acceptance | 2 scenarios passed in Chrome 156.0.8078.79 against Uvicorn/PostgreSQL |
-| Responsive layout | Passed at 375, 800 and 1280 pixels; desktop/mobile screenshots inspected |
-| Tracked SQL exercise | Executed via psql; CRUD/JOIN/GROUP BY/ORDER BY and rollback passed |
-| Screen-reader, physical devices, other browsers, production HTTPS | Not performed |
+| Python unit tests | `python -m pytest tests/test_text.py tests/test_debugging.py tests/test_config.py` where present, with the isolated environment above |
+| API/integration behavior | SQLite-only command above: real cookies, CSRF, authorization, transaction and schema behavior in temporary files |
+| PostgreSQL parity | `python -m scripts.verify_backend --postgres` creates/owns a new temporary cluster; requires binaries and separate authorization to create database state |
+| Explicit PostgreSQL test service | Set an authorized process `TEST_DATABASE_URL` for a loopback `cykeen_*_test` database, then `python -m scripts.with_test_database -m postgres`; never use local `.env` fallback |
+| React components | `npm.cmd --prefix web test` (Vitest) |
+| Legacy JavaScript | `npm.cmd test` / `npm.cmd run coverage` (Jest) |
+| Chrome browser acceptance | `npm.cmd --prefix web run test:e2e` (Playwright); its owned temporary SQLite backend creates fixture state on isolated ports |
+| Retained client acceptance | `python -m scripts.browser_acceptance` requires an explicitly authorized disposable PostgreSQL test URL; legacy client coverage does not replace React coverage |
 
-The Python total deliberately includes the administrative CLI, which has 0% coverage in the measured pytest process. Initialization and administrator promotion were executed separately against PostgreSQL, including promotion from the browser acceptance runner; those subprocesses were not coverage-instrumented. JavaScript coverage is Jest/jsdom coverage, not browser instrumentation. Some error/navigation branches remain uncovered. Week 2's 70% requirement is enforced by explicit pytest/Jest utility coverage commands; each utility measured 100% statements. Branch coverage is distinct and is not claimed to be 100%.
+The test-target validator rejects legacy names, non-CYKEEN/non-test names, non-loopback hosts and protected port 55432 before connecting. A name check is not proof of cluster ownership: provision/authorize the disposable target separately. The test wrappers never read `TEST_DATABASE_URL` from `.env`. PostgreSQL integration and browser acceptance were **not** run during repository presentation work.
 
-Reproduce from the repository root after installation:
+## Static checks and builds
 
 ```powershell
 .\.venv\Scripts\python.exe -m ruff check .
 .\.venv\Scripts\python.exe -m ruff format --check .
+.\.venv\Scripts\python.exe -B -m scripts.export_schema --check
 npm.cmd run lint
-.\.venv\Scripts\python.exe -m scripts.local_postgres start
-.\.venv\Scripts\python.exe -m scripts.with_test_database --cov --cov-report=term-missing --cov-report=html --cov-report=json:evidence/acceptance-python-coverage.json --junitxml=evidence/acceptance-pytest.xml
-.\.venv\Scripts\python.exe -m scripts.with_test_database --postgres-all -v
-.\.venv\Scripts\python.exe -m scripts.browser_acceptance
-npm.cmd run coverage
-# Enforce the Python utility target independently:
-.\.venv\Scripts\python.exe -m pytest tests/test_text.py --cov=exercises.week02 --cov-fail-under=70
+npm.cmd --prefix web run typecheck
+npm.cmd --prefix web run lint
+npm.cmd --prefix web run format:check
+npm.cmd --prefix web run api:check
+npm.cmd --prefix web run build
 ```
 
-The utility-only command overwrites default `.coverage`; rerun the full coverage command to restore a complete report. Open `htmlcov/index.html` and `coverage/index.html` in a browser. Green/red annotations indicate executed/missed statements. Historical summaries are `evidence/acceptance-python-coverage.json` and `evidence/acceptance-javascript-coverage.json`; generated HTML directories are ignored and reproducible.
+`api:check` exports OpenAPI offline under explicit isolated test configuration; it does not connect to a database. Use `api:generate` after intentional API changes, then review generated types. Schema export is also connection-free. Do not modify frozen schemas/migrations to make generated checks pass.
 
-Tests are divided into isolated text utilities, representative debugging regressions, CRUD/validation, schema constraints/transactions, real-session authentication, safe logging, frontend assets and JavaScript UI/transport tests. Python uses pytest parameterization and shared fixtures. Fresh temporary SQLite storage is created per test; foreign keys are enabled. Week 5 tests override authentication intentionally to isolate CRUD; Week 8 tests use real Argon2 passwords, cookie sessions and CSRF. JavaScript uses jsdom and mocked fetch/API transports to test error/empty/loading transitions and task form actions, including failed pagination retry. [FastAPI's TestClient documentation](https://fastapi.tiangolo.com/tutorial/testing/) describes the in-process HTTP testing approach.
+## CI and evidence
 
-Run genuine PostgreSQL checks separately after creating a dedicated `apexium_test` database:
+The Quality checks workflow retains `checks` and `web` jobs. CI's labelled disposable service uses `cykeen_ci_test`; it is not a local or production credential. Application imports use explicit test settings. CI retains backend/frontend tests, API contracts, lint, formatting and build checks. Production Node audits remain gates; development audits report known unresolved findings. No clean audit or remote CI pass is inferred from local checks.
 
-```powershell
-# Generic installation example, not the audited Windows instance on 55432.
-# Replace locally with a separately authorized test URL; never commit credentials.
-$env:TEST_DATABASE_URL = 'postgresql+psycopg://apexium:YOUR_URL_ENCODED_PASSWORD@127.0.0.1:5432/apexium_test'
-.\.venv\Scripts\python.exe -m pytest -m postgres -v -rs
-```
-
-The configured workspace can instead run `.venv\Scripts\python.exe -m scripts.with_test_database -m postgres -v -rs`, loading the URL privately from ignored `.env`. Add `--postgres-all` without the marker filter to run every existing storage fixture in a fresh PostgreSQL schema. Plain pytest retains its original skip behavior if no shell URL is supplied.
-
-Each PostgreSQL test uses a fresh randomly named schema, cleans up that schema and rejects database names not ending in `_test`. A configured but inaccessible server fails. Tests verify persistence, FK/CHECK/UNIQUE/NOT NULL constraints, category RESTRICT, task CASCADE, parameterized JOIN/GROUP BY queries and API CRUD. The all-PostgreSQL run also executed the existing real-session authentication/security tests: registration, login, logout, password hashes, exact password handling, invalid credentials, throttle, expiry/rotation, CSRF/origin, ownership and admin boundaries.
-
-The real-Chrome run uses a separate disposable PostgreSQL schema and owned Uvicorn process. Browser scripts exercise registration/login, task/category actions, refresh persistence, counts/filtering, offline recovery, three viewport widths, keyboard skip/dialog focus, CSRF rejection, owner isolation, admin promotion and logout-cookie replay rejection. Stored expiry is moved into the past only for a test user; no eight-hour wall-clock wait or system-clock change is claimed. Reports and inspected screenshots are in `evidence/acceptance-browser-results.json`, `acceptance-browser-first.json`, `acceptance-dashboard-1280.png` and `acceptance-dashboard-375.png`. No personal browser profile was used.
-
-`python -m scripts.smoke_http` launches a temporary real Uvicorn process, requests frontend assets/OpenAPI and checks anonymous task access returns 401, then stops only its owned server. It performs no database writes and cannot verify PostgreSQL persistence or browser execution. `python -m scripts.api_demo` instead runs a real authenticated CRUD walkthrough against your running, configured application.
-
-To retain your own current command record:
-
-```powershell
-.\.venv\Scripts\python.exe scripts/verify.py my-postgres-check PYTHON -m pytest -m postgres -v -rs
-```
-
-Only run the recorder with commands whose output is safe to retain; it is an intentional local development command runner, not an HTTP endpoint. It records actual current UTC start/end timestamps, executable arguments, output and exit code. Do not pass credentials on command lines. Initial failure records and final success records remain distinguishable. One upstream Starlette/httpx TestClient deprecation warning appears in pytest; it is documented, not suppressed. GitHub CI is prepared but not executed or represented as passing remotely.
-
-## Repository-readiness checks (offline boundary)
-
-Schema export and `--check` compile DDL offline; see [database reference boundary](database.md). They do not validate a live schema or migration execution. Determinism, table/FK/index/guard coverage and relative links can be checked without a database. API type drift can be checked with an in-memory FastAPI instance using explicit settings and a dummy engine; no request or database connection is required. The production application import is not necessary for this audit technique. These checks do not replace PostgreSQL/SQLite migration tests or current test-suite execution.
-
-Project owner representation, lifetime retention, member project creation, access-mode transitions and workload audiences remain approved design awaiting implementation. Do not interpret schema compilation or historical test totals as Phase 4 feature acceptance. Brand/copy provenance, repository LICENSE/NOTICE and CI/dependency supply-chain improvements remain manual-review items.
+Keep raw evidence, session cookies, local paths, databases and build output ignored. Record commands, exclusions and actual outcomes in a dated report. A skipped or excluded test is not a pass. For manual acceptance use fresh test identities in the dedicated development database only under authorization; never use a personal account for automation.

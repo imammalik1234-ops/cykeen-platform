@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security reporting policy
+    url: https://github.com/imammalik1234-ops/cykeen-platform/blob/main/SECURITY.md
+    about: Read the private reporting instructions before sharing vulnerability details.

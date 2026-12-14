@@ -5,18 +5,18 @@ import subprocess
 import uuid
 from pathlib import Path
 
-from dotenv import dotenv_values
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from backend.database import initialize
 from backend.models import User
+from scripts.test_database_safety import require_test_database
 
 root = Path(__file__).resolve().parents[1]
-url = make_url(os.getenv("TEST_DATABASE_URL") or dotenv_values(root / ".env")["TEST_DATABASE_URL"])
-if not url.database or not url.database.endswith("_test"):
-    raise SystemExit("SQL acceptance requires a separate *_test database.")
+try:
+    url = require_test_database()
+except ValueError as error:
+    raise SystemExit(str(error)) from None
 psql = root / ".tools/postgresql/pgsql/bin/psql.exe"
 if not psql.exists():
     raise SystemExit("This local command expects the portable PostgreSQL psql executable.")

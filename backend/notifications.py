@@ -26,6 +26,7 @@ from backend.schemas import (
     PublicUser,
 )
 from backend.security import (
+    ResourceID,
     WorkspaceContext,
     locked_workspace_context,
     workspace_context,
@@ -284,7 +285,7 @@ def read_all(
 
 @router.patch("/notifications/{notification_id}/read", status_code=204)
 def read_notification(
-    notification_id: int,
+    notification_id: ResourceID,
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
 ):
@@ -306,10 +307,10 @@ def read_notification(
 
 @router.get("/tasks/{task_id}/mention-candidates", response_model=list[PublicUser])
 def mention_candidates(
-    task_id: int,
+    task_id: ResourceID,
     q: str = Query("", max_length=254),
     limit: int = Query(25, ge=1, le=100),
-    offset: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0, le=100_000),
     db: Session = Depends(get_db),
     context: WorkspaceContext = Depends(workspace_context),
 ):

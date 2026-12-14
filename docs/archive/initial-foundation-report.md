@@ -1,8 +1,10 @@
-# Cyrava Phase 0 & 1 delivery report
+# Initial foundation delivery report
 
-Historical delivery record. Current product identity: [CYKEEN](cykeen-brand.md).
-This is the historical Phase 0/1 record. See [the current CYKEEN redesign report](cykeen-brand.md)
-and [web/README.md](../web/README.md) for the expanded React task experience and current commands.
+> Historical record; use [current documentation](../README.md) for CYKEEN setup and status. Commands and counts below belong to that milestone.
+
+Historical delivery record. Current product identity: [CYKEEN](../cykeen-brand.md).
+This is the historical Phase 0/1 record. See [the current CYKEEN redesign report](../cykeen-brand.md)
+and [web/README.md](../../web/README.md) for the expanded React task experience and current commands.
 
 Verified on 12 November 2026 (Asia/Singapore).
 
@@ -145,7 +147,7 @@ Node requirement: `^22.22.2 || ^24.15.0 || >=26.0.0`.
 At the repository root, with the existing PostgreSQL environment available:
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload --no-proxy-headers --http h11 --limit-concurrency 64 --timeout-keep-alive 5
 ```
 
 In another terminal:
@@ -157,7 +159,7 @@ npm.cmd run dev
 ```
 
 Open `http://127.0.0.1:5173`; the old frontend remains at
-`http://127.0.0.1:8000`. See [web/README.md](../web/README.md) for database startup,
+`http://127.0.0.1:8000`. See [web/README.md](../../web/README.md) for database startup,
 configuration overrides, type generation, and production gateway requirements.
 
 ## Actual verification

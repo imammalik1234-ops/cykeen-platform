@@ -1,5 +1,7 @@
 # Phase 6A: collaboration and notifications
 
+> Milestone record: verification counts and checkpoint-specific commands below belong to this phase. Current setup uses schema 011; consult [setup](setup.md), [database safety](database.md) and the [verification register](verification.md). No historical command authorizes legacy database operations.
+
 The authenticated shell includes a notification bell and a full centre at
 `/notifications`. Both are scoped to the selected workspace and signed-in user.
 The centre supports all/unread filters, cursor pagination, individual reads and

@@ -30,12 +30,12 @@ In a separate terminal **at the repository root**, start the existing backend:
 ```
 
 The backend needs a separately approved, compatible PostgreSQL schema through
-009, configured in the root `.env`. The normal legacy database remains migration-
+011, configured in the root `.env`. The normal legacy database remains migration-
 blocked; do not run initialization, migration, backfill or seeding against it.
 The frontend never initializes or migrates databases. Browser tests instead
 create disposable SQLite storage using `scripts/e2e_backend.py`.
 
-Open **http://127.0.0.1:5173** for CYKEEN and **http://127.0.0.1:8000** for Task Studio.
+Open **http://127.0.0.1:5173** for CYKEEN and **http://127.0.0.1:8000** for the retained vanilla client.
 Use the same hostname, `127.0.0.1`, for both. Vite intentionally binds loopback and
 defaults to port 5173. Do not open the new app at `localhost:5173` or expose this
 development server publicly.
@@ -55,7 +55,7 @@ Origin. All backend CSRF, session, authorization, and content-type checks remain
 active. Cookies are not rewritten or made readable by JavaScript. This permits
 the unchanged vanilla frontend to keep using its original Origin.
 
-The previous `CYRAVA_*` environment names remain accepted as fallback aliases; `CYKEEN_*` values take precedence. Optional overrides are in `.env.example`. Copy it to `web/.env.local` if needed.
+Historical environment aliases remain accepted for compatibility; documented `CYKEEN_*` values take precedence. Optional overrides are in `.env.example`. Copy it to `web/.env.local` if needed.
 `CYKEEN_BACKEND_ORIGIN` must match the backend's existing `APP_ORIGIN`; it is not a
 new allowed-origin setting. Never place secrets in `VITE_` variables: those values
 are public build inputs. Vite also loads local environment values for development

@@ -42,7 +42,7 @@ export function AccountMenu() {
             <DropdownMenu.Separator />
             <DropdownMenu.Item asChild>
               <a href={config.legacyUrl}>
-                <ArrowUpRight size={16} /> Open Task Studio
+                <ArrowUpRight size={16} /> Open legacy client
               </a>
             </DropdownMenu.Item>
             <DropdownMenu.Item disabled={busy} onSelect={() => void signOut()}>

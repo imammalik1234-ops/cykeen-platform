@@ -1,5 +1,7 @@
 # Workspace API contract
 
+Current through schema 011; workspace membership remains the outer tenant boundary. Registration creates an account without a workspace. See [current setup](setup.md) and [API contracts](api.md) for project, notification and AI extensions.
+
 Authenticated requests to task, category, comment, activity, analytics, team, and
 workspace-admin user-list endpoints use `X-Workspace-ID: <positive integer>` to
 select a workspace. The server validates that the session user has an active

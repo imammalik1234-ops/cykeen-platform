@@ -1,5 +1,7 @@
 # API contracts and requests
 
+Current contract through schema 011. React uses the local Vite proxy; FastAPI serves APIs and the retained vanilla client. Use generated OpenAPI as the machine-readable contract.
+
 ## Notifications and mentions (Phase 6A)
 
 These endpoints use the selected workspace and current user. Read mutations require
@@ -98,7 +100,7 @@ Task listing includes owned **or assigned** workspace-level tasks plus all tasks
 
 Status meanings: 400 unknown category/assignee or invalid host; 401 absent/invalid/expired session or credentials; 403 inaccessible task, administrator restriction, missing/bad CSRF or origin; 404 missing task; 409 duplicate email/category or relational conflict; 415 wrong content type; 422 request validation; 429 auth throttle; 503 database unavailable. No request bodies, passwords or database details are returned with validation/service errors. An inaccessible existing task returns 403 (and thus reveals existence); this is a documented educational tradeoff.
 
-The examples below write data and are only for a separately authorized compatible learning/test environment, never implicit permission to change the normal legacy database. The interactive walkthrough is a legacy helper; do not assume it handles multi-workspace selection:
+The examples below write data and are only for a separately authorized dedicated development/test environment, never implicit permission to change the normal legacy database. The interactive walkthrough is a legacy helper; do not assume it handles multi-workspace selection:
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.api_demo

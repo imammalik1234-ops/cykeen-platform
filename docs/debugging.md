@@ -1,6 +1,6 @@
 # Representative debugging exercise and bug reports
 
-No original broken Apexium application was supplied. All four `.py.txt` fixtures in `exercises/week04/broken` are explicitly representative examples created here. They are text so intentional syntax errors cannot break application imports or Ruff. Corrected counterparts are in `exercises/week04/fixed.py`; `tests/test_debugging.py` executes the fixtures and verifies each correction.
+No original broken application was supplied for the historical debugging exercise. All four `.py.txt` fixtures in `exercises/week04/broken` are explicitly representative examples created here. They are text so intentional syntax errors cannot break application imports or Ruff. Corrected counterparts are in `exercises/week04/fixed.py`; `tests/test_debugging.py` executes the fixtures and verifies each correction.
 
 | ID | Problem / reproduction | Expected / actual | Root cause | Fix and verification |
 |---|---|---|---|---|

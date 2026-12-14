@@ -19,6 +19,8 @@ def main():
         arguments.remove("--postgres")
     for key in ("TEST_DATABASE_URL", "TEST_USE_POSTGRES"):
         os.environ.pop(key, None)
+    os.environ["DATABASE_URL"] = "sqlite://"
+    os.environ["ENVIRONMENT"] = "test"
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
     plugins = []
     if postgres:

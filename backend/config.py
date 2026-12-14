@@ -6,12 +6,17 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
-    database_url: str = "postgresql+psycopg://localhost/apexium"
+    database_url: str = Field(default="", repr=False)
     app_origin: str = "http://127.0.0.1:8000"
     environment: str = "development"
     secure_cookies: bool = False
     session_hours: int = Field(default=8, ge=1, le=168)
     allowed_hosts: str = "127.0.0.1,localhost,testserver"
+    api_body_limit_bytes: int = Field(default=524_288, ge=32_768, le=2_097_152)
+    api_body_timeout_seconds: float = Field(default=10, ge=1, le=60)
+    api_requests_per_minute: int = Field(default=300, ge=1, le=6000)
+    api_mutations_per_minute: int = Field(default=60, ge=1, le=1200)
+    auth_max_concurrent: int = Field(default=2, ge=1, le=8)
     openai_api_key: SecretStr = SecretStr("")
     cykeen_ai_model: str = Field(default="", max_length=120)
     cykeen_ai_enabled: bool = False
@@ -27,6 +32,11 @@ class Settings(BaseSettings):
     def validate_production(self):
         if self.environment not in {"development", "test", "production"}:
             raise ValueError("unknown environment")
+        if not self.database_url.strip():
+            if self.environment == "test":
+                self.database_url = "sqlite://"
+            else:
+                raise ValueError("DATABASE_URL is required; configure a dedicated CYKEEN database")
         if self.environment == "production" and (
             not self.secure_cookies or not self.app_origin.startswith("https://")
         ):
