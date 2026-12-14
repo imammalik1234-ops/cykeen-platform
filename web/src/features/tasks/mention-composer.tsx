@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { api, type PublicUser } from '@/lib/api/client';
 import { useWorkspace } from '@/features/workspaces/workspace-context';
@@ -27,9 +27,17 @@ export function MentionComposer({
 }) {
   const { workspace } = useWorkspace();
   const input = useRef<HTMLTextAreaElement>(null);
+  const pendingCaret = useRef<number | null>(null);
   const [trigger, setTrigger] = useState<{ start: number; end: number; term: string } | null>(null);
   const [search, setSearch] = useState('');
   const [index, setIndex] = useState(0);
+  useLayoutEffect(() => {
+    const caret = pendingCaret.current;
+    if (caret === null) return;
+    pendingCaret.current = null;
+    input.current?.focus();
+    input.current?.setSelectionRange(caret, caret);
+  }, [body]);
   useEffect(() => {
     const timer = window.setTimeout(() => setSearch(trigger?.term || ''), 180);
     return () => window.clearTimeout(timer);
@@ -61,13 +69,10 @@ export function MentionComposer({
     const next = body.slice(0, trigger.start) + token + body.slice(trigger.end);
     if (next.length > 2000) return;
     const caret = trigger.start + token.length;
+    pendingCaret.current = caret;
     setBody(next);
     if (!selected.some((u) => u.id === user.id)) setSelected([...selected, user]);
     setTrigger(null);
-    requestAnimationFrame(() => {
-      input.current?.focus();
-      input.current?.setSelectionRange(caret, caret);
-    });
   }
   function keyboard(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (!trigger) return;

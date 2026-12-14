@@ -289,6 +289,20 @@ describe('validated comment mentions', () => {
     );
     expect(screen.getByLabelText('Add a comment')).toHaveValue(' @member@example.test.extra');
   });
+  it('preserves the caret when typing continues before the next animation frame', async () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+      frames.push(callback),
+    );
+    mount(<TaskDiscussion id={10} />);
+    const input = screen.getByLabelText('Add a comment');
+    await userEvent.type(input, '@');
+    await userEvent.click(await screen.findByRole('option', { name: 'member@example.test' }));
+    await userEvent.type(input, 'ab');
+    frames.splice(0).forEach((callback) => callback(0));
+    await userEvent.keyboard('cd');
+    expect(input).toHaveValue('@member@example.test abcd');
+  });
   it('drops selected references when editing a token into a different address', async () => {
     mount(<TaskDiscussion id={10} />);
     const input = screen.getByLabelText('Add a comment');

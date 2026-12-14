@@ -202,9 +202,9 @@ Chrome coverage is one browser, not Firefox/WebKit or WCAG conformance. Syntheti
 
 The next authorized planning gate is the Phase 1 PRD and acceptance scope, after the owner reviews this report and the stabilization branch. There is no evidence-based completion percentage or release date until that scope and the remaining release blockers are resolved. **Do not merge, deploy or begin Phase 1 from this report.**
 
-## 13. Finalisation and closure (14 December 2026)
+## 13. Finalisation and closure (14–15 December 2026)
 
-**Finalisation complete: fresh local checks pass and all three jobs in the [corrected CI run](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/49305135906) passed on source checkpoint `28a391e575d018bce965fc6982cbb99cd96a511f`. Recommend Phase 0.5 for owner closure review.**
+**Recommend Phase 0.5 for owner closure review once all three CI jobs pass on the final checkpoint.** The [corrected CI run](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/49305135906) passed on source checkpoint `28a391e575d018bce965fc6982cbb99cd96a511f`. A subsequent run exposed a mention-editor timing defect, described below. The final handoff records the final checkpoint, its actual CI result and matching remote backup; a prior green run is not substituted for that gate.
 
 ### Reconciliation
 
@@ -215,6 +215,7 @@ Fetched `origin` without changing the working tree. Both stabilization heads sta
 - The earlier [successful baseline CI run](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/49294774166) actually ran **339 backend cases with 92 skips**, and its two jobs did not run Chrome. Its success was not complete PostgreSQL/browser acceptance. The new supplemental `acceptance` job runs the existing complete PostgreSQL suite and Chrome scenarios, retaining the original SQLite/coverage and web jobs.
 - Enabling that coverage exposed a real Linux fixture startup defect. Debian's PostgreSQL attempted a Unix-socket lock under `/var/run/postgresql`, which the unprivileged CI runner cannot write. The [first acceptance run](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/49303931107) correctly failed with **431 propagated setup errors**, all from that shared startup failure; Chrome was consequently not run. The fixture now disables Unix sockets and uses its existing random loopback TCP port. No host permission change or database privilege expansion is needed.
 - Acceptance gates reject unexpected backend skips, empty reports and skipped/flaky/failed browser results. Ten positive/negative checks verified the gate logic against saved passing reports and deliberately invalid reports. No existing test, assertion, retry policy or test timeout was weakened. Synthetic diagnostics are retained as seven-day CI artifacts rather than committed files.
+- The [documentation-checkpoint CI run](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/49307223094) passed backend and browser acceptance (**430 passed / 1 justified skip**, **14 Chrome passed**) but failed React with **112 passed / 1 failed**. The complete-token removal test exposed a delayed `requestAnimationFrame` moving the mention editor's caret after subsequent typing. A deterministic regression reproduced reordered text (`cdab` instead of `abcd`) on the old implementation. Restoring the caret in a layout effect after the controlled textarea update removes that delayed callback. The new regression and all existing mention assertions are retained; this is a correction to existing input behavior.
 
 Authentication/session and tenant-boundary findings were reviewed against the existing implementations and regressions. Password hashing, token hashing/rotation/expiry/logout, secure cookie settings, membership-derived authority, cross-workspace IDs, CSRF, required Origin, ingress framing and forwarding-header enforcement remain covered. No additional application security defect was demonstrated in this scoped review; application authentication and authorisation code was not rewritten.
 
@@ -224,9 +225,10 @@ Authentication/session and tenant-boundary findings were reviewed against the ex
 |---|---|
 | Local PostgreSQL auth, workspace API, registration and real HTTP security modules | **40 passed, 0 skipped/failures/errors**, pytest 175.81 seconds |
 | Local owned PostgreSQL startup and metadata/registration regressions after the socket correction | **2 passed, 0 skipped/failures/errors**, pytest 7.91 seconds |
-| React unit/integration suite | **113 passed**, seven files; no failures/skips |
+| React unit/integration suite after the mention correction | **114 passed**, seven files; no failures/skips, exit 0 in 98.30 seconds |
+| Mention regression and notification integration module | Old implementation fails the deterministic caret regression; corrected module **20 passed**, including all existing cases |
 | Legacy JavaScript | **59 passed**, five suites; no failures/skips |
-| Local standard Chrome | **14 passed**, no skipped/flaky cases or suite errors, exit 0 in 238.80 seconds; both servers terminated normally |
+| Local standard Chrome after the mention correction | **14 passed**, no skipped/flaky cases or suite errors, exit 0 in 424.04 seconds; both servers terminated normally |
 | Type checking and production build | **Passed**, exit 0 |
 | Root/web ESLint, web Prettier, Ruff lint/format | **Passed**, exit 0 |
 | Generated API and offline schema checks | **Passed**, exit 0 |
@@ -235,16 +237,20 @@ Authentication/session and tenant-boundary findings were reviewed against the ex
 | Retained CI SQLite/coverage job | **339 passed, 92 scoped skips**, pytest 229.79 seconds; PostgreSQL-oriented cases are exercised by the complete acceptance job |
 | CI clean npm installs / production audits | Both trees installed successfully; both production audits report **0 findings**; full development findings remain **19 root / 7 web** |
 
-The focused suites and CI jobs overlap; counts are not additive. The earlier full Windows result remains recorded in section 6 and was not rerun unnecessarily. Final local cleanup found zero owned browser listeners and zero PostgreSQL processes. Existing upstream deprecation/annotation warnings remain visible. The successful acceptance [artifact](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/49305135906/artifacts/16760782571) contains JUnit, browser JSON and synthetic diagnostics, retained until 21 December 2026.
+The focused suites and CI jobs overlap; counts are not additive. An intermediate local React run alongside build/lint/format work had **112 passed / 2 calendar timeouts** at the existing five-second limit. Running the unchanged complete suite alone passed all 114 cases; no test timeout, retry, assertion or calendar code was changed. A formatting check also caught the new regression's line wrapping; the explicit file was formatted and the full check passed. These failed intermediate runs remain in the ignored evidence.
+
+The earlier full Windows PostgreSQL result remains recorded in section 6 and was not rerun unnecessarily. Final local cleanup found zero owned browser listeners and zero PostgreSQL processes. Preservation checks found **280 inventoried paths byte-identical** outside approved changes, including `.env` and the frozen contracts. Existing upstream deprecation/annotation warnings remain visible. The successful acceptance [artifact](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/49305135906/artifacts/16760782571) contains JUnit, browser JSON and synthetic diagnostics, retained until 21 December 2026.
 
 ### Files and checkpoints
 
-Only four files change during finalisation:
+Six files change during finalisation:
 
 | File | Finalisation change |
 |---|---|
 | `.github/workflows/quality.yml` | Supplemental complete PostgreSQL/Chrome acceptance job, strict report gates and retained diagnostics |
 | `tests/test_project_foundation.py` | Disable Unix sockets for the owned TCP-only test server |
+| `web/src/features/tasks/mention-composer.tsx` | Restore the caret during the DOM commit before subsequent user input |
+| `web/src/features/notifications/notifications.test.tsx` | Reproduce continued typing before a delayed animation frame and assert intact text |
 | `docs/testing.md` | Explain the unprivileged Linux fixture and CI acceptance procedure |
 | This report | Reconciliation, actual missing/skipped coverage, failure diagnosis and closure evidence |
 
@@ -252,8 +258,9 @@ Only four files change during finalisation:
 |---|---|---|
 | New CI acceptance coverage | `e52c7acf717a84d6cc6d8a14c40901790fe6afda` | Pushed; local/remote SHA matched; initial Linux failure recorded above |
 | Linux fixture correction | `28a391e575d018bce965fc6982cbb99cd96a511f` | Pushed; local/remote SHA matched |
-| Finalisation documentation | SHA supplied in final handoff | Verify after push |
+| Finalisation documentation | `ed1ab46a3ca7a398a909b5f497a33b75710ab3b7` | Pushed; local/remote SHA matched; React failure recorded above |
+| Mention timing correction and updated evidence | SHA supplied in final handoff | Verify after push and require all three CI jobs |
 
 No dependency manifest or lockfile changed. Node installations remain locked and are checked through `npm ci`; the previously remediated cross-spawn resolution remains 7.1.2 in both trees. Python version ranges still lack a production deployment lock, as already tracked in Phase 0; no new package manager or speculative dependency upgrade was introduced. Remaining development advisories and the public-release risks in section 11 remain open. `.env`, models, contracts, schema exports, migrations and pre-existing owner work are preserved.
 
-**Phase 0.5 is ready for closure, subject to owner review.** Recovered work is reconciled, the newly exposed Linux fixture defect is fixed, and complete PostgreSQL/Chrome acceptance is now an enforced, passing CI job. No unresolved Phase 0.5 acceptance failure remains. The public-release blockers in section 11 remain outside this baseline closure. Final handoff supplies the documentation SHA, matching remote confirmation, latest CI status and any remaining uncommitted work. Owner review remains required before merging. No Phase 1 work, product feature, redesign or deployment is included.
+**Phase 0.5 closure requires owner review and a green final-checkpoint CI run.** Recovered work is reconciled, the Linux fixture and mention timing defects are addressed, and complete PostgreSQL/Chrome acceptance is now enforced in CI. The public-release blockers in section 11 remain outside this baseline closure. Final handoff supplies the final SHA, matching remote confirmation, latest CI status and any remaining uncommitted work. Owner review remains required before merging. No Phase 1 work, product feature, redesign or deployment is included.
