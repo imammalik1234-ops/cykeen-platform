@@ -25,6 +25,12 @@ export default defineConfig({
     {
       command: `"${python}" -B scripts/e2e_backend.py`,
       url: 'http://127.0.0.1:18000',
+      env: {
+        ENVIRONMENT: 'test',
+        DATABASE_URL: 'sqlite://',
+        OPENAI_API_KEY: '',
+        CYKEEN_AI_ENABLED: 'false',
+      },
       reuseExistingServer: false,
       timeout: 30_000,
     },

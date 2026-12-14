@@ -85,7 +85,11 @@ test('calendar schedules real tasks, preserves filters across views and works on
   await page.locator('.view-tabs').getByRole('link', { name: 'Board' }).click();
   await expect(page.getByLabel('Filter priority')).toHaveValue('high');
   await expect(page.getByLabel('Filter project')).toHaveValue('workspace');
-  await expect(launch).toBeVisible();
+  await expect(
+    page.getByRole('button').filter({
+      has: page.getByRole('heading', { name: 'Calendar acceptance launch', exact: true }),
+    }),
+  ).toBeVisible();
   await page.locator('.view-tabs').getByRole('link', { name: 'List', exact: true }).click();
   await expect(launch).toBeVisible();
   await page.getByLabel('Due from').fill('2028-03-01');

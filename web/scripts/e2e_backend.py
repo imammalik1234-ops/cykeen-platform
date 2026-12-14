@@ -81,6 +81,7 @@ def main():
                         )
                     )
         settings = Settings(
+            _env_file=None,
             environment="test",
             database_url="sqlite://",
             app_origin="http://127.0.0.1:18000",
