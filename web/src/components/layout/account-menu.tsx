@@ -7,9 +7,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
-import { ArrowUpRight, ChevronDown, LogOut, ShieldCheck } from 'lucide-react';
+import { ChevronDown, LogOut } from 'lucide-react';
 import { useAuth } from '@/features/auth/auth-context';
-import { config } from '@/lib/config';
 import { initials } from '@/features/tasks/task-meta';
 import { Button } from '@/components/ui/button';
 
@@ -40,17 +39,8 @@ export function AccountMenu() {
           <DropdownMenuLabel className="menu-identity">
             <span className="eyebrow">SIGNED IN AS</span>
             <strong>{session?.user.email}</strong>
-            <small>
-              <ShieldCheck size={13} />
-              {session?.user.role === 'admin' ? 'Administrator' : 'Member'}
-            </small>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <a href={config.legacyUrl}>
-              <ArrowUpRight size={16} /> Open legacy client
-            </a>
-          </DropdownMenuItem>
           <DropdownMenuItem disabled={busy} onSelect={() => void signOut()}>
             <LogOut size={16} />
             {busy ? 'Signing out…' : 'Sign out'}

@@ -30,6 +30,8 @@
   --destructive-surface: #fff1f2;
   --info-surface: #eaf0ff;
   --overlay: #101b3570;
+  /* Readable secondary navigation text on the navy shell surface. */
+  --shell-muted: #c6d1e6;
 
   --font-family-sans: 'Inter', 'Segoe UI', Arial, sans-serif;
   --font-family-mono: ui-monospace, Consolas, monospace;

@@ -131,12 +131,12 @@ test('two workspaces isolate records, settings state and revoked member recovery
     ).toBe(201);
     await invitee.reload();
     await expect(invitee.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
-    await invitee.getByRole('link', { name: 'My tasks', exact: true }).click();
+    await invitee.getByRole('link', { name: 'Tasks', exact: true }).click();
     await expect(invitee.getByText('Member handoff task')).toBeVisible();
 
     await page.reload();
     await page.getByRole('combobox', { name: 'Workspace' }).selectOption(String(alpha));
-    await page.getByRole('link', { name: 'My tasks', exact: true }).click();
+    await page.getByRole('link', { name: 'Tasks', exact: true }).click();
     await expect(page.getByText('Alpha-only task')).toBeVisible();
     await expect(page.getByText('Beta-only task')).toHaveCount(0);
     await page.getByRole('combobox', { name: 'Workspace' }).selectOption(String(beta));

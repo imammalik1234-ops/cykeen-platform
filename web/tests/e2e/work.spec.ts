@@ -47,7 +47,7 @@ test('real task CRUD, filters, comments, keyboard dialogs, and mobile board', as
     fullPage: true,
     animations: 'disabled',
   });
-  await page.getByRole('link', { name: 'My tasks', exact: true }).click();
+  await page.getByRole('link', { name: 'Tasks', exact: true }).click();
   await expect(page.getByRole('heading', { name: /A little focus/ })).toBeVisible();
   await page.getByRole('button', { name: 'New task', exact: true }).click();
   const dialog = page.getByRole('dialog');
