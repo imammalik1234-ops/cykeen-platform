@@ -105,7 +105,7 @@ The preservation audit checked **311 initial paths: 296 remain byte-identical**,
 | Workspace/project context | `1efac1e79cdcf1a3066e41b58085d59839eef1c7` | Pushed; local/remote SHA matched |
 | Responsive shell and accessibility | `af244d1e8968a98f0b331657fcf8016bb3af8c73` | Pushed; local/remote SHA matched |
 | Browser locator correction and initial verification report | `e56d96914a40f8e4fbf896a44b04f0341c472b71` | Pushed; local/remote SHA matched; CI identified fixture budget contention |
-| Independent browser fixture accounts and closure evidence | Final handoff records the resulting commit | Require matching remote SHA and all three final-head CI jobs |
+| Independent browser fixture accounts and closure evidence | `f674245d10ca6c022db80f22d92c7ff1f40db332` | Pushed; local/remote SHA matched; final CI acceptance pending at shutdown |
 
 ## Final verification and closure gate
 
@@ -143,3 +143,15 @@ Final branch: `design/phase-2-batch-2`. `main` remains `7613048a96af271837f5fe19
 The unchanged three-job workflow retains complete owned PostgreSQL acceptance and strict skip validation, SQLite/backend coverage, legacy JavaScript tests, clean installs/audits, all web checks, complete application Chrome and all eight design cases. Earlier superseded runs may be cancelled by the existing branch concurrency policy; they are not substituted for final-head success. The final handoff must confirm `checks`, `web` and `acceptance` all succeed on the exact backed-up commit before closure is recommended. CI regenerates screenshots and retains the acceptance artifact for seven days; ignored local screenshots/logs remain available after artifact expiry.
 
 **Recommend Batch 2 for owner closure once that final-head gate is satisfied.** No other Batch 2 implementation blocker remains from the scoped checks. Preserve the release risks above. Stop here: no merge into `main`, public deployment, Batch 3 or Phase 3.
+
+## Owner-requested shutdown recovery checkpoint
+
+Development stopped on 15 December 2026 at the owner's request. Inspection at **01:20:59 UTC** found branch `design/phase-2-batch-2` clean at source checkpoint **`f674245d10ca6c022db80f22d92c7ff1f40db332`**, already pushed with matching remote SHA. No uncommitted application work remained. This documentation-only checkpoint records the stop; its exact commit is available through the branch head, Git history and final backup confirmation. No credentials, environment files or temporary evidence are included.
+
+**Completed:** responsive application shell, workspace actions, permission-aware project navigation, accessible mobile drawer, synthetic browser fixture isolation and the regression coverage described above. Local verification passed: **129 React tests, 22 application Chrome cases, eight design Chrome cases and four rate-budget security cases**, plus type checking, production build, lint, formatting and API-contract checks. The changed-file inventory above covers all 28 batch files; this shutdown checkpoint changes only this report.
+
+**Verification still open:** [source-checkpoint CI run 49436224196](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/49436224196) had successful `web` and `checks` jobs at inspection. The `acceptance` job had passed the complete isolated PostgreSQL suite and strict skip gate, and was running the complete Chrome suite; its browser/design gates and artifact were not yet verified. The successful `checks` job recorded **339 backend tests passed / 92 existing scoped skips**, and **59 legacy JavaScript tests**. Do not interpret the pending acceptance result as success or closure. Pushing this documentation checkpoint starts another normal CI run and may cancel the earlier run under the existing concurrency policy; no CI gate is bypassed.
+
+**Exact continuation point:** inspect the working tree and branch, fetch without altering local work, and verify the published `design/phase-2-batch-2` shutdown checkpoint before proceeding. Inspect all three CI jobs (`web`, `checks`, `acceptance`) for that exact final branch-head SHA, including the complete PostgreSQL result, strict skip validation, all 22 application Chrome cases, all eight design cases and retained diagnostics. Record the final results and artifact link; investigate actual failures if present. Do not cherry-pick or repeat the five completed implementation checkpoints. No further Batch 2 feature work is planned. Owner review and a verified final-head CI gate remain necessary before recommending closure; all inherited release risks remain open.
+
+`main` remains at `7613048a96af271837f5fe1959073b88cf0183be`. No merge, deployment or subsequent batch is authorized by this shutdown request. Local screenshots, logs and the machine-readable handoff remain under ignored `evidence/cykeen2-phase2-batch2/`; they are not part of the GitHub backup. The implementation, tests and this recovery report are tracked in the development branch.
