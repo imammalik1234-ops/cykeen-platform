@@ -34,7 +34,23 @@ def main():
         with Session(engine) as session, session.begin():
             admin = None
             fixtures = []
-            for name, role in (("admin", "admin"), ("member", "user"), ("outsider", "user")):
+            accounts = [("admin", "admin"), ("member", "user"), ("outsider", "user")]
+            # Independent shell scenarios retain real per-user API admission.
+            # A fast CI worker must not share the original scenarios' request budget.
+            accounts.extend(
+                (f"shell-{scenario}", "user")
+                for scenario in (
+                    "desktop",
+                    "workspace",
+                    "320",
+                    "375",
+                    "768",
+                    "1024",
+                    "1440",
+                    "member",
+                )
+            )
+            for name, role in accounts:
                 user = User(
                     email=f"{name}@cykeen.example.test",
                     password_hash=PASSWORD_HASHER.hash("Isolated-browser-password-123"),

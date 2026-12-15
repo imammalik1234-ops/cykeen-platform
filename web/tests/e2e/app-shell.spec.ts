@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-async function signIn(page: Page, email = 'admin@cykeen.example.test') {
+async function signIn(page: Page, email = 'shell-desktop@cykeen.example.test') {
   await page.goto('/login');
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill('Isolated-browser-password-123');
@@ -125,7 +125,7 @@ test('workspace actions create another space and project context clears on switc
   page,
 }, info) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await signIn(page);
+  await signIn(page, 'shell-workspace@cykeen.example.test');
   await page.getByRole('button', { name: 'Workspace actions' }).click();
   await expect(page.getByRole('menuitem', { name: 'Accept an invitation' })).toHaveAttribute(
     'href',
@@ -217,7 +217,7 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.setViewportSize({ width, height: 900 });
-    await signIn(page);
+    await signIn(page, `shell-${width}@cykeen.example.test`);
     await expect(page.getByRole('button', { name: 'Open navigation' })).toBeVisible({
       visible: width < 1024,
     });
@@ -258,7 +258,7 @@ test('member drawer traps focus, blocks the background, dismisses reliably and r
 }, info) => {
   await page.setViewportSize({ width: 375, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await signIn(page, 'member@cykeen.example.test');
+  await signIn(page, 'shell-member@cykeen.example.test');
   await page.getByRole('button', { name: 'Workspace actions' }).click();
   await expect(page.getByRole('menuitem', { name: 'Manage workspace' })).toHaveCount(0);
   await page.getByRole('menuitem', { name: 'Membership & settings' }).click();

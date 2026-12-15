@@ -64,7 +64,7 @@ The actual application captures below are ignored local review artifacts, regene
 
 | Review | Local capture |
 | --- | --- |
-| Desktop overview and expanded sidebar | [Overview](../evidence/cykeen2-phase2-batch2/responsive-milestone/overview-desktop.png), [sidebar](../evidence/cykeen2-phase2-batch2/responsive-milestone/sidebar-expanded.png) |
+| Desktop overview and expanded sidebar | [Populated admin overview](../evidence/cykeen2-phase2-batch2/responsive-milestone/overview-populated-desktop.png), [member empty overview](../evidence/cykeen2-phase2-batch2/responsive-milestone/overview-desktop.png), [sidebar](../evidence/cykeen2-phase2-batch2/responsive-milestone/sidebar-expanded.png) |
 | Project context | [Desktop](../evidence/cykeen2-phase2-batch2/responsive-milestone/project-navigation.png), [375px sections](../evidence/cykeen2-phase2-batch2/responsive-milestone/project-mobile-375.png) |
 | Workspace operations and account | [Workspace menu](../evidence/cykeen2-phase2-batch2/responsive-milestone/workspace-switcher.png), [account menu](../evidence/cykeen2-phase2-batch2/responsive-milestone/account-menu.png) |
 | Dedicated Intelligence | [Desktop](../evidence/cykeen2-phase2-batch2/responsive-milestone/intelligence-desktop.png), [320px](../evidence/cykeen2-phase2-batch2/responsive-milestone/intelligence-320.png) |
@@ -80,7 +80,7 @@ Responsive milestone regression checks: complete React suite **129 passed across
 
 ## Changed-file inventory
 
-**27 frontend/documentation files relative to the approved Batch 1 baseline: 14 existing files and 13 additions.**
+**28 frontend/test-harness/documentation files relative to the approved Batch 1 baseline: 15 existing files and 13 additions.**
 
 | Prefix | Files |
 | --- | --- |
@@ -91,10 +91,11 @@ Responsive milestone regression checks: complete React suite **129 passed across
 | `web/src/features/projects/` | `project-detail-page.tsx`, `project-navigation.tsx`, `project-sections.ts`, `projects.test.tsx` |
 | `web/src/styles/` | `shell.css`, `tokens.css`, `globals.css`, `design-system.css`, `cykeen.css`, `projects.css` |
 | `web/tests/e2e/` | `app-shell.spec.ts`, `projects.spec.ts`, `work.spec.ts`, `workspace-security.spec.ts` |
+| `web/scripts/` | `e2e_backend.py` independent synthetic shell accounts |
 
 Backend, database models/migrations, authentication/authorization policies, generated contracts, lockfiles, dependencies, SVG assets and CI workflow are unchanged. Existing CI gates automatically include the new shell cases through the complete application suite. The design showcase and its strict eight-case gate remain intact.
 
-The preservation audit checked **311 initial paths: 297 remain byte-identical**, and 14 changed existing paths match the inventory above. `.env`, all backend/frozen contracts and both Node lockfiles are unchanged. No unexpected modification was found. The 13 additions contain frontend code, regression tests and this report; raw evidence is ignored.
+The preservation audit checked **311 initial paths: 296 remain byte-identical**, and 15 changed existing paths match the inventory above. `.env`, all backend/frozen contracts and both Node lockfiles are unchanged. No unexpected modification was found. The 13 additions contain frontend code, regression tests and this report; raw evidence is ignored.
 
 ## Recovery checkpoints
 
@@ -103,7 +104,8 @@ The preservation audit checked **311 initial paths: 297 remain byte-identical**,
 | Shell architecture and desktop navigation | `2a9595d0bbe78983970625324fca853dd1ba2928` | Pushed; local/remote SHA matched |
 | Workspace/project context | `1efac1e79cdcf1a3066e41b58085d59839eef1c7` | Pushed; local/remote SHA matched |
 | Responsive shell and accessibility | `af244d1e8968a98f0b331657fcf8016bb3af8c73` | Pushed; local/remote SHA matched |
-| Final verification/documentation | Final handoff records the resulting commit | Require matching remote SHA and all three final-head CI jobs |
+| Browser locator correction and initial verification report | `e56d96914a40f8e4fbf896a44b04f0341c472b71` | Pushed; local/remote SHA matched; CI identified fixture budget contention |
+| Independent browser fixture accounts and closure evidence | Final handoff records the resulting commit | Require matching remote SHA and all three final-head CI jobs |
 
 ## Final verification and closure gate
 
@@ -111,21 +113,28 @@ Complete local application Chrome ran all **22 cases**: **21 passed, one failed,
 
 Actual rendered shell measurements: inactive navigation **11.11:1**, selected navigation **5.17:1**, workspace selector **17.07:1**. Keyboard focus is an opaque white **3px** outline with **3px** offset against navy; state selection includes text, a shape marker and `aria-current`. The final browser JSON attachment retains the raw color/focus measurements. These three shell text pairs supplement, rather than replace, the Batch 1 design-system measurements.
 
+The first [closure-checkpoint CI run](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/49433639644) passed `web` and `checks`, including 129 React cases, 339 backend cases / 92 scoped skips and 59 legacy JavaScript cases. Complete PostgreSQL also passed **430 / one justified SQLite-catalog skip** in 184.80s. Chrome ran all 22 with **18 passed / four failed**; the design step correctly did not run after that failure. Its retained snapshots show “Workspaces could not be loaded — API request limit reached,” rather than a slow successful overview. All four traces confirm `GET /api/workspaces` returned 429. The faster Linux worker exhausted the shared admin user's unchanged **300-request rolling-minute budget** during the new viewport matrix, affecting subsequent original scenarios.
+
+The disposable browser fixture now creates a distinct ordinary-member account for each of the eight new shell scenarios, retaining the synthetic demo workspace and the original admin/member/outsider fixtures. Each scenario has its own real per-user budget and existing resource visibility. New members see their permitted empty overview; the populated admin capture comes from the retained original work scenario. This fixes cross-scenario admission contention without increasing or resetting rate limits, introducing delays, changing production configuration, altering authentication, or weakening any assertion. Existing rate-budget security regressions remain in the complete backend gate. The complete local and final-head CI acceptance results after this correction are recorded in the handoff.
+
+After fixture isolation, the complete local application Chrome suite passed **all 22 together**, zero failed/skipped/flaky or suite errors (292.50s recorder). Refreshed the 18 shell captures with the final fixture accounts. Existing read-budget and user-scoped mutation-budget regressions passed **all four parameterized cases** (14.36s pytest; 29.60s recorder), retaining the existing upstream Starlette warning. The changed browser file passes ESLint/Prettier; the fixture script passes Ruff lint/format. Application code is unchanged by this correction. Cleanup again confirmed zero listeners on owned browser ports.
+
 All inherited [PRD risks and release gates](cykeen-2-prd-v1.md#inherited-risks-and-release-gates) remain in force. This batch improves workspace discovery, truthful task labels, header context and shell reflow; it does not close the complete personal-work, account lifecycle, concurrency, aggregate/reporting, dependency/Python reproducibility, capacity, real-provider quality/cost, asset/legal, repository protection, staging/HTTPS, backup/restore, observability or broader accessibility gates. No public-release readiness is implied.
 
 | Final local check | Exact result |
 | --- | --- |
 | Complete React unit/integration | **129 passed**, ten files, zero failures/skips; 66.79s recorder |
-| Complete application Chrome | All **22 ran**: 21 passed / one locator collision / zero skipped or flaky / zero suite errors; 305.86s |
+| Complete application Chrome after fixture isolation | **22 passed**, zero failures/skips/flaky/errors; 292.50s |
 | Corrected project scenario and final shell measurements | **2 passed**, zero failures/skips/flaky/errors; 45.77s; no product-code change after the full run |
 | Design-system Chrome | **8 passed**, zero failures/skips/flaky/errors; 24.79s |
+| Existing rate-budget security regressions | **4 passed**, zero failures/skips; 14.36s pytest / 29.60s recorder |
 | TypeScript and production build | **Passed**, 30.56s; showcase excluded from 30 production assets |
 | Complete web ESLint | **Passed**, zero warnings, 15.75s; final changed browser files checked again |
 | Complete web Prettier | **Passed**, 8.70s; final changed browser files explicitly rechecked |
 | Generated API contract | **Passed**, 11.38s; no contract change |
-| Preservation / cleanup | 297 initial paths byte-identical, 14 reviewed modifications, no unexpected change; zero listeners on owned ports 18000/5174/5175/5176 |
+| Preservation / cleanup | 296 initial paths byte-identical, 15 reviewed modifications, no unexpected change; zero listeners on owned ports 18000/5174/5175/5176 |
 
-Counts overlap and are not additive. Local browser suites use one worker and zero retries. The complete application's sole initial failure was corrected by selecting the intended navigation region, not by removing assertions, changing behavior, increasing timeouts or adding retries. The complete final-head CI suite must pass all 22 together; local targeted results are not represented as a single complete passing run.
+Counts overlap and are not additive. Local browser suites use one worker and zero retries. The earlier locator collision was corrected by selecting the intended navigation region; CI-only quota contention was corrected through distinct fixture identities. No assertions, behavior, timeout or retry policy was weakened. All 22 now pass together locally; the complete final-head CI suite must independently pass all 22 together as well.
 
 ### Final repository and CI handoff
 
