@@ -118,14 +118,20 @@ test('project creation, scoped tasks, movement, members, history and archive on 
   const destination = await createProject('Browser destination');
   await page.getByRole('link', { name: 'All projects' }).click();
   const source = await createProject('Browser source');
-  await page.getByRole('link', { name: 'Members', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Project sections' })
+    .getByRole('link', { name: 'Members', exact: true })
+    .click();
   await page
     .getByLabel('Workspace member', { exact: true })
     .selectOption({ label: 'member@cykeen.example.test' });
   await page.getByRole('button', { name: 'Add member', exact: true }).click();
   await expect(page.locator('.project-members')).toContainText('member@cykeen.example.test');
 
-  await page.getByRole('link', { name: 'Tasks', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Project sections' })
+    .getByRole('link', { name: 'Tasks', exact: true })
+    .click();
   await page.getByRole('button', { name: 'New task', exact: true }).click();
   let dialog = page.getByRole('dialog');
   await dialog.getByLabel('Task title').fill('Browser project task');
@@ -169,9 +175,15 @@ test('project creation, scoped tasks, movement, members, history and archive on 
   await page.getByRole('button', { name: 'Archive project', exact: true }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Restore project', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Tasks', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Project sections' })
+    .getByRole('link', { name: 'Tasks', exact: true })
+    .click();
   await expect(page.getByRole('button', { name: 'New task', exact: true })).toHaveCount(0);
-  await page.getByRole('link', { name: 'Activity', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Project sections' })
+    .getByRole('link', { name: 'Activity', exact: true })
+    .click();
   await expect(page.locator('.activity-timeline')).toContainText('Browser source renamed');
   await page.screenshot({ path: '../evidence/phase4e-project-desktop.png', fullPage: true });
   await page.setViewportSize({ width: 375, height: 812 });

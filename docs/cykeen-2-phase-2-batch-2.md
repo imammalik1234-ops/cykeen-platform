@@ -78,4 +78,59 @@ This is bounded Chrome/keyboard engineering evidence, not a WCAG certification. 
 
 Responsive milestone regression checks: complete React suite **129 passed across ten files**, zero failed/skipped (66.79s recorder); TypeScript/production build **passed** (30.56s), with the development showcase excluded from **30 production assets**; complete web ESLint **passed**, no warnings (15.75s). Existing component/feature assertions remain enabled. No timeout or retry policy was raised.
 
-Implementation, exact verification results, synthetic screenshots, reviewed file inventory, checkpoint/remote hashes and final-head CI evidence will be recorded as milestones complete. All inherited PRD release risks remain open unless explicitly supported by scoped evidence. Stop after Batch 2; no merge into `main`, deployment, Batch 3 or Phase 3.
+## Changed-file inventory
+
+**27 frontend/documentation files relative to the approved Batch 1 baseline: 14 existing files and 13 additions.**
+
+| Prefix | Files |
+| --- | --- |
+| `docs/` | `cykeen-2-phase-2-batch-2.md` |
+| `web/src/components/layout/` | `account-menu.tsx`, `app-shell.tsx`, `app-shell.test.tsx`, `navigation.ts`, `sidebar.tsx`, `location-context.tsx`, `workspace-switcher.tsx`, `workspace-navigation.test.tsx`, `mobile-navigation.tsx` |
+| `web/src/components/ui/` | `modal.tsx` optional focus-return contract |
+| `web/src/features/workspaces/` | `workspace-onboarding.tsx`, `create-workspace-form.tsx` |
+| `web/src/features/projects/` | `project-detail-page.tsx`, `project-navigation.tsx`, `project-sections.ts`, `projects.test.tsx` |
+| `web/src/styles/` | `shell.css`, `tokens.css`, `globals.css`, `design-system.css`, `cykeen.css`, `projects.css` |
+| `web/tests/e2e/` | `app-shell.spec.ts`, `projects.spec.ts`, `work.spec.ts`, `workspace-security.spec.ts` |
+
+Backend, database models/migrations, authentication/authorization policies, generated contracts, lockfiles, dependencies, SVG assets and CI workflow are unchanged. Existing CI gates automatically include the new shell cases through the complete application suite. The design showcase and its strict eight-case gate remain intact.
+
+The preservation audit checked **311 initial paths: 297 remain byte-identical**, and 14 changed existing paths match the inventory above. `.env`, all backend/frozen contracts and both Node lockfiles are unchanged. No unexpected modification was found. The 13 additions contain frontend code, regression tests and this report; raw evidence is ignored.
+
+## Recovery checkpoints
+
+| Milestone | Commit | Remote backup |
+| --- | --- | --- |
+| Shell architecture and desktop navigation | `2a9595d0bbe78983970625324fca853dd1ba2928` | Pushed; local/remote SHA matched |
+| Workspace/project context | `1efac1e79cdcf1a3066e41b58085d59839eef1c7` | Pushed; local/remote SHA matched |
+| Responsive shell and accessibility | `af244d1e8968a98f0b331657fcf8016bb3af8c73` | Pushed; local/remote SHA matched |
+| Final verification/documentation | Final handoff records the resulting commit | Require matching remote SHA and all three final-head CI jobs |
+
+## Final verification and closure gate
+
+Complete local application Chrome ran all **22 cases**: **21 passed, one failed, zero skipped/flaky or suite errors** (305.86s recorder). The failing existing project scenario used an unscoped Tasks link locator after section buttons became links; it matched both main navigation and project navigation. Scoped all four project-section locators to the named Project sections region, retaining every task-move, history, archive, permission and overflow assertion. The focused correction result and complete final-head CI acceptance are recorded below/in the handoff. No application behavior was changed to satisfy this locator failure.
+
+Actual rendered shell measurements: inactive navigation **11.11:1**, selected navigation **5.17:1**, workspace selector **17.07:1**. Keyboard focus is an opaque white **3px** outline with **3px** offset against navy; state selection includes text, a shape marker and `aria-current`. The final browser JSON attachment retains the raw color/focus measurements. These three shell text pairs supplement, rather than replace, the Batch 1 design-system measurements.
+
+All inherited [PRD risks and release gates](cykeen-2-prd-v1.md#inherited-risks-and-release-gates) remain in force. This batch improves workspace discovery, truthful task labels, header context and shell reflow; it does not close the complete personal-work, account lifecycle, concurrency, aggregate/reporting, dependency/Python reproducibility, capacity, real-provider quality/cost, asset/legal, repository protection, staging/HTTPS, backup/restore, observability or broader accessibility gates. No public-release readiness is implied.
+
+| Final local check | Exact result |
+| --- | --- |
+| Complete React unit/integration | **129 passed**, ten files, zero failures/skips; 66.79s recorder |
+| Complete application Chrome | All **22 ran**: 21 passed / one locator collision / zero skipped or flaky / zero suite errors; 305.86s |
+| Corrected project scenario and final shell measurements | **2 passed**, zero failures/skips/flaky/errors; 45.77s; no product-code change after the full run |
+| Design-system Chrome | **8 passed**, zero failures/skips/flaky/errors; 24.79s |
+| TypeScript and production build | **Passed**, 30.56s; showcase excluded from 30 production assets |
+| Complete web ESLint | **Passed**, zero warnings, 15.75s; final changed browser files checked again |
+| Complete web Prettier | **Passed**, 8.70s; final changed browser files explicitly rechecked |
+| Generated API contract | **Passed**, 11.38s; no contract change |
+| Preservation / cleanup | 297 initial paths byte-identical, 14 reviewed modifications, no unexpected change; zero listeners on owned ports 18000/5174/5175/5176 |
+
+Counts overlap and are not additive. Local browser suites use one worker and zero retries. The complete application's sole initial failure was corrected by selecting the intended navigation region, not by removing assertions, changing behavior, increasing timeouts or adding retries. The complete final-head CI suite must pass all 22 together; local targeted results are not represented as a single complete passing run.
+
+### Final repository and CI handoff
+
+Final branch: `design/phase-2-batch-2`. `main` remains `7613048a96af271837f5fe1959073b88cf0183be`. The report's final commit SHA, matching remote SHA, clean working-tree status, actual final-head CI run/jobs, backend/browser counts and artifact link are recorded in the ignored local [verified handoff](../evidence/cykeen2-phase2-batch2/handoff.json), written after the checkpoint exists. Remote reviewers can inspect the [branch CI runs](https://github.com/imammalik1234-ops/cykeen-platform/actions?query=branch%3Adesign%2Fphase-2-batch-2); the final response supplies the exact run link.
+
+The unchanged three-job workflow retains complete owned PostgreSQL acceptance and strict skip validation, SQLite/backend coverage, legacy JavaScript tests, clean installs/audits, all web checks, complete application Chrome and all eight design cases. Earlier superseded runs may be cancelled by the existing branch concurrency policy; they are not substituted for final-head success. The final handoff must confirm `checks`, `web` and `acceptance` all succeed on the exact backed-up commit before closure is recommended. CI regenerates screenshots and retains the acceptance artifact for seven days; ignored local screenshots/logs remain available after artifact expiry.
+
+**Recommend Batch 2 for owner closure once that final-head gate is satisfied.** No other Batch 2 implementation blocker remains from the scoped checks. Preserve the release risks above. Stop here: no merge into `main`, public deployment, Batch 3 or Phase 3.

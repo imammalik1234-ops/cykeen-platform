@@ -30,6 +30,61 @@ test('desktop shell has honest destinations, accurate direct-route context and b
     'Workspace settings',
   ]);
   await expect(page.getByText('Open legacy client')).toHaveCount(0);
+  const contrast = await page.evaluate(() => {
+    const luminance = (color: string) => {
+      const channels = color
+        .match(/\d+/g)!
+        .slice(0, 3)
+        .map((value) => {
+          const normalized = Number(value) / 255;
+          return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+        });
+      return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+    };
+    return [
+      ['Inactive navigation', '.app-sidebar a[href="/tasks"]', '.app-sidebar'],
+      [
+        'Selected navigation',
+        '.app-sidebar .sidebar-link.active',
+        '.app-sidebar .sidebar-link.active',
+      ],
+      ['Workspace selector', '.workspace-select-label select', '.workspace-select-label select'],
+    ].map(([name, foreground, background]) => {
+      const target = document.querySelector(foreground)!;
+      const text = getComputedStyle(target).color;
+      const surface = getComputedStyle(document.querySelector(background)!).backgroundColor;
+      const values = [luminance(text), luminance(surface)].sort((a, b) => b - a);
+      return { name, text, surface, ratio: (values[0] + 0.05) / (values[1] + 0.05) };
+    });
+  });
+  for (const pair of contrast) expect(pair.ratio, pair.name).toBeGreaterThanOrEqual(4.5);
+  const settings = nav.getByRole('link', { name: 'Workspace settings' });
+  await settings.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(settings).toBeFocused();
+  const focus = await settings.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      visible: element.matches(':focus-visible'),
+      width: style.outlineWidth,
+      offset: style.outlineOffset,
+      color: style.outlineColor,
+      style: style.outlineStyle,
+    };
+  });
+  expect(focus).toEqual({
+    visible: true,
+    width: '3px',
+    offset: '3px',
+    color: 'rgb(255, 255, 255)',
+    style: 'solid',
+  });
+  await info.attach('shell-contrast-and-focus', {
+    body: JSON.stringify({ contrast, focus }, null, 2),
+    contentType: 'application/json',
+  });
+  await page.locator('#main-content').focus();
   await page.screenshot({ path: info.outputPath('overview-desktop.png'), fullPage: true });
   await page
     .getByRole('complementary', { name: 'Workspace navigation' })
