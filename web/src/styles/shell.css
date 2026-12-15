@@ -168,6 +168,57 @@
   gap: var(--space-1);
   font-size: var(--font-size-sm);
 }
+.workspace-switcher {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 20rem;
+  gap: var(--space-1);
+}
+.workspace-select-label {
+  min-width: 0;
+  flex: 1;
+}
+.workspace-select-label select {
+  width: 100%;
+}
+.workspace-switcher > .ui-button {
+  flex-shrink: 0;
+}
+.location-breadcrumbs {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-2);
+}
+.location-breadcrumbs li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.location-breadcrumbs a {
+  color: var(--muted-foreground);
+}
+.location-breadcrumbs a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.location-breadcrumbs svg {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+.location-project {
+  flex: 0 1 auto;
+}
+.location-project span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.location-section {
+  flex-shrink: 0;
+}
 .header-context nav {
   min-width: 0;
 }

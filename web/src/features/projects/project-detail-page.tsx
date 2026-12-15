@@ -1,4 +1,4 @@
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api/client';
 import { useWorkspace } from '@/features/workspaces/workspace-context';
@@ -9,6 +9,8 @@ import { ErrorState, PageSkeleton } from '@/components/ui/feedback';
 import { projectPermissions, useProject, useProjectMembers } from './queries';
 import { ProjectActivity, ProjectMembers, ProjectSettings } from './project-panels';
 import { ProjectAI } from '@/features/ai/project-ai';
+import { ProjectNavigation } from './project-navigation';
+import { projectSections } from './project-sections';
 
 function ProjectOverview({ id }: { id: number }) {
   const { workspace } = useWorkspace();
@@ -71,7 +73,7 @@ export function ProjectDetailPage() {
   const id = Number(projectId);
   const project = useProject(id);
   const { team } = useTaskDirectory();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   if (!Number.isSafeInteger(id) || id < 1)
     return <ErrorState error={new Error('Project not found.')} />;
   if (project.isError)
@@ -79,20 +81,10 @@ export function ProjectDetailPage() {
   if (project.isPending) return <PageSkeleton />;
   const p = project.data;
   const permissions = projectPermissions(p, workspace);
-  const tabs = [
-    'overview',
-    'tasks',
-    'members',
-    'activity',
-    'ai',
-    ...(permissions.settings ? ['settings'] : []),
-  ];
-  const tab = tabs.includes(params.get('tab') || '') ? params.get('tab')! : 'overview';
+  const tabs = projectSections(p, workspace);
+  const tab = tabs.find((section) => section.id === params.get('tab'))?.id || 'overview';
   return (
     <div className="projects-page page-enter" key={`${workspace?.id}:${id}`}>
-      <Link className="project-back" to="/projects">
-        ← All projects
-      </Link>
       <div className="page-heading">
         <div>
           <p className="eyebrow">
@@ -113,17 +105,7 @@ export function ProjectDetailPage() {
           Archived project. Tasks and history are readable; ordinary work is read-only.
         </p>
       )}
-      <nav className="project-tabs" aria-label="Project sections">
-        {tabs.map((section) => (
-          <button
-            key={section}
-            aria-current={tab === section ? 'page' : undefined}
-            onClick={() => setParams({ tab: section })}
-          >
-            {section}
-          </button>
-        ))}
-      </nav>
+      <ProjectNavigation project={p} workspace={workspace} section={tab} />
       {tab === 'overview' && <ProjectOverview id={id} />}
       {tab === 'tasks' && <TasksPage project={p} />}
       {tab === 'members' && <ProjectMembers project={p} />}

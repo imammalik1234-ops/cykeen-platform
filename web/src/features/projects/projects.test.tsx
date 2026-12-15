@@ -203,7 +203,7 @@ describe('project sections and settings', () => {
   it('navigates sections and uses project-specific task filters', async () => {
     mount();
     expect(await screen.findByRole('heading', { name: 'Project overview' })).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'tasks' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Tasks' }));
     expect(await screen.findByText(task.title)).toBeVisible();
     expect(api.tasks).toHaveBeenCalledWith(
       expect.objectContaining({ project_id: 10 }),
@@ -335,7 +335,7 @@ describe('project membership permissions', () => {
     expect(
       screen.queryByRole('button', { name: 'Remove manager@example.test' }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'settings' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Settings' })).not.toBeInTheDocument();
   });
   it('hides management controls from ordinary participants and shows membership conflicts', async () => {
     project.effective_role = 'member';

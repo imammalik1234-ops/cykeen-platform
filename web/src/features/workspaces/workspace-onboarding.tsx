@@ -5,28 +5,9 @@ import { api } from '@/lib/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useWorkspace } from './workspace-context';
+import { CreateWorkspaceForm } from './create-workspace-form';
 
 export function WorkspaceOnboarding() {
-  const [name, setName] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const workspaces = useWorkspace();
-  const navigate = useNavigate();
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setError('');
-    setBusy(true);
-    try {
-      const created = await api.createWorkspace(name);
-      await workspaces.refreshWorkspaces();
-      await workspaces.selectWorkspace(created.id);
-      navigate('/');
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Workspace could not be created.');
-    } finally {
-      setBusy(false);
-    }
-  }
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-6 px-6 py-12">
       <div className="w-full max-w-lg rounded-2xl border bg-card p-7 shadow-sm sm:p-9">
@@ -38,28 +19,7 @@ export function WorkspaceOnboarding() {
         <p className="mt-2 text-muted-foreground">
           Start a shared space for your priorities. You will be its owner and can invite your team.
         </p>
-        <form onSubmit={submit} className="mt-6 space-y-4">
-          <div className="field">
-            <label htmlFor="workspace-name">Workspace name</label>
-            <Input
-              id="workspace-name"
-              required
-              maxLength={100}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="e.g. Product team"
-            />
-          </div>
-          {error && (
-            <p role="alert" className="feedback feedback-danger">
-              {error}
-            </p>
-          )}
-          <Button type="submit" disabled={busy || !name.trim()}>
-            {busy ? <LoaderCircle className="animate-spin" /> : <ArrowRight />}
-            {busy ? 'Creating workspace…' : 'Create workspace'}
-          </Button>
-        </form>
+        <CreateWorkspaceForm />
         <div className="my-6 border-t" />
         <h2 className="font-semibold">Have an invitation?</h2>
         <p className="mt-1 text-sm text-muted-foreground">

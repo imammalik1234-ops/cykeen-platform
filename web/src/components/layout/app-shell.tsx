@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { Dialog } from 'radix-ui';
 import { Menu, Search } from 'lucide-react';
 import { NotificationBell } from '@/features/notifications/notification-centre';
@@ -7,14 +7,13 @@ import { Button, IconButton } from '@/components/ui/button';
 import { useWorkspace } from '@/features/workspaces/workspace-context';
 import { AccountMenu } from './account-menu';
 import { SidebarContent } from './sidebar';
-import { pageContext } from './navigation';
+import { WorkspaceSwitcher } from './workspace-switcher';
+import { LocationContext } from './location-context';
 
 export function AppShell() {
-  const { workspace, workspaces, selectWorkspace } = useWorkspace();
+  const { workspace } = useWorkspace();
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
-  const location = useLocation();
-  const context = pageContext(location.pathname);
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const q = String(new FormData(event.currentTarget).get('q') || '').trim();
@@ -48,29 +47,8 @@ export function AppShell() {
             </Dialog.Portal>
           </Dialog.Root>
           <div className="header-context">
-            {workspaces.length > 1 ? (
-              <label className="workspace-select-label">
-                <span className="sr-only">Workspace</span>
-                <select
-                  aria-label="Workspace"
-                  value={workspace?.id ?? ''}
-                  onChange={(event) => void selectWorkspace(Number(event.target.value))}
-                >
-                  {workspaces.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <span className="header-space" title={workspace?.name}>
-                {workspace?.name}
-              </span>
-            )}
-            <nav aria-label="Current location">
-              <strong>{context}</strong>
-            </nav>
+            <WorkspaceSwitcher />
+            <LocationContext />
           </div>
           <form className="header-search" role="search" onSubmit={search}>
             <Search size={16} aria-hidden="true" />

@@ -56,6 +56,7 @@ function mount(path: string) {
 
 beforeEach(() => {
   vi.spyOn(api, 'notificationCount').mockResolvedValue({ count: 0 });
+  vi.spyOn(api, 'project').mockRejectedValue(new Error('Unavailable synthetic project'));
 });
 
 describe('application navigation', () => {
