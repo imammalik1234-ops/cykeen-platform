@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
@@ -20,6 +21,9 @@ function ProjectLocation({ id }: { id: number }) {
   const sections = visible ? projectSections(visible, workspace) : [];
   const requested = new URLSearchParams(location.search).get('tab');
   const section = sections.find((item) => item.id === requested) || sections[0];
+  useEffect(() => {
+    document.title = `${visible?.name || 'Project'}${section ? ` / ${section.label}` : ''} · ${workspace?.name || 'Workspace'} · CYKEEN`;
+  }, [visible?.name, section, workspace?.name]);
   return (
     <ol className="location-breadcrumbs">
       <li>
@@ -40,8 +44,13 @@ function ProjectLocation({ id }: { id: number }) {
 }
 
 export function LocationContext() {
+  const { workspace } = useWorkspace();
   const { pathname } = useLocation();
   const match = matchPath('/projects/:projectId', pathname);
+  useEffect(() => {
+    if (!match)
+      document.title = `${pageContext(pathname)} · ${workspace?.name || 'Workspace'} · CYKEEN`;
+  }, [pathname, match, workspace?.name]);
   return (
     <nav aria-label="Current location">
       {match ? (

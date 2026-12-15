@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode, type RefObject } from 'react';
 import { Dialog } from 'radix-ui';
 import { X } from 'lucide-react';
 import { IconButton } from './button';
@@ -11,6 +11,7 @@ export function Modal({
   open,
   onOpenChange,
   wide = false,
+  returnFocusRef,
 }: {
   title: string;
   description: string;
@@ -18,6 +19,7 @@ export function Modal({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   wide?: boolean;
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
   const returnFocus = useRef<HTMLElement | null>(null);
   return (
@@ -28,7 +30,8 @@ export function Modal({
           className={cn('modal-content', wide && 'modal-wide')}
           onOpenAutoFocus={() => {
             returnFocus.current =
-              document.activeElement instanceof HTMLElement ? document.activeElement : null;
+              returnFocusRef?.current ||
+              (document.activeElement instanceof HTMLElement ? document.activeElement : null);
           }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();

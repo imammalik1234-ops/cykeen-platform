@@ -96,4 +96,17 @@ describe('application navigation', () => {
     expect(screen.getByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument();
     expect(screen.queryByText(/Administrator|Open legacy client/)).not.toBeInTheDocument();
   });
+
+  it('closes navigation on external route changes and does not reopen it when returning through history', async () => {
+    const router = mount('/ai');
+    await userEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
+    expect(screen.getByRole('dialog', { name: 'Navigation' })).toBeInTheDocument();
+    await act(() => router.navigate('/tasks'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await act(() => router.navigate(-1));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Current location' })).toHaveTextContent(
+      'Intelligence',
+    );
+  });
 });

@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 
-async function signIn(page: Page) {
+async function signIn(page: Page, email = 'admin@cykeen.example.test') {
   await page.goto('/login');
-  await page.getByLabel('Email address').fill('admin@cykeen.example.test');
+  await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill('Isolated-browser-password-123');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
@@ -112,6 +112,12 @@ test('workspace actions create another space and project context clears on switc
     'ProjectsRelease coordinationTasks',
   );
   await page.screenshot({ path: info.outputPath('project-navigation.png'), fullPage: true });
+  await page.setViewportSize({ width: 375, height: 844 });
+  await projectNav.getByRole('link', { name: 'Settings', exact: true }).focus();
+  await expect.poll(() => projectNav.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath('project-mobile-375.png'), fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await projectNav.getByRole('link', { name: 'Activity', exact: true }).click();
   await page.goBack();
   await expect(projectNav.getByRole('link', { name: 'Tasks', exact: true })).toHaveAttribute(
@@ -128,4 +134,145 @@ test('workspace actions create another space and project context clears on switc
   await expect(page.getByRole('navigation', { name: 'Current location' })).toHaveText(
     'Accept invitation',
   );
+});
+
+async function navigateShell(page: Page, label: string) {
+  const drawerTrigger = page.getByRole('button', { name: 'Open navigation' });
+  if (await drawerTrigger.isVisible()) {
+    await drawerTrigger.click();
+    await page
+      .getByRole('dialog', { name: 'Navigation', exact: true })
+      .getByRole('link', { name: label, exact: true })
+      .click();
+    await expect(page.getByRole('dialog', { name: 'Navigation', exact: true })).toHaveCount(0);
+  } else {
+    await page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: label, exact: true })
+      .click();
+  }
+  await expect(page.getByRole('navigation', { name: 'Current location' })).toHaveText(label);
+  await expect(page.locator('#main-content h1').first()).toBeVisible();
+}
+
+for (const width of [320, 375, 768, 1024, 1440]) {
+  test(`application shell reflows at ${width}px across existing destinations`, async ({
+    page,
+  }, info) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.setViewportSize({ width, height: 900 });
+    await signIn(page);
+    await expect(page.getByRole('button', { name: 'Open navigation' })).toBeVisible({
+      visible: width < 1024,
+    });
+    for (const label of [
+      'Overview',
+      'Tasks',
+      'Calendar',
+      'Intelligence',
+      'Projects',
+      'Workspace settings',
+    ]) {
+      await navigateShell(page, label);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        `${label} at ${width}px`,
+      ).toBe(true);
+      if (label === 'Overview' || (width <= 375 && ['Tasks', 'Intelligence'].includes(label))) {
+        await page.screenshot({
+          path: info.outputPath(`${label.toLowerCase()}-${width}.png`),
+          fullPage: true,
+          animations: 'disabled',
+        });
+      }
+    }
+    for (const control of await page
+      .locator('.app-header button:visible, .app-header select:visible')
+      .all()) {
+      const bounds = await control.boundingBox();
+      expect(bounds!.width).toBeGreaterThanOrEqual(44);
+      expect(bounds!.height).toBeGreaterThanOrEqual(44);
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test('member drawer traps focus, blocks the background, dismisses reliably and respects reduced motion', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 375, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await signIn(page, 'member@cykeen.example.test');
+  await page.getByRole('button', { name: 'Workspace actions' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Manage workspace' })).toHaveCount(0);
+  await page.getByRole('menuitem', { name: 'Membership & settings' }).click();
+  await expect(page.getByRole('button', { name: 'Leave workspace', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Create invitation', exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Save workspace details', exact: true }),
+  ).toHaveCount(0);
+  const trigger = page.getByRole('button', { name: 'Open navigation' });
+  await page.getByRole('button', { name: 'Workspace actions' }).click();
+  await page.getByRole('menuitem', { name: 'Create workspace' }).click();
+  await expect(page.getByRole('dialog', { name: 'Create workspace' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Workspace actions' })).toBeFocused();
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  const drawer = page.getByRole('dialog', { name: 'Navigation', exact: true });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole('link', { name: 'Workspace settings' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  for (const key of ['Shift+Tab', ...Array<string>(12).fill('Tab')]) {
+    await page.keyboard.press(key);
+    expect(await drawer.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+  }
+  expect(
+    await page
+      .locator('.app-root')
+      .evaluate((element) => !!element.closest('[aria-hidden="true"]')),
+  ).toBe(true);
+  expect(
+    await page.evaluate(() =>
+      document.elementFromPoint(innerWidth - 8, 300)?.classList.contains('mobile-overlay'),
+    ),
+  ).toBe(true);
+  await page.locator('.account-trigger').evaluate((element: HTMLButtonElement) => element.focus());
+  expect(await drawer.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+  expect(await drawer.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
+  expect(
+    await drawer
+      .getByRole('link', { name: 'Tasks', exact: true })
+      .evaluate((element) => getComputedStyle(element).transitionDuration),
+  ).toBe('0s');
+  await page.screenshot({ path: info.outputPath('mobile-navigation-open.png') });
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await drawer.getByRole('button', { name: 'Close navigation' }).click();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await page.locator('.mobile-overlay').click({ position: { x: 367, y: 300 } });
+  await expect(drawer).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await navigateShell(page, 'Intelligence');
+  await expect(page).toHaveTitle(/^Intelligence · CYKEEN Demo Workspace · CYKEEN$/);
+  await page.screenshot({ path: info.outputPath('mobile-navigation-closed.png'), fullPage: true });
+  await trigger.click();
+  await page.goBack();
+  await expect(drawer).toHaveCount(0);
+  await page.goForward();
+  await expect(drawer).toHaveCount(0);
+  await trigger.click();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(drawer).toHaveCount(0);
+  await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toBeVisible();
+  await expect(page.locator('#main-content')).toBeFocused();
+  expect(
+    await page.locator('body').evaluate((element) => getComputedStyle(element).pointerEvents),
+  ).not.toBe('none');
 });

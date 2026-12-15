@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MoreHorizontal, Plus, Settings2, TicketCheck } from 'lucide-react';
 import {
@@ -17,6 +17,7 @@ import { CreateWorkspaceForm } from '@/features/workspaces/create-workspace-form
 export function WorkspaceSwitcher() {
   const { workspace, workspaces, selectWorkspace } = useWorkspace();
   const [creating, setCreating] = useState(false);
+  const actionTrigger = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
   function switchWorkspace(id: number) {
@@ -43,7 +44,7 @@ export function WorkspaceSwitcher() {
       </label>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <IconButton aria-label="Workspace actions">
+          <IconButton ref={actionTrigger} aria-label="Workspace actions">
             <MoreHorizontal />
           </IconButton>
         </DropdownMenuTrigger>
@@ -89,6 +90,7 @@ export function WorkspaceSwitcher() {
         description="Start a shared space for your priorities. You will be its owner and can invite your team."
         open={creating}
         onOpenChange={setCreating}
+        returnFocusRef={actionTrigger}
       >
         <CreateWorkspaceForm onCreated={() => setCreating(false)} />
       </Modal>

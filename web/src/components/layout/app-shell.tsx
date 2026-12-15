@@ -1,18 +1,17 @@
-import { useState, type FormEvent } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router-dom';
-import { Dialog } from 'radix-ui';
-import { Menu, Search } from 'lucide-react';
+import { type FormEvent } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Search } from 'lucide-react';
 import { NotificationBell } from '@/features/notifications/notification-centre';
-import { Button, IconButton } from '@/components/ui/button';
 import { useWorkspace } from '@/features/workspaces/workspace-context';
 import { AccountMenu } from './account-menu';
 import { SidebarContent } from './sidebar';
 import { WorkspaceSwitcher } from './workspace-switcher';
 import { LocationContext } from './location-context';
+import { MobileNavigation } from './mobile-navigation';
 
 export function AppShell() {
   const { workspace } = useWorkspace();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
   const navigate = useNavigate();
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,23 +28,7 @@ export function AppShell() {
       </aside>
       <div className="app-body">
         <header className="app-header">
-          <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
-            <Dialog.Trigger asChild>
-              <IconButton variant="ghost" className="mobile-menu" aria-label="Open navigation">
-                <Menu />
-              </IconButton>
-            </Dialog.Trigger>
-            <Dialog.Portal>
-              <Dialog.Overlay className="mobile-overlay" />
-              <Dialog.Content className="mobile-sidebar">
-                <Dialog.Title className="sr-only">Navigation</Dialog.Title>
-                <Dialog.Description className="sr-only">
-                  Navigate your workspace. Escape closes navigation.
-                </Dialog.Description>
-                <SidebarContent close={() => setMobileOpen(false)} />
-              </Dialog.Content>
-            </Dialog.Portal>
-          </Dialog.Root>
+          <MobileNavigation key={location.key} />
           <div className="header-context">
             <WorkspaceSwitcher />
             <LocationContext />
@@ -55,17 +38,6 @@ export function AppShell() {
             <input name="q" aria-label="Search tasks" placeholder="Search tasks…" maxLength={200} />
           </form>
           <div className="header-actions">
-            <Button
-              asChild
-              variant="ghost"
-              size="icon"
-              className="mobile-search"
-              aria-label="Search tasks"
-            >
-              <Link to="/tasks">
-                <Search />
-              </Link>
-            </Button>
             <NotificationBell key={workspace?.id} />
             <AccountMenu />
           </div>
