@@ -10,19 +10,19 @@
   border-radius: 1rem;
   background: var(--destructive);
   color: white;
-  font-size: 0.6rem;
+  font-size: var(--font-size-xs);
   line-height: 1rem;
 }
 .notification-popover {
-  z-index: 60;
+  z-index: var(--z-dropdown);
   width: min(30rem, calc(100vw - 2rem));
   max-height: min(42rem, 85svh);
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: 1rem;
-  background: var(--background);
+  background: var(--surface);
   color: var(--foreground);
-  box-shadow: 0 12px 40px #12264a22;
+  box-shadow: var(--shadow-raised);
 }
 .notification-popover > header {
   display: flex;
@@ -42,7 +42,7 @@
   padding: 1rem;
   border-top: 1px solid var(--border);
   color: var(--primary);
-  font-size: 0.85rem;
+  font-size: var(--font-size-xs);
 }
 .notification-feed {
   padding: 1.25rem;
@@ -57,7 +57,7 @@
   margin-bottom: 0.8rem;
 }
 .notification-actions > span {
-  font-size: 0.7rem;
+  font-size: var(--font-size-xs);
   color: var(--muted-foreground);
 }
 .notification-filters {
@@ -71,12 +71,12 @@
   display: flex;
   align-items: start;
   gap: 0.7rem;
-  padding: 1rem 0.6rem;
+  padding: var(--space-4);
   border-bottom: 1px solid var(--border);
 }
 .notification-list li.is-unread {
-  background: var(--muted);
-  border-radius: 0.5rem;
+  background: var(--info-surface);
+  border-radius: var(--radius-control-lg);
 }
 .notification-list li > div {
   flex: 1;
@@ -85,7 +85,7 @@
 .notification-list small {
   display: block;
   color: var(--muted-foreground);
-  font-size: 0.7rem;
+  font-size: var(--font-size-xs);
   overflow-wrap: anywhere;
   margin-top: 0.3rem;
 }
@@ -131,7 +131,7 @@
 }
 .mention-suggestions {
   margin: 0.5rem 0;
-  background: var(--background);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0.7rem;
   box-shadow: 0 4px 15px #12264a11;
@@ -139,7 +139,7 @@
 .mention-suggestions > p,
 .mention-suggestions > div {
   padding: 0.75rem;
-  font-size: 0.8rem;
+  font-size: var(--font-size-xs);
 }
 .mention-suggestions [role='listbox'] {
   max-height: 12rem;
@@ -147,7 +147,7 @@
 }
 .mention-suggestions [role='option'] {
   padding: 0.7rem;
-  font-size: 0.8rem;
+  font-size: var(--font-size-xs);
   cursor: pointer;
   overflow-wrap: anywhere;
 }
@@ -169,7 +169,7 @@
   border-radius: 0.4rem;
   background: var(--muted);
   color: var(--primary);
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   overflow-wrap: anywhere;
   max-width: 100%;
 }

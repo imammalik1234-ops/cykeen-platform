@@ -13,7 +13,7 @@ test('real task CRUD, filters, comments, keyboard dialogs, and mobile board', as
   await page.getByLabel('Email address').fill('admin@cykeen.example.test');
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
   const workspaceSelect = page.getByRole('combobox', { name: 'Workspace' });
   await expect(workspaceSelect).toHaveValue('1');
   const qaWorkspaceId = await workspaceSelect
@@ -27,7 +27,7 @@ test('real task CRUD, filters, comments, keyboard dialogs, and mobile board', as
     }
   });
   await workspaceSelect.selectOption({ label: 'CYKEEN QA Workspace' });
-  await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
   await expect(workspaceSelect).toHaveValue(qaWorkspaceId!);
   await workspaceSelect.selectOption({ label: 'CYKEEN Demo Workspace' });
   await expect(workspaceSelect).toHaveValue('1');
@@ -48,7 +48,7 @@ test('real task CRUD, filters, comments, keyboard dialogs, and mobile board', as
     animations: 'disabled',
   });
   await page.getByRole('link', { name: 'Tasks', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /A little focus/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Tasks$/ })).toBeVisible();
   await page.getByRole('button', { name: 'New task', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Save task' }).click();
@@ -139,7 +139,7 @@ test('real task CRUD, filters, comments, keyboard dialogs, and mobile board', as
   await expect(page.getByRole('button', { name: 'Open navigation' })).toBeFocused();
   await expect(page.getByRole('dialog', { name: 'Navigation', exact: true })).toHaveCount(0);
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
   await expect
     .poll(() => page.locator('.dashboard').evaluate((el) => getComputedStyle(el).animationName))
     .toBe('none');
@@ -160,9 +160,9 @@ test('assignee permissions, real completion, and secure outsider denial', async 
   await page.getByLabel('Email address').fill('member@cykeen.example.test');
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
   await page.goto('/tasks');
-  await expect(page.getByRole('heading', { name: /A little focus/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Tasks$/ })).toBeVisible();
   const row = page.locator('.work-row').filter({ hasText: 'A clearer onboarding experience' });
   await expect(row).toBeVisible();
   await row.getByRole('button', { name: 'Open task: A clearer onboarding experience' }).click();
@@ -186,7 +186,7 @@ test('assignee permissions, real completion, and secure outsider denial', async 
     await outsider.getByLabel('Email address').fill('outsider@cykeen.example.test');
     await outsider.getByLabel('Password', { exact: true }).fill(password);
     await outsider.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await expect(outsider.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+    await expect(outsider.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
     await outsider.goto(taskUrl);
     await expect(outsider.getByRole('dialog').getByRole('alert')).toContainText(
       'Task access denied',
@@ -212,7 +212,7 @@ test('owner edit and confirmed delete use the real API', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Create your workspace' })).toBeVisible();
   await page.getByLabel('Workspace name').fill('Owner CRUD acceptance');
   await page.getByRole('button', { name: 'Create workspace', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
   await page.goto('/tasks?new=1');
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Task title').fill('Temporary browser verification task');

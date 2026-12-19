@@ -10,7 +10,7 @@ import { CreateWorkspaceForm } from './create-workspace-form';
 export function WorkspaceOnboarding() {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-6 px-6 py-12">
-      <div className="w-full max-w-lg rounded-2xl border bg-card p-7 shadow-sm sm:p-9">
+      <div className="w-full max-w-lg rounded-xl border bg-card p-7 shadow-sm sm:p-9">
         <span className="mb-4 inline-flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <Building2 aria-hidden="true" />
         </span>
@@ -66,8 +66,8 @@ export function InvitationAcceptancePage() {
     }
   }
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center px-6 py-12">
-      <section className="w-full max-w-lg rounded-2xl border bg-card p-7 shadow-sm sm:p-9">
+    <main className="flex flex-col items-center justify-center px-1 py-8">
+      <section className="w-full max-w-lg rounded-xl border bg-card p-7 shadow-sm sm:p-9">
         <p className="eyebrow">YOU HAVE A PLACE HERE</p>
         <h1 className="mt-2 text-3xl font-semibold">Accept your invitation</h1>
         <p className="mt-2 text-muted-foreground">

@@ -112,6 +112,7 @@
   --font-mono: var(--font-family-mono);
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-card: var(--surface);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);

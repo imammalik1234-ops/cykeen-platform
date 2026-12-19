@@ -130,7 +130,7 @@ test('two workspaces isolate records, settings state and revoked member recovery
       ).status,
     ).toBe(201);
     await invitee.reload();
-    await expect(invitee.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+    await expect(invitee.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
     await invitee.getByRole('link', { name: 'Tasks', exact: true }).click();
     await expect(invitee.getByText('Member handoff task')).toBeVisible();
 

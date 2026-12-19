@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, type KeyboardEvent } from 'react';
+import { useRef, useState, useEffect, useId, type KeyboardEvent } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import { api, type Task, type TaskFilters } from '@/lib/api/client';
@@ -92,6 +92,15 @@ export function TaskCalendar({
   const [focused, setFocused] = useState(anchor);
   const focusRequest = useRef<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const calendarHint = useId();
+  useEffect(() => {
+    const container = root.current?.querySelector<HTMLElement>('.calendar-scroll');
+    const date = container?.querySelector<HTMLElement>(`[data-calendar-day="${anchor}"]`);
+    if (container && date && container.scrollHeight > container.clientHeight) {
+      container.scrollTop +=
+        date.getBoundingClientRect().top - container.getBoundingClientRect().top;
+    }
+  }, [anchor, period]);
   const visibleFrom = days[0];
   const visibleTo = days[days.length - 1];
   const from = filters.due_from && filters.due_from > visibleFrom ? filters.due_from : visibleFrom;
@@ -238,66 +247,77 @@ export function TaskCalendar({
           No scheduled tasks in this period match your filters.
         </p>
       )}
+      <p className="calendar-scroll-hint" id={calendarHint}>
+        Scroll through dates. Use arrow keys on a date to move by day or week.
+      </p>
       <div
-        className="calendar-grid"
-        role="grid"
-        aria-label={`${period === 'month' ? 'Monthly' : 'Weekly'} task calendar`}
+        className="calendar-scroll"
+        role="region"
+        aria-label="Scheduled tasks"
+        aria-describedby={calendarHint}
+        tabIndex={0}
       >
-        <div className="calendar-weekdays" role="row">
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
-            <div role="columnheader" key={day}>
-              {day}
+        <div
+          className="calendar-grid"
+          role="grid"
+          aria-label={`${period === 'month' ? 'Monthly' : 'Weekly'} task calendar`}
+        >
+          <div className="calendar-weekdays" role="row">
+            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
+              <div role="columnheader" key={day}>
+                {day}
+              </div>
+            ))}
+          </div>
+          {Array.from({ length: Math.ceil(days.length / 7) }, (_, row) => (
+            <div className="calendar-row" role="row" key={row}>
+              {days.slice(row * 7, row * 7 + 7).map((day) => (
+                <section
+                  role="gridcell"
+                  aria-label={dayLabel(day)}
+                  key={day}
+                  className={`calendar-day ${day.slice(0, 7) !== anchor.slice(0, 7) ? 'outside-month' : ''} ${day === today ? 'is-today' : ''}`}
+                >
+                  <header>
+                    <button
+                      data-calendar-day={day}
+                      tabIndex={day === focusDay ? 0 : -1}
+                      aria-label={dayLabel(day, { weekday: 'long' })}
+                      aria-current={day === today ? 'date' : undefined}
+                      onFocus={() => setFocused(day)}
+                      onKeyDown={(event) => keyboard(event, day)}
+                    >
+                      <span className="calendar-day-number">{Number(day.slice(-2))}</span>
+                      <span className="calendar-agenda-date">
+                        {dayLabel(day, { weekday: 'short', year: undefined })}
+                      </span>
+                    </button>
+                    {!readOnly && (
+                      <button
+                        className="calendar-add"
+                        aria-label={`New task on ${day}`}
+                        onClick={() => create(day)}
+                      >
+                        <Plus size={14} />
+                      </button>
+                    )}
+                  </header>
+                  <ul>
+                    {(grouped.get(day) || []).map((task) => (
+                      <CalendarCard
+                        key={task.id}
+                        task={task}
+                        today={today}
+                        open={open}
+                        readOnly={readOnly}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              ))}
             </div>
           ))}
         </div>
-        {Array.from({ length: Math.ceil(days.length / 7) }, (_, row) => (
-          <div className="calendar-row" role="row" key={row}>
-            {days.slice(row * 7, row * 7 + 7).map((day) => (
-              <section
-                role="gridcell"
-                aria-label={dayLabel(day)}
-                key={day}
-                className={`calendar-day ${day.slice(0, 7) !== anchor.slice(0, 7) ? 'outside-month' : ''} ${day === today ? 'is-today' : ''}`}
-              >
-                <header>
-                  <button
-                    data-calendar-day={day}
-                    tabIndex={day === focusDay ? 0 : -1}
-                    aria-label={dayLabel(day, { weekday: 'long' })}
-                    aria-current={day === today ? 'date' : undefined}
-                    onFocus={() => setFocused(day)}
-                    onKeyDown={(event) => keyboard(event, day)}
-                  >
-                    <span className="calendar-day-number">{Number(day.slice(-2))}</span>
-                    <span className="calendar-agenda-date">
-                      {dayLabel(day, { weekday: 'short', year: undefined })}
-                    </span>
-                  </button>
-                  {!readOnly && (
-                    <button
-                      className="calendar-add"
-                      aria-label={`New task on ${day}`}
-                      onClick={() => create(day)}
-                    >
-                      <Plus size={14} />
-                    </button>
-                  )}
-                </header>
-                <ul>
-                  {(grouped.get(day) || []).map((task) => (
-                    <CalendarCard
-                      key={task.id}
-                      task={task}
-                      today={today}
-                      open={open}
-                      readOnly={readOnly}
-                    />
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        ))}
       </div>
       <section className="calendar-unscheduled" aria-label="Tasks without due dates">
         <h2>Unscheduled tasks</h2>

@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api/client';
 import { Button } from '@/components/ui/button';
-import { AnimatedNumber } from '@/components/ui/animated-number';
 import { EmptyState, ErrorState, PageSkeleton, Skeleton } from '@/components/ui/feedback';
 import { PriorityBadge } from '@/components/ui/task-badge';
 import { formatDate } from '@/features/tasks/task-meta';
@@ -50,11 +49,8 @@ export function DashboardPage() {
     <div className="dashboard page-enter">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">A FRESH PERSPECTIVE</p>
-          <h1>
-            Your day, in full colour<span>.</span>
-          </h1>
-          <p>Less noise. Clear priorities. A little more momentum.</p>
+          <h1>Workspace overview</h1>
+          <p>Track progress, review deadlines and keep work moving.</p>
         </div>
         <Button asChild>
           <Link to="/tasks?new=1">
@@ -76,28 +72,28 @@ export function DashboardPage() {
                   value: data.total,
                   icon: ListTodo,
                   className: 'metric-blue',
-                  note: 'Everything in your space',
+                  note: 'All authorized tasks',
                 },
                 {
                   label: 'In progress',
                   value: data.by_status.in_progress || 0,
                   icon: CircleDashed,
                   className: 'metric-lime',
-                  note: 'Ideas becoming reality',
+                  note: 'Active work',
                 },
                 {
                   label: 'Completed',
                   value: data.completed,
                   icon: CheckCheck,
                   className: 'metric-mint',
-                  note: 'One step further',
+                  note: 'Finished tasks',
                 },
                 {
                   label: 'Overdue',
                   value: data.overdue,
                   icon: Clock3,
                   className: 'metric-coral',
-                  note: data.overdue ? 'Ready for your attention' : 'A little breathing room',
+                  note: data.overdue ? 'Needs attention' : 'No overdue tasks',
                 },
               ].map(({ label, value, icon: Icon, className, note }) => (
                 <article className={className} key={label}>
@@ -105,9 +101,7 @@ export function DashboardPage() {
                     <span>{label}</span>
                     <Icon size={18} />
                   </div>
-                  <strong>
-                    <AnimatedNumber value={value} />
-                  </strong>
+                  <strong>{value}</strong>
                   <p>{note}</p>
                 </article>
               ))}
@@ -118,45 +112,6 @@ export function DashboardPage() {
                 are labelled in your task views.
               </p>
             )}
-            <div className="overview-main">
-              <section className="focus-panel">
-                <div className="focus-copy">
-                  <span className="eyebrow">
-                    <span className="live-dot" /> YOUR WORK, IN MOTION
-                  </span>
-                  <h2>
-                    Small steps.
-                    <br />
-                    <em>Real progress.</em>
-                  </h2>
-                  <p>
-                    {data.total
-                      ? `${data.completed} of ${data.total} authorized tasks completed. Keep moving at your own pace.`
-                      : 'Every good day starts somewhere. Give your next idea a little space to grow.'}
-                  </p>
-                  <Link to="/board">
-                    Find your flow <ArrowUpRight size={18} />
-                  </Link>
-                </div>
-                <div className="focus-graphic" aria-hidden="true">
-                  <div className="focus-arch" />
-                  <span className="focus-orb" />
-                  <ArrowUpRight size={72} strokeWidth={1.2} />
-                  <span className="focus-cross">+</span>
-                </div>
-              </section>
-              <section className="surface progress-panel">
-                <header className="section-heading">
-                  <div>
-                    <p className="eyebrow">THE BIG PICTURE</p>
-                    <h2>Work in balance</h2>
-                  </div>
-                  <span className="mini-badge">All tasks</span>
-                </header>
-                <StatusChart data={data} />
-                <p className="scope-note">Live totals across all work you can access.</p>
-              </section>
-            </div>
           </>
         )
       )}
@@ -164,8 +119,7 @@ export function DashboardPage() {
         <section className="surface deadlines-panel">
           <header className="section-heading">
             <div>
-              <p className="eyebrow">MAKE ROOM FOR WHAT’S NEXT</p>
-              <h2>On the horizon</h2>
+              <h2>Upcoming deadlines</h2>
             </div>
             <Link to="/tasks" className="text-link">
               All tasks <ArrowUpRight size={15} />
@@ -201,11 +155,22 @@ export function DashboardPage() {
           )}
           <p className="scope-note">Deadlines from your latest 100 tasks. UTC calendar dates.</p>
         </section>
+        {data && !analytics.isError && !analytics.isPending && (
+          <section className="surface progress-panel">
+            <header className="section-heading">
+              <div>
+                <h2>Task status</h2>
+              </div>
+              <span className="mini-badge">All tasks</span>
+            </header>
+            <StatusChart data={data} />
+            <p className="scope-note">Live totals across all work you can access.</p>
+          </section>
+        )}
         <section className="surface priorities-panel">
           <header className="section-heading">
             <div>
-              <p className="eyebrow">KNOW WHERE TO BEGIN</p>
-              <h2>Priority, in perspective</h2>
+              <h2>Task priorities</h2>
             </div>
           </header>
           {tasks.isPending ? (
@@ -228,8 +193,7 @@ export function DashboardPage() {
       <section className="surface activity-panel">
         <header className="section-heading">
           <div>
-            <p className="eyebrow">LITTLE MOMENTS OF MOMENTUM</p>
-            <h2>The latest moves</h2>
+            <h2>Recent task activity</h2>
           </div>
           <Button
             variant="ghost"

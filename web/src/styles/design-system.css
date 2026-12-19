@@ -45,7 +45,7 @@
   }
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   font-weight: 650;
   letter-spacing: 1.6px;
   line-height: 1.6;
@@ -56,7 +56,7 @@
   gap: 10px;
   font-size: 30px;
   font-weight: 750;
-  letter-spacing: -1.8px;
+  letter-spacing: -0.03em;
   line-height: 1;
   color: var(--deep-blue);
 }
@@ -113,7 +113,7 @@
 }
 .story-copy .eyebrow {
   color: #e1e6ff;
-  font-size: 10px;
+  font-size: var(--font-size-xs);
 }
 .story-copy h1 {
   font-size: clamp(44px, 4.5vw, 72px);
@@ -149,7 +149,7 @@
   gap: 18px;
   padding-top: 18px;
   border-top: 1px solid #ffffff30;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 .story-footer span {
   display: inline-flex;
@@ -175,7 +175,7 @@
   align-items: center;
   gap: 6px;
   color: #5d6270;
-  font-size: 12px;
+  font-size: var(--font-size-sm);
 }
 .login-top > a:last-child:hover {
   color: var(--primary);
@@ -193,7 +193,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   letter-spacing: 1.5px;
   font-weight: 600;
   color: var(--primary);
@@ -207,12 +207,12 @@
   font-size: 41px;
   line-height: 1.12;
   font-weight: 650;
-  letter-spacing: -1.8px;
+  letter-spacing: -0.03em;
   margin-top: 19px;
 }
 .auth-intro {
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   line-height: 1.7;
   margin-top: 14px;
   margin-bottom: 32px;
@@ -258,7 +258,7 @@
 }
 .auth-switch {
   text-align: center;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   color: var(--muted-foreground);
   margin-top: 26px;
 }
@@ -278,7 +278,7 @@
   justify-content: center;
   gap: 8px;
   color: var(--muted-foreground);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 .login-form-wrap > .feedback {
   margin-bottom: 22px;
@@ -286,7 +286,7 @@
 .login-bottom {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: var(--muted-foreground);
 }
 /* Application shell */
@@ -302,17 +302,19 @@
   color: var(--muted-foreground);
   margin-bottom: 10px;
 }
-.page-heading h1 {
-  font-size: clamp(30px, 2.7vw, 41px);
+.page-heading h1,
+.page-heading h2 {
+  font-size: var(--font-size-2xl);
   line-height: 1.14;
   font-weight: 620;
-  letter-spacing: -1.8px;
+  letter-spacing: -0.03em;
 }
-.page-heading h1 > span {
+.page-heading h1 > span,
+.page-heading h2 > span {
   color: var(--primary);
 }
 .page-heading p:last-child {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   line-height: 1.7;
   color: var(--muted-foreground);
   margin-top: 12px;
@@ -335,7 +337,7 @@
 }
 .section-heading .eyebrow {
   color: var(--muted-foreground);
-  font-size: 8px;
+  font-size: var(--font-size-xs);
   letter-spacing: 1.3px;
   margin-bottom: 7px;
 }
@@ -350,7 +352,7 @@
   align-items: center;
   gap: 4px;
   color: var(--primary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 550;
   white-space: nowrap;
   min-height: 40px;
@@ -359,7 +361,7 @@
   text-decoration: underline;
 }
 .scope-note {
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   color: var(--muted-foreground);
   line-height: 1.7;
 }
@@ -367,7 +369,7 @@
   padding: 5px 9px;
   background: var(--muted);
   border-radius: 4px;
-  font-size: 9px;
+  font-size: var(--font-size-xs);
   color: var(--muted-foreground);
   white-space: nowrap;
 }
@@ -393,7 +395,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 550;
 }
 .kpi-strip article svg {
@@ -407,7 +409,7 @@
   font-variant-numeric: tabular-nums;
 }
 .kpi-strip article > p {
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   color: var(--muted-foreground);
 }
 .kpi-strip .metric-lime {
@@ -431,57 +433,9 @@
 .overview-main,
 .overview-secondary {
   display: grid;
-  grid-template-columns: 1.12fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
   margin-bottom: 22px;
-}
-.focus-panel {
-  display: flex;
-  position: relative;
-  background: var(--cobalt);
-  color: white;
-  padding: 30px;
-  min-height: 282px;
-  border-radius: 12px;
-  overflow: hidden;
-}
-.focus-copy {
-  max-width: 285px;
-  position: relative;
-  z-index: 1;
-}
-.focus-copy .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 8px;
-  color: #e7ebff;
-}
-.focus-copy h2 {
-  font-size: 36px;
-  line-height: 1.08;
-  font-weight: 500;
-  letter-spacing: -1.5px;
-  margin: 21px 0 14px;
-}
-.focus-copy em {
-  font-style: normal;
-  color: var(--lime);
-}
-.focus-copy p {
-  color: #e3e9ff;
-  max-width: 235px;
-  font-size: 11px;
-  line-height: 1.8;
-}
-.focus-copy > a {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid #ffffff70;
-  padding: 8px 0;
-  margin-top: 14px;
-  font-size: 11px;
 }
 .live-dot {
   display: inline-block;
@@ -490,51 +444,6 @@
   border-radius: 50%;
   background: var(--success);
   flex-shrink: 0;
-}
-.focus-copy .live-dot {
-  background: var(--lime);
-}
-.focus-graphic {
-  position: absolute;
-  right: -21px;
-  top: 45px;
-  width: 190px;
-  height: 230px;
-  transform: rotate(12deg);
-}
-.focus-arch {
-  position: absolute;
-  width: 148px;
-  height: 168px;
-  right: 0;
-  top: 18px;
-  border-radius: 90px 90px 0 0;
-  background: var(--lime);
-}
-.focus-graphic > svg {
-  position: absolute;
-  z-index: 1;
-  right: 30px;
-  top: 75px;
-  color: var(--deep-blue);
-}
-.focus-orb {
-  position: absolute;
-  z-index: 2;
-  width: 62px;
-  height: 62px;
-  background: var(--coral);
-  border-radius: 50%;
-  left: 0;
-  bottom: 4px;
-}
-.focus-cross {
-  position: absolute;
-  top: -17px;
-  right: 35px;
-  font-size: 40px;
-  font-weight: 200;
-  color: #dce5ff;
 }
 .progress-panel {
   padding: 27px 25px 19px;
@@ -571,11 +480,11 @@
   font-weight: 600;
 }
 .ring-label > span {
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   color: var(--muted-foreground);
 }
 .ring-segment {
-  animation: chart-enter 600ms ease-out both;
+  animation: chart-enter var(--duration-normal) var(--ease-standard) both;
 }
 .chart-legend {
   width: 140px;
@@ -586,7 +495,7 @@
   justify-content: space-between;
   gap: 14px;
   margin: 15px 0;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 .chart-legend dt {
   display: flex;
@@ -618,6 +527,9 @@
 .status-dot-done {
   background: var(--success);
 }
+.deadlines-panel {
+  grid-column: 1 / -1;
+}
 .deadlines-panel,
 .priorities-panel {
   padding: 24px 25px 18px;
@@ -641,11 +553,11 @@
   min-width: 63px;
   display: grid;
   gap: 3px;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
 }
 .deadline-day small {
-  font-size: 9px;
+  font-size: var(--font-size-xs);
   font-weight: 400;
   color: var(--muted-foreground);
 }
@@ -661,14 +573,14 @@
 }
 .deadline-list strong {
   display: block;
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   font-weight: 550;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .deadline-list .priority-badge {
-  font-size: 9px;
+  font-size: var(--font-size-xs);
   padding: 0;
   background: transparent;
 }
@@ -684,7 +596,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 .priority-row > span {
   min-width: 46px;
@@ -693,7 +605,7 @@
 .priority-row > strong {
   min-width: 15px;
   text-align: right;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
 }
 .bar-track {
@@ -707,7 +619,7 @@
   display: block;
   height: 100%;
   border-radius: 2px;
-  animation: bar-enter 550ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: bar-enter var(--duration-normal) var(--ease-standard) both;
   transform-origin: left;
 }
 .activity-panel {
@@ -752,7 +664,7 @@
   border-color: var(--mint);
 }
 .activity-timeline p {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   font-weight: 500;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -761,13 +673,13 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: var(--primary);
   margin-top: 3px;
 }
 .activity-timeline small {
   display: block;
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   color: var(--muted-foreground);
   margin-top: 5px;
   overflow-wrap: anywhere;
@@ -778,7 +690,7 @@
   align-items: center;
   gap: 13px;
   margin: 25px 0;
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--muted-foreground);
   line-height: 1.7;
 }
@@ -790,12 +702,12 @@
   background: #fff8df;
   padding: 11px 15px;
   border-radius: 7px;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: #746025;
   margin-bottom: 22px;
 }
 .page-enter {
-  animation: page-enter 300ms ease-out both;
+  animation: page-enter var(--duration-normal) var(--ease-standard) both;
 }
 .session-loading {
   min-height: 100svh;
@@ -807,12 +719,12 @@
   background: var(--paper);
 }
 .session-loading p {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   color: var(--muted-foreground);
 }
 .session-loading .eyebrow {
   color: var(--muted-foreground);
-  font-size: 8px;
+  font-size: var(--font-size-xs);
 }
 .loading-track {
   width: 120px;
@@ -901,22 +813,8 @@
 }
 
 @media (min-width: 1600px) {
-  .focus-panel {
-    min-height: 310px;
-  }
-  .focus-graphic {
-    right: 10px;
-    top: 50px;
-  }
 }
 @media (max-width: 1240px) {
-  .focus-graphic {
-    right: -75px;
-    opacity: 0.6;
-  }
-  .focus-copy {
-    max-width: 240px;
-  }
   .status-chart {
     gap: 12px;
   }
@@ -926,9 +824,6 @@
   }
   .chart-legend {
     width: 120px;
-  }
-  .focus-copy h2 {
-    font-size: 32px;
   }
   .login-story {
     padding-inline: 35px;
@@ -952,10 +847,10 @@
     letter-spacing: -2px;
   }
   .story-copy .eyebrow {
-    font-size: 8px;
+    font-size: var(--font-size-xs);
   }
   .story-copy > p:last-child {
-    font-size: 12px;
+    font-size: var(--font-size-sm);
   }
   .story-footer {
     flex-direction: column;
@@ -990,7 +885,7 @@
     font-size: 27px;
   }
   .login-top > a:last-child {
-    font-size: 10px;
+    font-size: var(--font-size-xs);
   }
   .login-form-wrap {
     padding: 55px 0;
@@ -999,7 +894,7 @@
     font-size: 39px;
   }
   .auth-chapter {
-    font-size: 9px;
+    font-size: var(--font-size-xs);
   }
 
   .overview-main,
@@ -1018,17 +913,7 @@
     font-size: 34px;
   }
   .kpi-strip article > p {
-    font-size: 9px;
-  }
-  .focus-panel {
-    min-height: 265px;
-  }
-  .focus-copy h2 {
-    font-size: 36px;
-  }
-  .focus-graphic {
-    right: 10px;
-    opacity: 1;
+    font-size: var(--font-size-xs);
   }
   .status-chart {
     gap: 34px;
@@ -1045,22 +930,21 @@
     align-items: flex-start;
     margin-bottom: 25px;
   }
-  .page-heading h1 {
-    font-size: 31px;
+  .page-heading h1,
+  .page-heading h2 {
+    font-size: var(--font-size-xl);
     letter-spacing: -1.4px;
   }
   .page-heading > [data-slot='button'] {
-    font-size: 11px;
-    padding-inline: 12px;
-    height: 39px;
-    margin-top: 23px;
+    min-height: var(--control-height);
+    margin-top: 0;
   }
   .page-heading p:last-child {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     max-width: 280px;
   }
   .page-heading .eyebrow {
-    font-size: 8px;
+    font-size: var(--font-size-xs);
   }
 }
 @media (max-width: 460px) {
@@ -1068,9 +952,10 @@
     flex-wrap: wrap;
     gap: 0;
   }
-  .page-heading h1 {
-    font-size: 32px;
-    max-width: 290px;
+  .page-heading h1,
+  .page-heading h2 {
+    font-size: var(--font-size-xl);
+    max-width: 100%;
   }
   .page-heading > [data-slot='button'] {
     margin-top: 18px;
@@ -1082,28 +967,10 @@
     padding: 16px;
   }
   .kpi-strip article > div {
-    font-size: 10px;
+    font-size: var(--font-size-xs);
   }
   .kpi-strip article > strong {
-    font-size: 32px;
-  }
-  .focus-panel {
-    padding: 25px;
-  }
-  .focus-graphic {
-    right: -60px;
-    top: 60px;
-    width: 165px;
-    opacity: 0.8;
-  }
-  .focus-copy {
-    max-width: 230px;
-  }
-  .focus-copy h2 {
-    font-size: 33px;
-  }
-  .focus-copy p {
-    max-width: 195px;
+    font-size: var(--font-size-xl);
   }
   .progress-panel,
   .deadlines-panel,
@@ -1125,7 +992,7 @@
     font-size: 27px;
   }
   .chart-legend > div {
-    font-size: 10px;
+    font-size: var(--font-size-xs);
   }
 }
 @media (prefers-reduced-motion: reduce) {

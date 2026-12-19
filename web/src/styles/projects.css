@@ -64,7 +64,7 @@
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 6px 14px;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
 }
 .project-card dd {
   overflow-wrap: anywhere;
@@ -75,7 +75,7 @@
   background: var(--muted);
   border-radius: 30px;
   padding: 4px 12px;
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   text-transform: capitalize;
 }
 .project-card .project-chip {
@@ -194,7 +194,7 @@
   display: block;
 }
 .project-stats span {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
 }
 .project-progress {
   display: grid;

@@ -5,7 +5,7 @@ async function signIn(page: Page, email = 'shell-desktop@cykeen.example.test') {
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill('Isolated-browser-password-123');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
 }
 
 test('desktop shell has honest destinations, accurate direct-route context and browser history', async ({

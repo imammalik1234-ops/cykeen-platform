@@ -13,7 +13,7 @@
 .calendar-navigation p,
 .calendar-unscheduled > p {
   color: var(--muted-foreground);
-  font-size: 0.8rem;
+  font-size: var(--font-size-xs);
   max-width: 42rem;
 }
 .calendar-controls,
@@ -28,7 +28,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--muted-foreground);
 }
 .calendar-jump input,
@@ -43,6 +43,15 @@
 .calendar-grid {
   padding: 0 1rem 1rem;
 }
+.calendar-scroll {
+  margin: var(--space-1);
+  border-radius: var(--radius-control-md);
+}
+.calendar-scroll-hint {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-xs);
+  padding: var(--space-2) var(--space-5);
+}
 .calendar-weekdays,
 .calendar-row {
   display: grid;
@@ -50,7 +59,7 @@
 }
 .calendar-weekdays {
   text-align: center;
-  font-size: 0.7rem;
+  font-size: var(--font-size-xs);
   color: var(--muted-foreground);
   padding-bottom: 0.5rem;
 }
@@ -75,9 +84,9 @@
 }
 .calendar-day header button {
   border-radius: 0.4rem;
-  min-width: 1.8rem;
-  min-height: 1.8rem;
-  font-size: 0.75rem;
+  min-width: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+  font-size: var(--font-size-xs);
 }
 .calendar-day header button:focus-visible,
 .calendar-task-title:focus-visible {
@@ -107,7 +116,7 @@
   min-width: 0;
 }
 .calendar-task-title {
-  font-size: 0.8rem;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   text-align: left;
   overflow-wrap: anywhere;
@@ -121,26 +130,26 @@
 }
 .calendar-card small {
   display: block;
-  font-size: 0.65rem;
+  font-size: var(--font-size-xs);
   color: var(--muted-foreground);
   overflow-wrap: anywhere;
 }
 .calendar-overdue {
-  border-left-color: #c24040;
+  border-left-color: var(--destructive);
 }
 .calendar-overdue .calendar-timing {
-  color: #b43838;
+  color: var(--destructive);
   font-weight: 600;
 }
 .calendar-completed {
-  border-left-color: #308458;
+  border-left-color: var(--success);
 }
 .calendar-completed .calendar-task-title {
   text-decoration: line-through;
   color: var(--muted-foreground);
 }
 .calendar-today {
-  border-left-color: #b67d20;
+  border-left-color: var(--warning);
 }
 .calendar-unscheduled {
   border-top: 1px solid var(--border);
@@ -155,20 +164,24 @@
 .calendar-loading,
 .calendar-empty {
   padding: 0.75rem 1.25rem;
-  font-size: 0.85rem;
+  font-size: var(--font-size-xs);
 }
 .calendar-agenda-date {
   display: none;
 }
-@media (max-width: 1000px) {
-  .calendar-badges > * {
-    font-size: 0.6rem;
-  }
+@media (max-width: 64rem) {
   .calendar-day {
     padding: 0.25rem;
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 64rem) {
+  .calendar-scroll {
+    max-height: min(36rem, 65svh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    border-block: 1px solid var(--border);
+  }
   .calendar-row {
     display: block;
   }
@@ -186,6 +199,7 @@
   }
   .calendar-day header button {
     padding: 0.25rem 0.5rem;
+    min-height: var(--control-height);
   }
   .calendar-add {
     min-width: 2.75rem !important;
@@ -203,6 +217,6 @@
     width: 100%;
   }
   .calendar-badges > * {
-    font-size: 0.7rem;
+    font-size: var(--font-size-xs);
   }
 }

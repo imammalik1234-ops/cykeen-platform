@@ -1,6 +1,5 @@
 import type { Analytics, Task } from '@/lib/api/client';
 import { priorities, statuses } from '@/features/tasks/task-meta';
-import { AnimatedNumber } from '@/components/ui/animated-number';
 
 export function StatusChart({ data }: { data: Analytics }) {
   const radius = 67;
@@ -39,9 +38,7 @@ export function StatusChart({ data }: { data: Analytics }) {
             })}
         </svg>
         <div className="ring-label">
-          <strong>
-            <AnimatedNumber value={data.completion_rate} suffix="%" />
-          </strong>
+          <strong>{data.completion_rate}%</strong>
           <span>complete</span>
         </div>
       </div>

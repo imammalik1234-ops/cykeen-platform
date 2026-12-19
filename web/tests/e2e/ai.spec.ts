@@ -8,7 +8,7 @@ test('AI drafts need human approval, metrics use created tasks and private histo
   await page.getByLabel('Email address').fill('admin@cykeen.example.test');
   await page.getByLabel('Password', { exact: true }).fill('Isolated-browser-password-123');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
   const setup = await page.evaluate(async () => {
     const me = await (await fetch('/api/auth/me')).json();
     const workspaces = await (await fetch('/api/workspaces')).json();

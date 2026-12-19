@@ -3,7 +3,6 @@ import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { useAuth } from './auth-context';
 import { AuthForm } from './auth-form';
 import { Brand } from '@/components/layout/brand';
-import { BrandArt } from '@/components/layout/brand-art';
 import { config } from '@/lib/config';
 
 export function RegisterPage() {
@@ -17,9 +16,8 @@ export function LoginPage({ register = false }: { register?: boolean }) {
   return (
     <div className="auth-canvas">
       <a href="#sign-in" className="skip-link">
-        Skip to sign in
+        {register ? 'Skip to registration' : 'Skip to sign in'}
       </a>
-      <BrandArt />
       <header className="auth-header">
         <Link to="/login" aria-label="CYKEEN home">
           <Brand />
@@ -43,16 +41,10 @@ export function LoginPage({ register = false }: { register?: boolean }) {
             <br />
             And a lot more colour to your work.
           </p>
-          <div className="auth-signature" aria-hidden="true">
-            <span>MAKE SPACE.</span>
-            <strong>
-              Make your move <ArrowUpRight size={24} />
-            </strong>
-          </div>
         </section>
         <section className="auth-card page-enter" aria-labelledby="auth-title">
           <span className="auth-chapter">
-            <span /> YOUR NEXT CHAPTER
+            <span /> {register ? 'CREATE ACCOUNT' : 'SIGN IN'}
           </span>
           <h2 id="auth-title">{register ? 'Make space for progress.' : 'Welcome back.'}</h2>
           <p className="auth-intro">

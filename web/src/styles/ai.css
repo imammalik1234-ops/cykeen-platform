@@ -1,6 +1,6 @@
 .ai-panel {
   display: grid;
-  gap: 1.2rem;
+  gap: var(--space-6);
 }
 .ai-panel h2,
 .ai-panel h3,
@@ -30,9 +30,9 @@
   text-transform: capitalize;
 }
 .ai-note {
-  font-size: 0.85rem;
+  font-size: var(--font-size-sm);
   color: var(--muted-foreground);
-  line-height: 1.6;
+  line-height: var(--line-height-body);
 }
 .ai-form {
   display: grid;
@@ -42,15 +42,15 @@
 }
 .ai-form label,
 .ai-draft-task label {
-  font-size: 0.86rem;
+  font-size: var(--font-size-xs);
   font-weight: 600;
 }
 .ai-form textarea,
 .ai-draft-task textarea,
 .ai-fields select {
   width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 0.7rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-control-md);
   padding: 0.8rem;
   background: var(--background);
   color: var(--foreground);
@@ -83,7 +83,7 @@
   border-radius: 0.8rem;
 }
 .ai-metrics dt {
-  font-size: 0.8rem;
+  font-size: var(--font-size-xs);
   color: var(--muted-foreground);
 }
 .ai-metrics dd {
@@ -118,7 +118,7 @@
 }
 .ai-observations small {
   display: block;
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--muted-foreground);
 }
 .ai-evidence button {

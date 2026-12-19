@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRightLeft, LoaderCircle, UserPlus, Users } from 'lucide-react';
+import { LoaderCircle, UserPlus, Users } from 'lucide-react';
 import { api, type WorkspaceInvitation, type WorkspaceMember } from '@/lib/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ConfirmAction } from '@/components/ui/confirm-action';
 import { useWorkspace } from './workspace-context';
 import { workspaceQueryKey } from './workspace-query-key';
 import { useAuth } from '@/features/auth/auth-context';
@@ -52,7 +53,7 @@ function WorkspaceSettingsContent() {
     ]);
     await refreshWorkspaces();
   };
-  async function run(action: () => Promise<unknown>, success: string) {
+  async function run(action: () => Promise<unknown>, success: string, rethrow = false) {
     setBusy(true);
     setError('');
     setMessage('');
@@ -62,6 +63,7 @@ function WorkspaceSettingsContent() {
       setMessage(success);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'The change could not be saved.');
+      if (rethrow) throw reason;
     } finally {
       setBusy(false);
     }
@@ -86,44 +88,43 @@ function WorkspaceSettingsContent() {
     }
   }
   async function removeMember(member: WorkspaceMember) {
-    if (
-      !window.confirm(`Remove ${member.email} from ${workspace!.name}? Their history will remain.`)
-    )
-      return;
     const target = transferTargets[member.user_id];
     await run(
       () => api.removeMember(workspace!.id, member.user_id, target ? Number(target) : undefined),
       `${member.email} was removed from the workspace.`,
+      true,
     );
   }
   async function transferOwnership() {
     const targetId = Number(ownerTarget);
     const target = members.find((member) => member.user_id === targetId);
-    if (
-      !target ||
-      !window.confirm(`Transfer ownership to ${target.email}? You will remain a workspace member.`)
-    )
-      return;
-    await run(async () => {
-      const updated = await api.transferOwnership(workspace!.id, targetId);
-      await refreshWorkspaces();
-      await selectWorkspace(updated.id);
-    }, `Ownership transferred to ${target.email}.`);
+    if (!target) return;
+    await run(
+      async () => {
+        const updated = await api.transferOwnership(workspace!.id, targetId);
+        await refreshWorkspaces();
+        await selectWorkspace(updated.id);
+      },
+      `Ownership transferred to ${target.email}.`,
+      true,
+    );
   }
   async function leave() {
     const target = transferTargets[workspace!.id];
-    if (!window.confirm(`Leave ${workspace!.name}? Your comments and activity will remain.`))
-      return;
-    await run(async () => {
-      await api.leaveWorkspace(workspace!.id, target ? Number(target) : undefined);
-      const available = await refreshWorkspaces();
-      if (available.length) await selectWorkspace(available[0].id);
-      navigate('/');
-    }, 'You left the workspace.');
+    await run(
+      async () => {
+        await api.leaveWorkspace(workspace!.id, target ? Number(target) : undefined);
+        const available = await refreshWorkspaces();
+        if (available.length) await selectWorkspace(available[0].id);
+        navigate('/');
+      },
+      'You left the workspace.',
+      true,
+    );
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-1 pb-10">
+    <div className="workspace-settings mx-auto max-w-5xl space-y-8 px-1 pb-10">
       <header>
         <p className="eyebrow">WORKSPACE</p>
         <h1 className="mt-2 text-3xl font-semibold">Workspace settings</h1>
@@ -142,7 +143,7 @@ function WorkspaceSettingsContent() {
         </p>
       )}
 
-      <section className="rounded-2xl border bg-card p-5 sm:p-7">
+      <section className="rounded-xl border bg-card p-5 sm:p-7">
         <h2 className="text-xl font-semibold">Workspace details</h2>
         {canManage ? (
           <form
@@ -190,7 +191,7 @@ function WorkspaceSettingsContent() {
         )}
       </section>
 
-      <section className="rounded-2xl border bg-card p-5 sm:p-7">
+      <section className="rounded-xl border bg-card p-5 sm:p-7">
         <div className="flex items-center gap-3">
           <Users className="text-primary" />
           <div>
@@ -214,7 +215,7 @@ function WorkspaceSettingsContent() {
                 className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
-                  <strong>{member.email}</strong>
+                  <strong className="break-all">{member.email}</strong>
                   <p className="text-sm text-muted-foreground">
                     {member.is_owner ? 'Owner' : member.role === 'admin' ? 'Admin' : 'Member'}
                   </p>
@@ -267,13 +268,12 @@ function WorkspaceSettingsContent() {
                               ))}
                           </select>
                         )}
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => void removeMember(member)}
-                        >
-                          Remove
-                        </Button>
+                        <ConfirmAction
+                          label="Remove"
+                          description={`Remove ${member.email} from ${workspace.name}? Their history will remain.`}
+                          disabled={busy}
+                          action={() => removeMember(member)}
+                        />
                       </>
                     )}
                 </div>
@@ -284,7 +284,7 @@ function WorkspaceSettingsContent() {
       </section>
 
       {canManage && (
-        <section className="rounded-2xl border bg-card p-5 sm:p-7">
+        <section className="rounded-xl border bg-card p-5 sm:p-7">
           <div className="flex items-center gap-3">
             <UserPlus className="text-primary" />
             <div>
@@ -294,25 +294,36 @@ function WorkspaceSettingsContent() {
               </p>
             </div>
           </div>
-          <form className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto_auto]" onSubmit={createInvite}>
-            <Input
-              aria-label="Invitee email"
-              type="email"
-              required
-              maxLength={254}
-              placeholder="person@example.com"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-            <select
-              aria-label="Invitation role"
-              value={inviteRole}
-              onChange={(event) => setInviteRole(event.target.value as 'member' | 'admin')}
-              className="h-12 rounded-lg border bg-background px-3"
-            >
-              <option value="member">Member</option>
-              {workspace.is_owner && <option value="admin">Admin</option>}
-            </select>
+          <form
+            className="mt-5 grid gap-3 items-end sm:grid-cols-[minmax(0,1fr)_auto_auto]"
+            onSubmit={createInvite}
+          >
+            <div className="field">
+              <label htmlFor="invitee-email">Invitee email</label>
+              <Input
+                id="invitee-email"
+                aria-label="Invitee email"
+                type="email"
+                required
+                maxLength={254}
+                placeholder="person@example.com"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="invitation-role">Invitation role</label>
+              <select
+                id="invitation-role"
+                aria-label="Invitation role"
+                value={inviteRole}
+                onChange={(event) => setInviteRole(event.target.value as 'member' | 'admin')}
+                className="h-12 rounded-lg border bg-background px-3"
+              >
+                <option value="member">Member</option>
+                {workspace.is_owner && <option value="admin">Admin</option>}
+              </select>
+            </div>
             <Button type="submit" disabled={busy}>
               {busy ? <LoaderCircle className="animate-spin" /> : <UserPlus />}Create invitation
             </Button>
@@ -358,7 +369,7 @@ function WorkspaceSettingsContent() {
         </section>
       )}
 
-      <section className="rounded-2xl border border-destructive/30 bg-card p-5 sm:p-7">
+      <section className="rounded-xl border border-destructive/30 bg-card p-5 sm:p-7">
         <h2 className="text-xl font-semibold">Leave this workspace</h2>
         {workspace.is_owner ? (
           <p className="mt-2 text-muted-foreground">Transfer ownership before leaving.</p>
@@ -384,9 +395,12 @@ function WorkspaceSettingsContent() {
                   ))}
               </select>
             </div>
-            <Button type="button" variant="outline" onClick={() => void leave()}>
-              Leave workspace
-            </Button>
+            <ConfirmAction
+              label="Leave workspace"
+              description={`Leave ${workspace.name}? Your comments and activity will remain.`}
+              disabled={busy}
+              action={leave}
+            />
           </div>
         )}
         {workspace.is_owner && members.length > 1 && (
@@ -407,15 +421,12 @@ function WorkspaceSettingsContent() {
                   </option>
                 ))}
             </select>
-            <Button
-              type="button"
-              variant="outline"
+            <ConfirmAction
+              label="Transfer ownership"
+              description={`Transfer ownership to ${members.find((member) => member.user_id === Number(ownerTarget))?.email || 'the selected member'}? You will remain a workspace member.`}
               disabled={!ownerTarget || busy}
-              onClick={() => void transferOwnership()}
-            >
-              <ArrowRightLeft />
-              Transfer ownership
-            </Button>
+              action={transferOwnership}
+            />
           </div>
         )}
       </section>

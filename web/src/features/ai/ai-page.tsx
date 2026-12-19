@@ -8,10 +8,7 @@ export function AIPage() {
     <div className="page-enter ai-page" key={workspace?.id}>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">CLARITY FOR THE WORK AHEAD</p>
-          <h1>
-            CYKEEN AI<span>.</span>
-          </h1>
+          <h1>CYKEEN Intelligence</h1>
           <p>
             Ask about work you can access in {workspace?.name}. Open a project's AI tab for planning
             and progress intelligence.

@@ -9,7 +9,7 @@ test('assignment, project membership, mentions and notification consumption use 
   await page.getByLabel('Email address').fill('admin@cykeen.example.test');
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
   const setup = await page.evaluate(async () => {
     const auth = await (await fetch('/api/auth/me')).json();
     const workspaces = await (await fetch('/api/workspaces')).json();
@@ -59,7 +59,7 @@ test('assignment, project membership, mentions and notification consumption use 
   await page.getByLabel('Email address').fill('member@cykeen.example.test');
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
   await page.getByRole('combobox', { name: 'Workspace' }).selectOption(String(setup.workspaceId));
   await page.goto('/notifications');
   await expect(page.getByRole('button', { name: 'Unread (5)' })).toBeVisible();

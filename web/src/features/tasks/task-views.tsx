@@ -1,4 +1,4 @@
-import { CalendarDays, Check, MessageSquare, MoveUpRight, MoreHorizontal } from 'lucide-react';
+import { CalendarDays, Check, MessageSquare, MoveUpRight } from 'lucide-react';
 import type { Category, PublicUser, Task, TaskStatus } from '@/lib/api/client';
 import { statuses, formatDate, initials } from './task-meta';
 import { PriorityBadge, StatusBadge } from '@/components/ui/task-badge';
@@ -128,7 +128,6 @@ export function TaskBoard({ tasks, categories, team, open, changeStatus, pending
               <span className={`legend-dot status-dot-${status.value}`} />
               <h2>{status.label}</h2>
               <span className="column-count">{group.length}</span>
-              <MoreHorizontal size={17} aria-hidden="true" />
             </header>
             <p className="column-caption">{status.short}</p>
             <ul>

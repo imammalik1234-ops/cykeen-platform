@@ -18,7 +18,7 @@ test('stored markup and template syntax remain inert across projects, comments a
   await expect(page.getByRole('heading', { name: 'Create your workspace' })).toBeVisible();
   await page.getByLabel('Workspace name').fill('Security assessment workspace');
   await page.getByRole('button', { name: 'Create workspace', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
   const setup = await page.evaluate(async (content) => {
     const me = await (await fetch('/api/auth/me')).json();
     const workspaces = await (await fetch('/api/workspaces')).json();

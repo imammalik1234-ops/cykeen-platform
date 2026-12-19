@@ -115,26 +115,19 @@ export function TasksPage({
     !!filters.due_to ||
     !!filterError ||
     (!project && (!!filters.project_id || !!filters.workspace_only));
+  const Heading = project ? 'h2' : 'h1';
   const directoryError = directory.categories.error || directory.team.error;
   return (
     <div className="tasks-page page-enter">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">MAKE THE IMPORTANT THINGS HAPPEN</p>
-          <h1>
-            {project
-              ? 'Project tasks'
-              : calendar
-                ? 'Make room for what matters'
-                : board
-                  ? 'Find your flow'
-                  : 'A little focus goes far'}
-            <span>.</span>
-          </h1>
+          <Heading>
+            {project ? 'Project tasks' : calendar ? 'Calendar' : board ? 'Board' : 'Tasks'}
+          </Heading>
           <p>
             {board
               ? 'A clear view of what’s moving. One step at a time.'
-              : 'Your ideas, priorities, and next small wins. All in one place.'}
+              : 'Manage and organize the work you can access.'}
           </p>
         </div>
         {!readOnly && (

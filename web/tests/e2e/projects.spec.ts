@@ -11,7 +11,7 @@ test('revoked restricted-project tasks leave an active workspace list without lo
   await page.getByLabel('Email address').fill('admin@cykeen.example.test');
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
   const setup = await page.evaluate(async () => {
     const auth = await (await fetch('/api/auth/me')).json();
     const workspaces = await (await fetch('/api/workspaces')).json();
@@ -56,7 +56,7 @@ test('revoked restricted-project tasks leave an active workspace list without lo
     await member.getByLabel('Email address').fill('member@cykeen.example.test');
     await member.getByLabel('Password', { exact: true }).fill(password);
     await member.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await expect(member.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+    await expect(member.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
     await member
       .getByRole('combobox', { name: 'Workspace' })
       .selectOption(String(setup.workspaceId));
@@ -102,7 +102,7 @@ test('project creation, scoped tasks, movement, members, history and archive on 
   await page.getByLabel('Email address').fill('admin@cykeen.example.test');
   await page.getByLabel('Password', { exact: true }).fill('Isolated-browser-password-123');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
   await page.getByLabel('Workspace', { exact: true }).selectOption({ label: 'CYKEEN Project QA' });
   await page.getByRole('link', { name: 'Projects', exact: true }).first().click();
 

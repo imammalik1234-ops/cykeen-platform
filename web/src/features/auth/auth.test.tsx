@@ -68,9 +68,7 @@ describe('authentication experience', () => {
     const router = mount();
     expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeVisible();
     expect(router.state.location.pathname).toBe('/login');
-    expect(
-      screen.queryByRole('heading', { name: /Your day, in full colour/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Workspace overview/ })).not.toBeInTheDocument();
   });
   it('validates email and password without sending login', async () => {
     const fetcher = mockApi();
@@ -84,7 +82,7 @@ describe('authentication experience', () => {
     const fetcher = mockApi();
     mount('/login');
     await fillLogin();
-    expect(await screen.findByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: /Workspace overview/ })).toBeVisible();
     expect(fetcher).toHaveBeenCalledWith(
       '/api/auth/login',
       expect.objectContaining({
@@ -112,7 +110,7 @@ describe('authentication experience', () => {
   it('restores a real session response and redirects away from login', async () => {
     mockApi(true);
     mount('/login');
-    expect(await screen.findByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: /Workspace overview/ })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Account menu' })).toHaveTextContent(
       session.user.email,
     );
@@ -163,7 +161,7 @@ describe('authentication experience', () => {
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Service unavailable');
     expect(screen.getByRole('button', { name: 'Retry sign out' })).toBeVisible();
-    expect(screen.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+    expect(screen.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
   });
   it('expires the session and redirects to login', async () => {
     mockApi(true);

@@ -20,7 +20,7 @@ test('workspace onboarding, invitations, member roles, ownership transfer, and l
   await expect(page.getByRole('heading', { name: 'Create your workspace' })).toBeVisible();
   await page.getByLabel('Workspace name').fill('Browser Collaboration Space');
   await page.getByRole('button', { name: 'Create workspace' }).click();
-  await expect(page.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
   await page.getByRole('link', { name: 'Workspace settings' }).click();
   await expect(page.getByRole('heading', { name: 'Workspace settings' })).toBeVisible();
 
@@ -53,7 +53,7 @@ test('workspace onboarding, invitations, member roles, ownership transfer, and l
     expect(requestUrls.every((url) => !url.includes(rawToken!))).toBe(true);
     await invitee.getByRole('button', { name: 'Join workspace' }).click();
     expect(submittedToken).toBe(rawToken);
-    await expect(invitee.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+    await expect(invitee.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
     expect(invitee.url()).not.toContain(rawToken!);
     await expect(invitee.getByRole('combobox', { name: 'Workspace' })).toHaveValue(/\d+/);
 
@@ -68,19 +68,31 @@ test('workspace onboarding, invitations, member roles, ownership transfer, and l
     await page
       .getByLabel('Transfer ownership to')
       .selectOption({ label: 'member@cykeen.example.test' });
-    page.once('dialog', (dialog) => void dialog.accept());
     await page.getByRole('button', { name: 'Transfer ownership', exact: true }).click();
+    await expect(page.getByRole('alertdialog')).toContainText(
+      'You will remain a workspace member.',
+    );
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Confirm', exact: true })
+      .click();
     await expect(page.locator('.space-identity small')).toContainText('Workspace member');
 
     await invitee.goto('/settings/workspace');
     await expect(invitee.getByRole('heading', { name: 'Leave this workspace' })).toBeVisible();
     await invitee.getByLabel('Transfer ownership to').selectOption({ label: email });
-    invitee.once('dialog', (dialog) => void dialog.accept());
     await invitee.getByRole('button', { name: 'Transfer ownership', exact: true }).click();
+    await invitee
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Confirm', exact: true })
+      .click();
     await expect(invitee.getByRole('button', { name: 'Leave workspace' })).toBeVisible();
-    invitee.once('dialog', (dialog) => void dialog.accept());
     await invitee.getByRole('button', { name: 'Leave workspace' }).click();
-    await expect(invitee.getByRole('heading', { name: /Your day, in full colour/ })).toBeVisible();
+    await invitee
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Confirm', exact: true })
+      .click();
+    await expect(invitee.getByRole('heading', { name: /Workspace overview/ })).toBeVisible();
   } finally {
     await inviteeContext.close();
   }
