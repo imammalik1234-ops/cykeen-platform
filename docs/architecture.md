@@ -61,7 +61,7 @@ sequenceDiagram
     participant UI as React client
     participant API as FastAPI
     participant DB as PostgreSQL
-    User->>UI: Register / sign in
+    User->>UI: Sign in
     UI->>API: Credentials + trusted Origin
     API->>DB: Verify password / rotate session
     API-->>UI: HttpOnly cookie + CSRF token
@@ -103,7 +103,7 @@ flowchart TD
     Human --> Approve[Explicit approval request]
     Approve --> Policy[Revalidate proposal / permissions / task policy]
     Policy --> Commit[Atomic task creation and approved proposal state]
-    Commit --> Repeat[Repeated approval returns existing outcome]
+    Commit --> Repeat[Repeated identical approval returns existing outcome]
 ```
 
 Retrieval uses deterministic, authorization-filtered SQL and bounded text matching in `backend/ai_context.py`. Snapshots disclose their coverage; server-computed facts and model interpretation remain distinct. `ai_service.py` validates proposals and coordinates persistence/approval; `ai_runtime.py` and `ai_provider.py` own admission and external calls. There is no model-controlled SQL, vector store or autonomous write agent. Provider failures leave retryable UI states. The portfolio recording injects `web/scripts/e2e_ai.py` only in the disposable acceptance server.
