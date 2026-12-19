@@ -74,4 +74,3 @@ Backend, database models/migrations, frozen schemas, both lockfiles, dependency 
 Full screen-reader, zoom/text-spacing, physical-device/cross-browser, capacity/performance, real-provider quality/cost and asset/legal acceptance remain open. The approved PRD's inherited risks remain in force, including account lifecycle, concurrent-edit handling, reporting completeness, distributed budgets and production operations. Portfolio presentation does not resolve those release gates. No software licence, production deployment or public-release approval is implied.
 
 The owner subsequently requested portfolio release preparation. Its documentation/media-only packaging follows this verified application checkpoint and must also pass final-head CI before handoff. [Portfolio readiness and release recommendation](portfolio-release.md) records the package and prerequisites. Stop at Phase 2: no Phase 3 implementation, main merge or public deployment.
-
