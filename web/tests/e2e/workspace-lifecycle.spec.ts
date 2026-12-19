@@ -89,7 +89,15 @@ test('workspace onboarding, invitations, member roles, ownership transfer, and l
     await page.getByRole('button', { name: 'Transfer ownership', exact: true }).click();
     await confirmation.getByRole('button', { name: 'Confirm', exact: true }).click();
     await expect(confirmation.getByRole('alert')).toContainText('Synthetic transfer unavailable');
-    await expect(role).toBeVisible();
+    expect(
+      await page.evaluate(async () => {
+        const workspaces = await (await fetch('/api/workspaces')).json();
+        return workspaces.find(
+          (workspace: { name: string; is_owner: boolean }) =>
+            workspace.name === 'Browser Collaboration Space',
+        )?.is_owner;
+      }),
+    ).toBe(true);
     await page.unroute('**/api/workspaces/*/ownership-transfer');
     await page
       .getByRole('alertdialog')
