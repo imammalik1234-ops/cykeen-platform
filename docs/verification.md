@@ -1,5 +1,13 @@
 # Verification register
 
+## Current portfolio preparation ? 19 December 2026
+
+[Portfolio candidate report](portfolio-release.md) and [Phase 2 closure](cykeen-2-phase-2-batch-3.md) supersede the historical counts below for candidate selection. Full [CI run 50450585895](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/50450585895) at `52ec5a96e707683e9c104a35fc9865e9034671b9` passed all three jobs: 430 PostgreSQL cases / one justified SQLite catalog skip, 339 default-backend passes / 92 scoped skips, 129 React cases, 59 legacy JavaScript cases, 25 Chrome cases and eight design-system cases. Production Node audits returned zero vulnerabilities; development audits reported 20 root findings (19 moderate, one high) and seven web moderate findings. These are dated results, not a clean dependency or production-readiness claim.
+
+Selected application `3c9d9c28c3e0b0f684e7950367de511d4c141e76` passed [CI run 50452927410](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/50452927410): the same backend/React/legacy counts, now **26 Chrome cases** (4.4m) plus **eight design cases** (11.5s), all green. Final documentation/media packaging requires its own successful final-head CI; exact selection is recorded in the candidate report and handoff. No existing CI gate is removed or weakened.
+
+## Historical milestone records
+
 Current implementation extends through migration 011. The results below are historical milestone records, not current checkout results. See [Phase 7](phase-7-ai.md), [Phase 8A](phase-8a-security-assessment.md) and [repository review](repository-review.md) for their separately scoped evidence.
 
 Phase 4E verification completed on **13 November 2026 (Asia/Singapore)**.

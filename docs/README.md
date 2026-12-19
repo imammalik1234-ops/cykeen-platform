@@ -2,6 +2,13 @@
 
 Current product documentation describes implementation through migration **011**. Historical reports retain their milestone scope and results; their counts are not current verification results.
 
+## Portfolio candidate
+
+- [Readiness, checkpoint and exact verification](portfolio-release.md)
+- [Release notes](release-notes.md)
+- [Actual application screenshots and tour](screenshot-inventory.md)
+- [Phase 2 closure evidence](cykeen-2-phase-2-batch-3.md)
+
 ## Start here
 
 | Document | Purpose |

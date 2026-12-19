@@ -10,7 +10,13 @@ Description:
 
 Topics: `cykeen`, `project-management`, `task-management`, `team-collaboration`, `multi-tenant`, `fastapi`, `react`, `typescript`, `python`, `postgresql`, `ai-assisted-workflows`.
 
-## Inspection and update status
+## Current read-only inspection ? 19 December 2026
+
+GitHub connector metadata confirms repository ID `1452038100`, **private** visibility, default branch **main**, the expected clone URL and authenticated admin/push permission. The local Git origin matches. `ls-remote` confirms main remains `7613048a96af271837f5fe1959073b88cf0183be`; candidate work is backed up on `design/phase-2-batch-3`. CI has successful `checks`, `web` and `acceptance` contexts. See [current candidate evidence](portfolio-release.md).
+
+About/topics, account plan, rulesets/branch protection and alert/security-update enablement have not been verified in this pass. No remote settings, visibility, licence or main-branch changes are authorized by the preparation task. Existing historical inspection below remains dated context.
+
+## Historical inspection and update status
 
 During the 16 November 2026 repository review, the local branch was main and origin identified the repository above. GitHub CLI was unavailable in PATH/standard installation locations, Git had no usable noninteractive GitHub credential and the GitHub plugin was not connected. Consequently remote privacy, default branch, feature settings, About metadata, plan, branch protections/rulesets and Dependabot alert/security-update state could not be inspected or changed. No visibility or protection change was attempted. These requested settings must not be presented as verified remote results.
 

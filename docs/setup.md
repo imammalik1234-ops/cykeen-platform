@@ -1,6 +1,6 @@
 # Local development setup
 
-CYKEEN requires Python 3.11+, a supported Node runtime (`^22.22.2 || ^24.15.0 || >=26.0.0`), npm and PostgreSQL. The dedicated workstation environment uses PostgreSQL **17.11**, database `cykeen_dev` and schema **011**. Node 24.15+ within the 24.x line is recommended. Use `127.0.0.1` consistently.
+CYKEEN requires Python 3.11+, a supported Node runtime (`^22.22.2 || ^24.15.0 || >=26.0.0`), npm and PostgreSQL. Initialize a new dedicated database at schema **011**. CI verifies PostgreSQL 16; the recorded development workstation uses PostgreSQL 17.11. Use the Node version range in `web/package.json`. Use `127.0.0.1` consistently.
 
 ## Install dependencies
 
@@ -17,13 +17,13 @@ Root npm tooling covers retained JavaScript/exercises; `web/` is the React appli
 
 ## Configure a dedicated database
 
-Follow [local PostgreSQL](local-postgres.md) before connecting. Never reuse a protected database or assume an existing listener is suitable. On a new checkout only, copy `.env.example` to ignored `.env` and replace placeholders locally. Preserve an existing `.env`; do not overwrite it. Do not put credentials in shell history, screenshots or tracked files.
+Provision a new PostgreSQL database and a dedicated application role with schema permissions. Set the host, port, database and role for that target explicitly. The [local PostgreSQL guide](local-postgres.md) records the existing owner workstation and its protected boundaries; other machines should use their own isolated target. Never reuse a protected database or assume an existing listener is suitable. On a new checkout only, copy `.env.example` to ignored `.env` and replace placeholders locally. Preserve an existing `.env`; do not overwrite it. Do not put credentials in shell history, screenshots or tracked files.
 
 Required settings:
 
 | Setting | Local development value |
 |---|---|
-| `DATABASE_URL` | Explicit PostgreSQL+psycopg URL for `cykeen_app` at `127.0.0.1:55433/cykeen_dev`; password supplied privately |
+| `DATABASE_URL` | Explicit `postgresql+psycopg://ROLE:PASSWORD@HOST:PORT/DATABASE` for the new dedicated database; supply the real value privately |
 | `ENVIRONMENT` | `development` |
 | `APP_ORIGIN` | `http://127.0.0.1:8000` |
 | `SECURE_COOKIES` | `false` for local HTTP only |

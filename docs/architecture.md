@@ -1,6 +1,6 @@
 # CYKEEN architecture
 
-CYKEEN is a modular FastAPI application with a React/TypeScript interface and PostgreSQL persistence. The current schema checkpoint is **011**. Modules share transactions and storage; there is no broker, worker service or separately deployed notification service.
+CYKEEN is a modular FastAPI application with a React/TypeScript interface and PostgreSQL persistence. The portfolio candidate retains schema checkpoint **011**; Phase 2 changes frontend presentation, not backend contracts. See [candidate verification](portfolio-release.md). Modules share transactions and storage; there is no broker, worker service or separately deployed notification service.
 
 ```mermaid
 flowchart TD
@@ -52,3 +52,58 @@ Planning returns editable proposals. Explicit atomic, idempotent approval create
 SQLAlchemy owns session lifetimes and parameterized operations. Writes are transactional; cleanup rolls back incomplete work. PostgreSQL constraints, composite foreign keys and triggers enforce additional tenant/history invariants. The explicit migration runner plans before writes, locks operations and rejects unsupported history. No migration runs during API startup.
 
 Development requires an explicit PostgreSQL URL. SQLite is supported only in explicit isolated test mode. Engines pre-ping pooled connections and apply a five-second PostgreSQL connection timeout. Database errors return sanitized 503 responses. See [database](database.md), [local cluster boundaries](local-postgres.md), [security](security.md) and [roadmap](roadmap.md).
+
+## Authentication and authorization workflow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as React client
+    participant API as FastAPI
+    participant DB as PostgreSQL
+    User->>UI: Register / sign in
+    UI->>API: Credentials + trusted Origin
+    API->>DB: Verify password / rotate session
+    API-->>UI: HttpOnly cookie + CSRF token
+    UI->>API: GET /api/auth/me (cookie)
+    API-->>UI: Current user + CSRF token
+    UI->>API: Mutation + cookie + Origin + CSRF + workspace selector
+    API->>DB: Resolve active session and workspace membership
+    API->>DB: Apply project/task policy and lifecycle checks
+    alt Authorized
+        API->>DB: Transactional mutation + history/notifications
+        API-->>UI: Resource / success
+    else Denied or unavailable
+        API-->>UI: Sanitized error, no unauthorized write
+    end
+    User->>UI: Sign out
+    UI->>API: POST /api/auth/logout + CSRF
+    API->>DB: Delete session
+    API-->>UI: Clear cookie
+```
+
+Registration creates the account only; workspace creation/invitation acceptance is a separate authenticated step. Roles are scoped: workspace owner/admin/member and project owner/manager/member. Frontend affordances reflect these policies while the API enforces them on every request.
+
+## Retrieval, proposal and approval workflow
+
+```mermaid
+flowchart TD
+    Request[Authenticated project/workspace request] --> Scope[Current tenant and resource authorization]
+    Scope --> Retrieve[Bounded SQL retrieval over authorized work]
+    Retrieve --> Snapshot[Measured facts + evidence IDs + coverage limits]
+    Snapshot --> Release[Release read transaction]
+    Release --> Admission[Provider request under process-local budgets]
+    Admission --> Provider[OpenAI structured output]
+    Provider --> Validate[Validate output and evidence references]
+    Validate --> Recheck[Recheck current source access]
+    Recheck --> Kind{Request type}
+    Kind -->|Summary / question| Answer[Return evidence-linked answer / save private turn]
+    Kind -->|Planning| Draft[Persist editable proposal]
+    Draft --> Human[User edits and selects tasks]
+    Human --> Approve[Explicit approval request]
+    Approve --> Policy[Revalidate proposal / permissions / task policy]
+    Policy --> Commit[Atomic task creation and approved proposal state]
+    Commit --> Repeat[Repeated approval returns existing outcome]
+```
+
+Retrieval uses deterministic, authorization-filtered SQL and bounded text matching in `backend/ai_context.py`. Snapshots disclose their coverage; server-computed facts and model interpretation remain distinct. `ai_service.py` validates proposals and coordinates persistence/approval; `ai_runtime.py` and `ai_provider.py` own admission and external calls. There is no model-controlled SQL, vector store or autonomous write agent. Provider failures leave retryable UI states. The portfolio recording injects `web/scripts/e2e_ai.py` only in the disposable acceptance server.

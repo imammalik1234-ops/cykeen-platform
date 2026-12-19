@@ -1,0 +1,64 @@
+{
+  "source_commit": "a56b669c1777ff4e3a3b8b7c79492aa74dfb408a",
+  "ci_run": 50451595993,
+  "scenario": "portfolio walkthrough uses real workflows and disposable synthetic studio data",
+  "screenshots": [
+    {
+      "file": "calendar-mobile.png",
+      "width": 375,
+      "height": 1793,
+      "sha256": "d03480ac0527a5d8c154eaf20d8d901b5631a16cdf9ed616278ea63fda45c1ab"
+    },
+    {
+      "file": "calendar.png",
+      "width": 1440,
+      "height": 1961,
+      "sha256": "7ad38a9f62259672efcb9d2e39e07460a9cb49e429f9fe9db606abe1a6663c1d"
+    },
+    {
+      "file": "dashboard.png",
+      "width": 1440,
+      "height": 1723,
+      "sha256": "412c42df4e1c488f8d30681b746ea4405d1513ebc8c6e415b82be129835ff8b1"
+    },
+    {
+      "file": "intelligence.png",
+      "width": 1440,
+      "height": 1428,
+      "sha256": "47ad75c59447e8936fa83012aa2c42ee389a559639b8c0aaf8eaef98ed9491bf"
+    },
+    {
+      "file": "project-detail.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "bdc5ca1de3f4e4c4faf8042d426f86ff05f11f24b9a7335e65bbb8757201f4da"
+    },
+    {
+      "file": "projects.png",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "c32e5d8983555666780083a0f976000db771e22cb693257fa12362267f330c31"
+    },
+    {
+      "file": "task-board.png",
+      "width": 1440,
+      "height": 1727,
+      "sha256": "799bce85809f81c5a1ca5981a5eb69b3bb5c82e13a94aa67aaa9e1e793e84f76"
+    },
+    {
+      "file": "team-administration.png",
+      "width": 1440,
+      "height": 1912,
+      "sha256": "bbd144e3cc7670ce9a0e77b9dff61c120ab820c2a66f2a04bf54ad7cba438f7d"
+    }
+  ],
+  "video": {
+    "file": "product-tour.webm",
+    "sha256": "89e03b32e6a6c226097eeb171e1c7a1caf60656c8e6904e9c0c5fd51de6a2183",
+    "duration_seconds": 30.48,
+    "width": 1440,
+    "height": 1000,
+    "fps": 25,
+    "has_audio": false
+  }
+}

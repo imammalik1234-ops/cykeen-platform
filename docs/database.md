@@ -18,6 +18,83 @@ Membership is the outer tenant boundary. Workspace ownership references an activ
 
 Projects cannot be deleted through normal lifecycle operations. Project events are append-only. Tasks ever linked to a project retain their identity, comments and activity permanently, including after detachment. Database guards supplement application authorization and retention checks. See [architecture](architecture.md), [workspace lifecycle](workspace-api.md) and [project foundation](phase-4b2-foundation.md).
 
+## Entity relationship diagram
+
+Portfolio candidate schema **011**, reconciled with `backend/models.py` and the frozen migration/export contracts. This diagram shows the principal foreign-key relationships; secondary actor/creator references and indexes are omitted for readability. Workspace and project ownership additionally use deferred composite membership constraints. Nullable workspace columns in legacy-compatible tables remain nullable in storage; request policy enforces current tenant boundaries.
+
+```mermaid
+erDiagram
+    users ||--o{ sessions : authenticates
+    users ||--o{ workspace_memberships : joins
+    workspaces ||--o{ workspace_memberships : contains
+    workspaces ||--o{ membership_events : records
+    users ||--o{ membership_events : subject
+    workspaces ||--o{ workspace_invitations : invites
+    workspaces ||--o{ projects : contains
+    projects ||--o{ project_memberships : contains
+    users ||--o{ project_memberships : participates
+    projects ||--o{ project_events : records
+    workspaces |o--o{ categories : scopes
+    workspaces |o--o{ tasks : scopes
+    projects |o--o{ tasks : groups
+    users ||--o{ tasks : owns
+    users |o--o{ tasks : assigned
+    categories |o--o{ tasks : categorizes
+    tasks ||--o{ task_comments : discussion
+    tasks ||--o{ task_activity : history
+    task_comments ||--o{ comment_mentions : mentions
+    users ||--o{ comment_mentions : recipient
+    workspaces ||--o{ notifications : scopes
+    users ||--o{ notifications : receives
+    projects |o--o{ notifications : references
+    tasks |o--o{ notifications : references
+    task_comments |o--o{ notifications : references
+    users ||--o{ ai_conversations : creates
+    workspaces ||--o{ ai_conversations : scopes
+    projects |o--o{ ai_conversations : scopes
+    ai_conversations ||--o{ ai_messages : contains
+    users ||--o{ ai_proposals : creates
+    workspaces ||--o{ ai_proposals : scopes
+    projects ||--o{ ai_proposals : plans
+    users ||--o{ ai_usage_records : requests
+    workspaces ||--o{ ai_usage_records : scopes
+    projects |o--o{ ai_usage_records : scopes
+    users {
+        int id PK
+        string email
+        string password_hash
+    }
+    workspaces {
+        int id PK
+        int owner_user_id FK
+        string slug
+    }
+    projects {
+        int id PK
+        int workspace_id FK
+        int owner_user_id FK
+        string access_mode
+        string status
+    }
+    tasks {
+        int id PK
+        int project_id FK
+        int owner_id FK
+        int assignee_id FK
+        boolean ever_project_linked
+        date due_date
+    }
+    ai_proposals {
+        int id PK
+        int project_id FK
+        string request_id
+        string status
+        json plan
+    }
+```
+
+`schema_migrations` is runner metadata outside the 19 ORM domain tables. Proposal plans, approved task IDs, evidence and tracked authorization scope use structured JSON; advisory sequencing inside a proposal does not implement task dependencies. There is no embedding/vector table. [Request and approval diagrams](architecture.md#retrieval-proposal-and-approval-workflow).
+
 ## Migration checkpoints
 
 | Version | Introduced capability |

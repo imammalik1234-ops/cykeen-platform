@@ -37,4 +37,41 @@ Reviewed intermediate actual screenshots for mobile/tablet dashboard, task list,
 | Baseline route harness/report | `8363405` | Pushed to verified private origin |
 | Application integration | `52ec5a96e707683e9c104a35fc9865e9034671b9` | Pushed; `ls-remote` matches |
 
-Final verification is in progress. This report does not yet assert Phase 2 closure or final-checkpoint CI success.
+## Phase 2 implementation closure
+
+Phase 2 application integration is complete at **`3c9d9c28c3e0b0f684e7950367de511d4c141e76`**. [CI run 50452927410](https://github.com/imammalik1234-ops/cykeen-platform/actions/runs/50452927410) completed successfully with `checks`, `web` and `acceptance` green:
+
+| Gate | Exact result |
+| --- | --- |
+| Full owned PostgreSQL | **430 passed / one allowed skip**, 215.03s; the skip is the SQLite parameter of the PostgreSQL-catalog inventory |
+| Default backend/coverage job | **339 passed / 92 scoped skips**, 186.32s; this is separate from complete PostgreSQL acceptance |
+| Complete React | **129 passed across 10 files**, no failures/skips |
+| Legacy JavaScript | **59 passed across five suites** |
+| Complete application Chrome | **26 passed**, zero failed/skipped/flaky, **4.4m**; one worker, zero retries |
+| Design foundations Chrome | **8 passed**, **11.5s**; strict existing count/skip gate retained |
+| Contracts/static/build | API type consistency, Ruff lint/format, root/web ESLint, Prettier, TypeScript/build and development-preview exclusion pass |
+| Node dependency audit | Production trees: **zero vulnerabilities**; development: root **20** (19 moderate, one high), web **7 moderate**; no remediation claimed |
+
+The expanded route matrix passed all three cases on both local review and CI. **87 rendered text samples** were at least **12px**, with a minimum measured contrast of **5.359:1** across the selected metadata/note pairs. These samples supplement the retained shell/foundation checks; they are not an application-wide WCAG certification. The cases also prove every route's h1/reflow, all 42 calendar cells, bounded scrolling, arrow navigation, creation date, dialog focus return, reduced motion and error/retry/loading behavior.
+
+A second local six-case run had four passes and two deadline failures (calendar data loading and registration feedback; **7.0m**); it is not reported as a complete local pass. The owner reprioritized portfolio preparation, so reliable complete final-head CI supplies the release gate instead of repeatedly rerunning the laptop suites. The standalone local portfolio attempt timed out at the existing **30-second server-readiness deadline**; no browser scenario ran in that attempt. No timeout/retry policy was increased.
+
+The intermediate `a56b669` CI run passed all three expanded route cases and the portfolio walkthrough, but correctly failed overall on one new confirmation assertion (25 passed / one failed, 5.4m). While the AlertDialog remained open after an injected error, Radix hid the background role selector from accessibility queries. The correction verifies actual server ownership remains unchanged, then retries the dialog action and retains every original transfer/leave outcome. The complete 26-case run above passed after that correction. No product behavior or test gate was weakened.
+
+### Evidence and preservation
+
+[Full screenshot inventory](screenshot-inventory.md): **60 before** and **69 after/state PNGs** are preserved locally under ignored `evidence/cykeen2-phase2-batch3/`. The matching 375px calendar captures measure **4527px before / 1816px after** with the same four synthetic tasks. The agenda region is at most 576px while retaining all dates/tasks. Eight reviewed portfolio screenshots and a 30.48-second synthetic tour are curated in `docs/media/`; their [manifest](media/manifest.json) records source commit, dimensions and hashes. The portfolio data is independent (four members, three projects, 12 tasks); its captures are not pixel comparisons to the smaller route fixtures.
+
+Backend, database models/migrations, frozen schemas, both lockfiles, dependency manifests, API contracts, CI workflow and original brand assets remain unchanged from Batch 2. The ignored `.env` is unchanged against the hygiene scan. The existing historical exercises/client/reports remain. No user/legacy database was accessed or migrated. Browser fixtures used owned disposable SQLite and CI used its owned PostgreSQL cluster. No real provider was called.
+
+| Additional recovery checkpoint | SHA | Evidence |
+| --- | --- | --- |
+| Refined design / accessibility / tour harness | `a56b669c1777ff4e3a3b8b7c79492aa74dfb408a` | Pushed; matching remote SHA; independent capture scenarios passed |
+| Confirmation assertion / selected application | `3c9d9c28c3e0b0f684e7950367de511d4c141e76` | Pushed; matching remote SHA; complete CI green |
+
+### Remaining limits and stop boundary
+
+Full screen-reader, zoom/text-spacing, physical-device/cross-browser, capacity/performance, real-provider quality/cost and asset/legal acceptance remain open. The approved PRD's inherited risks remain in force, including account lifecycle, concurrent-edit handling, reporting completeness, distributed budgets and production operations. Portfolio presentation does not resolve those release gates. No software licence, production deployment or public-release approval is implied.
+
+The owner subsequently requested portfolio release preparation. Its documentation/media-only packaging follows this verified application checkpoint and must also pass final-head CI before handoff. [Portfolio readiness and release recommendation](portfolio-release.md) records the package and prerequisites. Stop at Phase 2: no Phase 3 implementation, main merge or public deployment.
+

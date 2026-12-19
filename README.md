@@ -1,101 +1,99 @@
-<p align="center"><img src="web/public/brand/cykeen-logo-light.svg" alt="CYKEEN" width="300"></p>
+<p align="center"><img src="web/public/brand/cykeen-logo-light.svg" alt="CYKEEN" width="260"></p>
 
 # CYKEEN
 
-[![Quality checks](https://github.com/imammalik1234-ops/cykeen-platform/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/imammalik1234-ops/cykeen-platform/actions/workflows/quality.yml)
+**A workspace for planning projects, coordinating teams and turning AI suggestions into reviewed work.**
 
-**A multi-tenant collaborative workspace and project-management platform.**
+CYKEEN is a full-stack work management application built with React, TypeScript, FastAPI and PostgreSQL. Teams organize tasks across List, Board and Calendar views, collaborate within permissioned projects, and review AI-generated plans before approving changes.
 
-CYKEEN brings team membership, project permissions, task planning and discussion into one workspace. Teams coordinate work without losing its history or exposing restricted projects to other members. Optional AI helps draft plans and explain progress; people approve changes before tasks are created.
+Private portfolio candidate on `design/phase-2-batch-3`; proposed tag **`portfolio-v1.0.0-rc.1`** (not created). This is a local application; no production deployment is claimed. See the [release candidate and exact verification](docs/portfolio-release.md).
 
-The React client talks to a FastAPI application backed by PostgreSQL. Active workspace membership is the outer authorization boundary; project visibility and owner/manager/member policies further restrict access on the server.
+[![Candidate CI](https://github.com/imammalik1234-ops/cykeen-platform/actions/workflows/quality.yml/badge.svg?branch=design%2Fphase-2-batch-3)](https://github.com/imammalik1234-ops/cykeen-platform/actions/workflows/quality.yml?query=branch%3Adesign%2Fphase-2-batch-3)
 
-## Capabilities
+## Product tour
 
-| Area | Implemented capabilities |
-|---|---|
-| Workspace management | Multi-tenant workspaces, membership and invitations, workspace roles and administration |
-| Project management | Ownership, manager/member permissions, workspace-visible and restricted projects, archive/restore, activity history |
-| Task management | List, board and calendar views, assignment, priorities, due dates, comments and activity, explicit project movement, permanent retention for tasks ever linked to a project |
-| Collaboration | In-app notifications, comment mentions, permission-checked navigation, read/unread controls |
-| AI-assisted intelligence | Editable planning proposals, explicit task approval, evidence-backed progress summaries, permission-filtered workspace/project questions, private conversation history |
+![CYKEEN workspace dashboard](docs/media/dashboard.png)
 
-AI is **optional and disabled by default**. It requires backend provider, key and model configuration. The existing OpenAI integration receives bounded, permission-filtered context; it cannot execute tools or independently mutate work. See [AI configuration, privacy and limits](docs/phase-7-ai.md).
+| Project management | Task board |
+| --- | --- |
+| ![Projects with ownership and visibility](docs/media/projects.png) | ![Tasks grouped by workflow status](docs/media/task-board.png) |
+
+| Calendar | Team administration |
+| --- | --- |
+| ![Scheduled project tasks](docs/media/calendar.png) | ![Workspace members and invitations](docs/media/team-administration.png) |
+
+![Dedicated CYKEEN Intelligence with a reviewed synthetic response](docs/media/intelligence.png)
+
+These are actual application captures using a disposable Northstar Studio workspace. The Intelligence response uses the deterministic browser-test provider; it demonstrates the interface and access flow, not real-model quality. [Screenshot inventory and reproduction](docs/screenshot-inventory.md) ? [Short silent walkthrough](docs/media/product-tour.webm).
+
+## Implemented capabilities
+
+| Area | Available today |
+| --- | --- |
+| Workspaces | Create/switch workspaces, invitations, members, roles, ownership transfer and task handoff on departure |
+| Projects | Workspace-visible or restricted access, owner/manager/member permissions, metadata history, archive and restore |
+| Tasks | List, Board and Calendar views, filters, assignment, priorities, due dates and explicit project movement |
+| Collaboration | Comments, mentions, activity history and permission-aware in-app notifications |
+| Intelligence | Editable planning proposals, explicit approval to create tasks, evidence-linked summaries, private workspace/project conversations |
+| Interface | Shared design tokens and controls, responsive navigation, keyboard dialogs, loading/error/retry states and reduced-motion support |
+
+AI is optional and disabled by default. Backend configuration supplies the provider key and model. Requests send bounded authorized context to OpenAI; users review output and explicitly approve proposed tasks. [AI behavior, privacy and limits](docs/phase-7-ai.md).
+
+## Engineering highlights
+
+- **Server-enforced tenant boundaries:** workspace membership scopes reads and writes; project policies further restrict access. Workspace switching cancels and clears the previous tenant's frontend queries.
+- **Transactional history and retention:** project events are append-only. Tasks ever linked to a project retain their history after movement or detachment; database guards supplement application rules.
+- **Controlled AI writes:** typed output validation, source-access rechecks after provider waits, editable proposals and atomic idempotent approval through existing task policy.
+- **Database migration discipline:** explicit migration plans, frozen historical schema contracts and disposable PostgreSQL integration testing. API startup does not migrate user data.
+- **Layered verification:** Python/API tests, React tests, retained JavaScript checks, real Chrome workflows, generated API consistency and production builds run in CI. [Dated results and limits](docs/portfolio-release.md).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    UI[React 19 + TypeScript] -->|Relative /api requests| API[FastAPI]
-    API --> Auth[Sessions + workspace/project authorization]
-    Auth --> Work[Projects + tasks + collaboration]
-    Work --> Notify[Notifications + mentions]
-    Work --> DB[(PostgreSQL)]
-    Notify --> DB
-    Auth --> AI[Optional AI request and approval flow]
+    UI[React + TypeScript] -->|Cookie-authenticated /api| API[FastAPI modular monolith]
+    API --> Policy[Session / CSRF / workspace / project policies]
+    Policy --> Domain[Projects / tasks / collaboration]
+    Domain --> DB[(PostgreSQL ? SQLAlchemy)]
+    Policy --> AI[Authorized retrieval / proposals / approval]
     AI --> DB
-    AI -. Bounded authorized context .-> Provider[OpenAI provider]
+    AI -. Bounded context .-> Provider[Optional OpenAI provider]
 ```
 
-These are modules in one backend, not separate microservices. Locally, Vite on `127.0.0.1:5173` proxies `/api` to FastAPI on `127.0.0.1:8000`, validating and translating the development Origin while retaining CSRF checks. This proxy is **not a production deployment design**. FastAPI still serves the retained vanilla client separately; React is the primary product interface.
+The frontend uses TanStack Query, React Router, Radix UI, Tailwind CSS and semantic CSS tokens. The backend uses Python, FastAPI, SQLAlchemy, psycopg, Pydantic and Argon2id. Vite provides the loopback development proxy. Deployment hosting remains roadmap work.
 
-**Stack:** Python 3.11+, FastAPI, SQLAlchemy 2, PostgreSQL, Argon2id, React 19, TypeScript, Vite, Tailwind CSS 4 and TanStack Query. No Redis or Celery is used.
+[System and workflow diagrams](docs/architecture.md) ? [Database ER diagram](docs/database.md) ? [API contracts](docs/api.md) ? [Security controls and limits](docs/security.md).
 
 ## Run locally
 
-See [setup](docs/setup.md) and [dedicated local PostgreSQL](docs/local-postgres.md) for prerequisites, credential handling and migration preparation. A dedicated PostgreSQL database with **schema version 011** and an explicit `DATABASE_URL` is required. Missing development configuration fails clearly; there is no implicit legacy database target or runtime SQLite fallback.
-
-Once that dedicated environment is provisioned and verified:
+Prerequisites: Python 3.11+, supported Node/npm (see `web/package.json`) and a **new dedicated PostgreSQL database**. Install from the repository root:
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000 --no-proxy-headers --http h11 --limit-concurrency 64 --timeout-keep-alive 5
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e '.[dev]'
+npm.cmd ci
+npm.cmd --prefix web ci
 ```
 
-In another terminal at the repository root:
+On a new checkout, copy `.env.example` to ignored `.env` and supply the dedicated database credentials privately. Follow the [setup guide](docs/setup.md) to verify the target and review the schema-011 initialization plan before applying it. Preserve existing databases and configuration.
 
 ```powershell
+# Terminal 1
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000 --no-proxy-headers --http h11 --limit-concurrency 64 --timeout-keep-alive 5
+# Terminal 2
 npm.cmd --prefix web run dev
 ```
 
-Open **http://127.0.0.1:5173**. Register a local test account, sign in and create your own workspace or accept an invitation. Registration does not seed accounts or automatically join a workspace. Never point setup or test commands at an existing protected database.
+Open **http://127.0.0.1:5173**, register, sign in and create a workspace. API docs: **http://127.0.0.1:8000/docs**. On Unix use the virtual environment's Python and `npm` equivalents. [Complete setup](docs/setup.md) ? [Isolated testing](docs/testing.md).
 
-## Testing and quality
+## Roadmap and boundaries
 
-The [testing guide](docs/testing.md) separates unit/API tests, PostgreSQL integration, React tests, legacy JavaScript and Chrome browser acceptance.
+The implemented application is the portfolio baseline. Planned work includes account recovery/session administration, richer personal work, subtasks/dependencies/recurrence/timeline, workload reporting, concurrency conflict handling and production operations. These are future capabilities. [Approved roadmap and release gates](docs/roadmap.md).
 
-```powershell
-# Connection-free Python static checks and schema comparison
-.\.venv\Scripts\python.exe -m ruff check .
-.\.venv\Scripts\python.exe -m ruff format --check .
-.\.venv\Scripts\python.exe -B -m scripts.export_schema --check
-# Retained JavaScript, React and frontend checks
-npm.cmd test
-npm.cmd --prefix web test
-npm.cmd --prefix web run typecheck
-npm.cmd --prefix web run lint
-npm.cmd --prefix web run format:check
-npm.cmd --prefix web run api:check
-npm.cmd --prefix web run build
-```
+Current limits include process-local request budgets, last-write-wins task edits, incomplete capacity/accessibility/provider evaluation, and unresolved dependency/provenance review. No performance, compliance or production-readiness guarantee is implied.
 
-Backend tests require an isolated test process; PostgreSQL tests and Chrome acceptance create disposable state and have separate safety requirements. Follow the guide rather than reusing a local `.env` test URL. Dated results belong in [verification reports](docs/verification.md), not claims about every checkout.
+## Project documentation
 
-## Security and status
+[Documentation index](docs/README.md) ? [Release notes](docs/release-notes.md) ? [Recruiter-sharing readiness](docs/portfolio-release.md) ? [Contributing](CONTRIBUTING.md) ? [Private security reporting](SECURITY.md).
 
-Implemented controls include Argon2id password hashing, hashed server-side session tokens, HttpOnly/SameSite cookies, session rotation and logout invalidation, Origin/CSRF validation, tenant/project authorization, parameterized SQL, bounded request bodies, process-local rate/concurrency limits and sanitized errors. PostgreSQL connections have a five-second connection timeout.
-
-Security hardening is **in progress**. CYKEEN has not undergone an independent third-party security audit and has not been deployed to production. Multi-worker limits, production TLS/proxy configuration, monitoring, backup/restore rehearsal and unresolved dependency advisories require further work. See [security controls and limits](docs/security.md), the [Phase 8A assessment](docs/phase-8a-security-assessment.md) and [private reporting policy](SECURITY.md). This is not a production-readiness claim.
-
-## Engineering documentation
-
-- [Documentation index](docs/README.md) ? [Architecture](docs/architecture.md)
-- [API contracts](docs/api.md) ? [Workspace lifecycle](docs/workspace-api.md)
-- [Database and migration safety](docs/database.md)
-- [Roadmap](docs/roadmap.md) ? [Contributing](CONTRIBUTING.md)
-- [Licensing and asset provenance](docs/legal-and-assets.md)
-
-Historical exercises and the retained vanilla client remain for engineering context; they are not the primary CYKEEN interface. Historical design and delivery reports are indexed separately in the documentation.
-
-## Licensing
-
-No open-source software licence has been selected. This private repository does not grant redistribution rights. Third-party dependencies and assets remain subject to their respective licences and notices; see the [legal and asset inventory](docs/legal-and-assets.md).
+Historical exercises, the retained vanilla client and dated implementation reports remain available as engineering history; React is the primary interface. No software licence has been selected. Repository access does not grant redistribution rights. [Licence and asset provenance](docs/legal-and-assets.md).

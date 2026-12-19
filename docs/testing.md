@@ -2,6 +2,20 @@
 
 Tests exercise different boundaries; SQLite behavior is not PostgreSQL parity and a production build is not deployment acceptance. Dated outcomes belong in [verification](verification.md) and milestone reports.
 
+## Portfolio candidate verification
+
+[Candidate report](portfolio-release.md) records the selected commits and exact CI evidence. The workflow preserves `checks`, `web` and `acceptance`: SQLite/default backend behavior and coverage; complete owned-cluster PostgreSQL parity; legacy JavaScript; React; generated API types; lint/format; build; production Node audits; full Chrome application scenarios; and eight isolated design-system cases. Development dependency advisories are reported without claiming remediation.
+
+`web/tests/e2e/design-integration.spec.ts` reviews every routed application destination and project section at 375/768/1440px, checks page headings/document overflow, measures selected rendered metadata contrast/type sizes, exercises calendar keyboard scrolling/creation/focus return and reduced motion, and verifies error/retry/loading UI. This bounded Chrome evidence does not replace assistive-technology, real-device or cross-browser acceptance.
+
+`web/tests/e2e/portfolio.spec.ts` creates an independent four-member studio, three projects and 12 tasks through existing APIs, captures the real UI and records a short signed-in tour. Its AI response uses the explicit deterministic acceptance provider. No real external model or customer account is used. Run it with the existing isolated browser configuration:
+
+```powershell
+npm.cmd --prefix web run test:e2e -- portfolio.spec.ts
+```
+
+Outputs remain under ignored `web/test-results/`. Review captures and copy only selected PNGs/video into `docs/media/`; do not commit storage state, cookies, raw traces or invitation tokens. [Curated inventory](screenshot-inventory.md).
+
 ## Database safety first
 
 Never run tests against development/user databases or the protected legacy `TEST_DATABASE_URL` in local `.env`. Do not use that value with any wrapper. The standard fixtures use temporary SQLite unless explicitly configured otherwise; foundation tests use one newly owned disposable PostgreSQL cluster per pytest session. Inspect the harness before running a suite under a no-database-operations boundary.
