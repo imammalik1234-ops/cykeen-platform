@@ -1,14 +1,23 @@
 .ai-panel {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-5);
 }
 .ai-panel h2,
 .ai-panel h3,
 .ai-panel h4 {
-  margin: 0.8rem 0;
+  margin: 0;
 }
 .ai-panel p {
-  margin: 0.6rem 0;
+  margin: var(--space-2) 0;
+}
+.ai-disclosure {
+  padding: var(--space-3) var(--space-4);
+  background: var(--background);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius-control-md);
+}
+.ai-disclosure .ai-note {
+  max-width: 76ch;
 }
 .ai-tabs,
 .ai-heading,

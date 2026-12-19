@@ -250,11 +250,11 @@
   margin-top: 5px;
   width: 100%;
   padding: 0 18px;
-  background: var(--deep-blue);
+  background: var(--primary);
   color: white;
 }
 .auth-submit:hover {
-  background: var(--cobalt);
+  background: var(--primary-hover);
 }
 .auth-switch {
   text-align: center;

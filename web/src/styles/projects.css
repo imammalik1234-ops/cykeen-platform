@@ -1,9 +1,9 @@
 .project-section {
-  padding: clamp(20px, 3vw, 36px);
-  margin: 20px 0;
+  padding: var(--space-6);
+  margin: var(--space-5) 0;
 }
 .project-section h2 {
-  font-size: 22px;
+  font-size: var(--font-size-lg);
   margin-bottom: 12px;
   font-weight: 650;
 }
@@ -26,11 +26,12 @@
 }
 .projects-page select,
 .project-move select {
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-control-md);
   padding: 10px;
   background: var(--background);
   max-width: 100%;
+  min-height: var(--control-height);
 }
 .project-grid {
   display: grid;
@@ -42,7 +43,7 @@
 }
 .project-card {
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius-panel);
   padding: 24px;
   min-width: 0;
 }
@@ -180,21 +181,21 @@
 }
 .project-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 24px 0;
 }
 .project-stats div {
   background: var(--muted);
-  border-radius: 14px;
-  padding: 20px;
+  border-radius: var(--radius-control-lg);
+  padding: var(--space-4);
 }
 .project-stats strong {
   font-size: 28px;
   display: block;
 }
 .project-stats span {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
 }
 .project-progress {
   display: grid;
@@ -203,6 +204,21 @@
 .project-progress progress {
   width: 100%;
   accent-color: var(--primary);
+  height: var(--space-2);
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--muted);
+}
+.project-progress progress::-webkit-progress-bar {
+  background: var(--muted);
+}
+.project-progress progress::-webkit-progress-value {
+  background: var(--primary);
+}
+.project-progress progress::-moz-progress-bar {
+  background: var(--primary);
 }
 .project-move {
   margin-top: 24px;
@@ -218,7 +234,13 @@
 }
 @media (max-width: 600px) {
   .project-stats {
-    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+  .project-stats div {
+    padding: var(--space-3);
+  }
+  .project-section {
+    padding: var(--space-4);
   }
   .projects-page .page-heading h1 {
     overflow-wrap: anywhere;

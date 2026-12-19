@@ -37,10 +37,7 @@ export function ProjectsPage() {
     <div className="projects-page page-enter">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">WORK, WITH A SHARED PURPOSE</p>
-          <h1>
-            Projects<span>.</span>
-          </h1>
+          <h1>Projects</h1>
           <p>A space for the people, plans and tasks that belong together.</p>
         </div>
         <Button onClick={() => setCreating(true)}>

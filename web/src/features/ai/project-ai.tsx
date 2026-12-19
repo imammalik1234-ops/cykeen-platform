@@ -34,15 +34,17 @@ export function AIAvailability({
     return <ErrorState error={status.error} retry={() => void status.refetch()} />;
   return (
     <>
-      <p className="ai-note" role="note">
-        Generating a plan, summary or answer sends your question and a selected snapshot of
-        authorised CYKEEN projects, tasks, comments and activity to OpenAI. This external AI
-        provider processes data under your organisation's provider terms; zero retention is not
-        guaranteed. AI can make mistakes. Review drafts and supporting evidence before acting.
-      </p>
-      <p role="status" className="ai-note">
-        {status.data.message}
-      </p>
+      <div className="ai-disclosure">
+        <p className="ai-note" role="note">
+          Generating a plan, summary or answer sends your question and a selected snapshot of
+          authorised CYKEEN projects, tasks, comments and activity to OpenAI. This external AI
+          provider processes data under your organisation's provider terms; zero retention is not
+          guaranteed. AI can make mistakes. Review drafts and supporting evidence before acting.
+        </p>
+        <p role="status" className="ai-note">
+          {status.data.message}
+        </p>
+      </div>
       <AIUsage />
       {children(status.data.available)}
     </>
@@ -367,7 +369,7 @@ export function ProjectAI({ project }: { project: Project }) {
   });
   return (
     <section className="work-surface project-section ai-panel">
-      <h2>CYKEEN AI</h2>
+      <h2>CYKEEN Intelligence</h2>
       <p>Understand the work. Shape the next step.</p>
       <AIAvailability>
         {(available) => (

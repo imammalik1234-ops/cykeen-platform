@@ -72,6 +72,25 @@ test('workspace onboarding, invitations, member roles, ownership transfer, and l
     await expect(page.getByRole('alertdialog')).toContainText(
       'You will remain a workspace member.',
     );
+    const confirmation = page.getByRole('alertdialog');
+    await expect(confirmation.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.screenshot({
+      path: '../evidence/cykeen2-phase2-batch3/workspace-confirmation.png',
+      fullPage: true,
+    });
+    await confirmation.getByRole('button', { name: 'Cancel' }).click();
+    await expect(
+      page.getByRole('button', { name: 'Transfer ownership', exact: true }),
+    ).toBeFocused();
+    await expect(role).toBeVisible();
+    await page.route('**/api/workspaces/*/ownership-transfer', (route) =>
+      route.fulfill({ status: 503, json: { detail: 'Synthetic transfer unavailable' } }),
+    );
+    await page.getByRole('button', { name: 'Transfer ownership', exact: true }).click();
+    await confirmation.getByRole('button', { name: 'Confirm', exact: true }).click();
+    await expect(confirmation.getByRole('alert')).toContainText('Synthetic transfer unavailable');
+    await expect(role).toBeVisible();
+    await page.unroute('**/api/workspaces/*/ownership-transfer');
     await page
       .getByRole('alertdialog')
       .getByRole('button', { name: 'Confirm', exact: true })

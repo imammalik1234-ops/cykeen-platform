@@ -221,10 +221,7 @@ export function NotificationCentre() {
     <div className="notifications-page page-enter">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">STAY IN THE CONVERSATION</p>
-          <h1>
-            Notifications<span>.</span>
-          </h1>
+          <h1>Notifications</h1>
           <p>Assignments, mentions and project updates for your current workspace.</p>
         </div>
       </div>
