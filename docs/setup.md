@@ -61,3 +61,18 @@ Open **http://127.0.0.1:5173**. Vite proxies relative `/api` requests; it is not
 AI is optional, disabled by default and configured only on the backend. See [Phase 7 configuration](phase-7-ai.md). Never place provider keys or database credentials in `VITE_*` variables.
 
 See [testing](testing.md), [security](security.md) and [architecture](architecture.md) before contributing or preparing a deployment. No production deployment has been completed.
+
+## Windows PostgreSQL driver troubleshooting
+
+Some Windows application-control policies may block the native `psycopg-binary` DLL even when installation succeeds. The release reproduction used psycopg's supported Python implementation with an approved PostgreSQL runtime available on PATH:
+
+```powershell
+$env:PATH = 'C:\path\to\approved-postgresql\bin;' + $env:PATH
+$env:PSYCOPG_IMPL = 'python'
+```
+
+Use your actual PostgreSQL `bin` directory containing `libpq.dll`, and set these variables in each terminal that runs Python. This setting changes the driver implementation; the database URL and application behavior stay the same.
+
+## Python wheel scope
+
+The Python wheel includes the backend, retained vanilla client and SQL migrations required by backend startup and administration. The React interface is developed and built from the source checkout with npm; it is not bundled into the Python wheel. The documented local setup uses an editable install from this complete source checkout.

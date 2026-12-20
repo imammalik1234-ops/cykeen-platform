@@ -1,33 +1,17 @@
-# Licensing and asset provenance
+# Copyright, usage and asset provenance
 
-## Software
+Copyright (c) 2026 imammalik1234-ops for original CYKEEN project materials. All rights reserved. No open-source licence has been selected or added. Public availability does not grant a general licence to reuse, modify or redistribute original project materials. Third-party materials retain their respective licences and copyright notices.
 
-No software licence has been selected and no LICENSE file is supplied. The repository is private; reviewer access does not grant redistribution rights. A deliberate licence decision and provenance review are required before a public open-source release. This document records evidence and questions, not unsupported ownership claims.
+## Owner authorization
 
-## Brand and visual assets
-
-The current CYKEEN SVG/PNG inventory is recorded in [the brand report](cykeen-brand.md) and stored in `web/public/brand/`. The report states that a supplied CYKEEN logo image informed source SVG assets, with PNG sizes rendered from SVG in Chrome. The reference author's identity, acquisition terms and redistribution permission have not been independently verified. Confirm those terms before distribution. Ribbon/art components and CSS reside with frontend source; source availability alone does not establish rights to external references.
-
-Historical visual reports describe locally constructed SVG/CSS graphics and state that no stock imagery or image-generation assets were used for that work. These are stated origins, not a complete independent provenance audit.
+On 20 December 2026 the owner formally declared ownership of the application source, historical exercises, original reference materials, branding, logos, screenshots, architecture diagrams and demonstration media, and authorized public distribution through the existing CYKEEN public repository. The [recorded declaration](owner-declaration.md) resolves the earlier owner-rights questions in historical reports. Final approval to push the verified release remains a separate step.
 
 ## Third-party materials
 
-Lucide icons (`lucide-react`), Radix UI, React, Tailwind CSS and other npm/Python dependencies retain their respective licences. Manifests/lockfiles identify versions; inspect installed LICENSE/NOTICE files and upstream terms when preparing a distribution. Transitive/bundled packages may also require notices. No complete distribution notice bundle is claimed.
+The release preserves the [dependency notice inventory](third-party-notices.md) and all existing upstream notice files unchanged. Dependencies are identified by Python manifests and npm lockfiles and installed separately; dependency directories, third-party binary wheels, compiled frontend bundles and font binaries are not part of the proposed public source tree. Installation does not change applicable dependency terms. The direct-runtime notice inventory is dated evidence, not an exhaustive transitive dependency licence catalogue.
 
-Review fonts, screenshots, documentation references and historical exercises for third-party or copied-source material before release. Original assignment/reference inputs and comprehensive attribution records are not available for every historical file. An absent notice does not prove original authorship. Raw screenshots/evidence remain ignored because they may contain local paths or session information.
+No specific conflicting third-party asset or copied-source distribution term was identified in the reviewed proposed files. This conclusion relies on the owner declaration for original project materials and the preserved notices for identified third-party materials; it is not an independent legal opinion or a claim of ownership over dependencies.
 
-## Outstanding decisions
+## Demonstration assets
 
-- Select the software licence deliberately; do not imply an automatic grant.
-- Confirm permission and attribution for the supplied brand reference.
-- Inventory dependency/icon/font notices for the actual distribution.
-- Resolve copied-source/reference gaps in historical material.
-- Review screenshots and fixtures for privacy and distribution suitability.
-
-## Portfolio preparation review ? 19 December 2026
-
-[Direct-runtime dependency notice inventory](third-party-notices.md) preserves the installed upstream notices available during this pass. It is scoped to direct runtime packages and their installed versions; Python remains range-pinned rather than locked. Transitive/native distributions, development tools and externally supplied branding still require review.
-
-The curated `docs/media/` captures are an intentional exception to the raw-evidence exclusion: only actual UI screenshots and a signed-in synthetic tour are selected after review. They contain `*.example.test` identities and disposable data, with no browser chrome, provider keys, invitation tokens or real customer information. Raw traces, cookie state, databases and logs remain ignored. The Intelligence output uses the documented deterministic test provider. See [the screenshot inventory](screenshot-inventory.md).
-
-Retain historical exercises, the legacy client, dated reports and existing brand variants. No speculative asset deletion or history rewrite is included. Sharing private reviewer access does not resolve licence, brand-reference or historical copied-source provenance questions. Owner decisions remain required before changing repository visibility or granting redistribution rights.
+All existing public presentation assets remain unchanged. Captures use synthetic identities and disposable data; Intelligence scenes use the documented deterministic test provider. The owner declaration covers their public distribution. See [screenshot provenance](screenshot-inventory.md).

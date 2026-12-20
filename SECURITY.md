@@ -15,12 +15,11 @@ location before sending evidence. No dedicated security email or response SLA is
 currently published. If you do not have an established private channel, request one
 from the person who granted repository access without including exploit details.
 
-GitHub's **Security → Advisories → Report a vulnerability** flow can be used only
-when that reporting feature is available and enabled. GitHub currently documents
-private vulnerability reporting for **public repositories**; this repository must
-remain private, so that form must not be assumed available. See
-[GitHub's reporting documentation](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately).
-Do not make the repository public to enable it.
+Use GitHub's **Security ? Advisories ? Report a vulnerability** flow only
+when the owner has enabled it for this public repository. Otherwise request a
+private reporting channel from the owner without including exploit details.
+[GitHub reporting documentation](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately).
+Repository visibility changes require explicit owner approval.
 
 ## Include in a report
 

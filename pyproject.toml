@@ -18,7 +18,11 @@ requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["backend*", "exercises*"]
+include = ["backend*", "exercises*", "frontend", "database"]
+
+[tool.setuptools.package-data]
+frontend = ["*.html", "*.css", "*.js"]
+database = ["*.sql", "migrations/*.sql"]
 
 [tool.ruff]
 line-length = 100
