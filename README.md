@@ -8,7 +8,7 @@ CYKEEN brings project planning, task management and team collaboration into one 
 
 ## Product preview
 
-**[Watch the 30-second product walkthrough](assets/video/product-tour.webm)** · [Key features](#key-features) · [Architecture and development](#software-architecture-and-development) · [Engineering](#engineering-and-quality-assurance)
+· [Key features](#key-features) · [Architecture and development](#software-architecture-and-development) · [Engineering](#engineering-and-quality-assurance)
 
 ![CYKEEN dashboard with task status, upcoming deadlines and workspace activity](assets/screenshots/dashboard.png)
 
