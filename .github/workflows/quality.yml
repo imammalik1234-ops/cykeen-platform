@@ -26,13 +26,13 @@ jobs:
       ENVIRONMENT: test
       TEST_DATABASE_URL: postgresql+psycopg://cykeen_ci_disposable:ci_ephemeral_password@127.0.0.1:5432/cykeen_ci_test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -55,13 +55,13 @@ jobs:
       DATABASE_URL: sqlite://
       ENVIRONMENT: test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -97,13 +97,13 @@ jobs:
       CYKEEN_TEST_PG_BIN: /usr/lib/postgresql/16/bin
       PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ github.workspace }}/test-results/chrome.json
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -170,7 +170,7 @@ jobs:
           PY
       - name: Retain acceptance diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: phase-0.5-acceptance
           path: |
